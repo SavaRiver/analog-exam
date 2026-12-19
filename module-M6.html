@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="zh-CN" data-title-star="06 功率放大电路 · 翁法罗斯 · 星穹刷题列车" data-title-plain="06 功率放大电路 · 模电真题刷题"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>06 功率放大电路 · 翁法罗斯 · 星穹刷题列车</title>
 <link rel="stylesheet" href="katex/katex.min.css">
@@ -108,7 +108,67 @@ footer{margin-top:44px;font-size:12.5px;text-align:center;opacity:.65;font-famil
 .bkcard .btbody .qfig{margin:0 auto 10px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:8px;max-width:900px}
 .bkcard .btbody .qfig:last-child{margin-bottom:0}
 .bkcard .btbody .qfig img{width:100%;height:auto;display:block;margin:0 auto;border-radius:4px}
+
+/* ---- 视图模式切换 / 访问计数 / 评分反馈（extrasite） ---- */
+.mode-toggle{position:fixed;right:16px;top:14px;z-index:70;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:rgba(255,255,255,.92);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mode-toggle:hover{background:#fff}
+/* 正常版（朴素学术风） */
+body.plain{--ink:#1f2328!important;--accent:#1f5f8b!important;--accent2:#b4562a!important;--bg1:#f7f8fa!important;--bg2:#f7f8fa!important;--card:#ffffff!important;--line:#d9dde3!important;--pat:none!important;background-image:none!important;background-color:#f7f8fa!important}
+body.plain .zone{--ink:#1f2328!important;--accent:#1f5f8b!important;--accent2:#b4562a!important;--card:#ffffff!important;--line:#d9dde3!important;--bg1:#f7f8fa!important;--bg2:#f7f8fa!important;--pat:none!important;background:#fff;border-radius:10px;box-shadow:none;padding:14px 18px}
+body.plain .zone:hover{transform:none;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+body.plain .mascot,body.plain .avatar,body.plain .locpill,body.plain .zloc,body.plain .bgpat,body.plain .tint{display:none!important}
+body.plain .card,body.plain .xcard{border-radius:10px;box-shadow:none;background:#fff}
+body.plain .btn{box-shadow:none;border-radius:6px}
+body.plain details.ans summary{background:#eef3f8;color:var(--accent);border:1px solid #cfdae5;border-radius:6px;box-shadow:none}
+body.plain details.ans[open] summary{background:var(--accent);color:#fff}
+body.plain .ansbody{border-radius:0 6px 6px 0;background:#fbf9f3;border-left-color:var(--accent2)}
+body.plain .zone:hover .chibi-img{animation:none}
+body.plain .qnum,body.plain .znum{letter-spacing:.04em}
+/* 评分反馈面板 */
+.fb-open{position:fixed;left:16px;bottom:16px;z-index:70;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--accent);color:#fff;background:var(--accent);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.fb-open:hover{filter:brightness(1.08)}
+.fb-mask{position:fixed;inset:0;z-index:100;background:rgba(20,20,30,.42);display:none;align-items:center;justify-content:center;padding:16px}
+.fb-mask.show{display:flex}
+.fb-panel{position:relative;width:min(460px,100%);max-height:92vh;overflow:auto;background:#fff;color:#1f2328;border-radius:14px;padding:18px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-family:"Microsoft YaHei",sans-serif;font-size:13.5px;line-height:1.7}
+.fb-panel h3{margin:0 0 2px;font-size:16px}
+.fb-panel .fb-sub{color:#6a7280;font-size:12px;margin-bottom:10px}
+.fb-stars{display:flex;gap:6px;margin:4px 0 10px}
+.fb-stars button{font-size:28px;line-height:1;background:none;border:none;cursor:pointer;color:#d5d9df;padding:0 2px}
+.fb-stars button.on{color:#f0a020}
+.fb-text{width:100%;min-height:86px;resize:vertical;border:1px solid #cfd6de;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:#1f2328;box-sizing:border-box}
+.fb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fb-actions button{font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:8px;cursor:pointer;border:1px solid #1f5f8b;background:#1f5f8b;color:#fff}
+.fb-actions button.ghost{background:#fff;color:#1f5f8b}
+.fb-actions button:hover{filter:brightness(1.08)}
+.fb-msg{margin-top:8px;font-size:12px;color:#2b7a4b;min-height:18px}
+.fb-msg.warn{color:#b4562a}
+.fb-note{margin-top:8px;font-size:11.5px;color:#7a8290}
+.fb-close{position:absolute;top:8px;right:12px;background:none;border:none;font-size:20px;line-height:1;cursor:pointer;color:#7a8290}
 </style></head><body style="--ink:#2f2412;--accent:#b0812a;--accent2:#f0d48a;--bg1:#fbf6e8;--bg2:#f2e6c4;--card:#fffdf6;--line:#e2d1a0;--pat:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0OCcgaGVpZ2h0PSc0OCc+PHBhdGggZD0nTTQgMTBoMjh2MjBIMTZ2LTEwaDEwdjRoLTYnIGZpbGw9J25vbmUnIHN0cm9rZT0nI2IwODEyYScgc3Ryb2tlLXdpZHRoPScxLjYnIG9wYWNpdHk9Jy4zMCcvPjxwYXRoIGQ9J000MCA0MCBsNCA0IGwtNCA0IGwtNCAtNFonIGZpbGw9JyNmMGQ0OGEnIG9wYWNpdHk9Jy40NScvPjwvc3ZnPg==");">
+<button class="mode-toggle" id="viewToggle" type="button" title="切换 正常版 / 星穹版">正常版</button>
+<button class="fb-open" id="fbOpen" type="button" title="给刷题站打分与反馈">★ 评分 · 反馈</button>
+<div class="fb-mask" id="fbMask">
+  <div class="fb-panel" role="dialog" aria-modal="true" aria-label="评分与反馈">
+    <button class="fb-close" id="fbClose" type="button" aria-label="关闭">×</button>
+    <h3>给刷题站打个分</h3>
+    <div class="fb-sub">点星星打分，再写两句建议（哪道题解析有问题、想要什么题）</div>
+    <div class="fb-stars" id="fbStars">
+      <button type="button" data-v="1" aria-label="1 星">★</button>
+      <button type="button" data-v="2" aria-label="2 星">★</button>
+      <button type="button" data-v="3" aria-label="3 星">★</button>
+      <button type="button" data-v="4" aria-label="4 星">★</button>
+      <button type="button" data-v="5" aria-label="5 星">★</button>
+    </div>
+    <textarea class="fb-text" id="fbText" placeholder="例：5.2.5 的原书裁剪少了一行 / 想要频率响应那章的题 / 某题解析和书不一致…"></textarea>
+    <div class="fb-actions">
+      <button type="button" id="fbGh">在 GitHub 提交反馈</button>
+      <button type="button" class="ghost" id="fbCopy">复制反馈内容</button>
+    </div>
+    <div class="fb-msg" id="fbMsg"></div>
+    <div class="fb-note">分数先记在这台设备上。「GitHub 提交」会打开本仓库 New Issue 页面（需登录 GitHub，内容公开）；没有 GitHub 账号就点「复制」，直接粘贴发给站长。</div>
+  </div>
+</div>
+
 <div class="wrap">
   <div class="topbar"><a class="back" href="index.html">← 星图</a><span class="brand">✦ 站点 06 · 记忆 · 遐蝶</span></div>
   <header class="mhead">
@@ -235,6 +295,162 @@ footer{margin-top:44px;font-size:12.5px;text-align:center;opacity:.65;font-famil
 var KEY='sr_me_progress_v2';
 function loadProg(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 function saveProg(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+
+/* ==== extrasite：视图切换 / 访问计数（仅站长可见） / 评分反馈 ==== */
+var VIEW_KEY='sr_view_mode';
+var VISIT_BASE='https://abacus.jasoncameron.dev';
+var VISIT_NS='savariver-analog-exam';
+var VISIT_KEY='visits';
+var ISSUE_URL='https://github.com/SavaRiver/analog-exam/issues/new';
+var PLAIN_RULES=[
+  ['.hero .brand', '按知识点分类 · 10 个模块'],
+  ['.hero h1 em', '按知识点分类'],
+  ['.hero .sub', '天津大学《模拟电子技术基础 1》近三年期末真题（2018–19 / 2019–20 / 2020–21 的 A、B 卷与备用卷），按姬清影 166 集知识点分成 10 个模块。点进去刷题，「解锁解析」看完整分步解答（LaTeX 公式），看过一题进度就涨一格。每个模块还收了老师 PPT 课件例题与练习；《仪器电子学1》习题目录 42 题按章归入 7 个模块，用的是《学习辅导与习题解答》原书裁剪（题干 + 解答合一，C 节）。'],
+  ['.topbar .back', '← 目录'],
+  ['.track .lbl', function(el){ return el.textContent.indexOf('开拓')>=0 ? '刷题进度' : '本模块进度'; }]
+];
+function applyView(mode){
+  var plain=(mode==='plain');
+  document.body.classList.toggle('plain', plain);
+  document.querySelectorAll('.topbar .brand:not(.hero .brand)').forEach(function(el){
+    if(!el.hasAttribute('data-star-txt')) el.setAttribute('data-star-txt', el.textContent);
+    if(plain){
+      var lnk=el.closest('.topbar') && el.closest('.topbar').querySelector('.back');
+      el.textContent = lnk ? '✦ 仪器电子学 1 · 模电真题' : '✦ 仪器电子学 1 · 模电真题刷题';
+    } else el.textContent=el.getAttribute('data-star-txt');
+  });
+  PLAIN_RULES.forEach(function(r){
+    document.querySelectorAll(r[0]).forEach(function(el){
+      if(!el.hasAttribute('data-star-txt')) el.setAttribute('data-star-txt', el.textContent);
+      if(el.matches('.hero .brand') && !el.getAttribute('data-star-txt').length) return;
+      if(plain){ el.textContent = (typeof r[1]==='function') ? r[1](el) : r[1]; }
+      else el.textContent = el.getAttribute('data-star-txt');
+    });
+  });
+  document.querySelectorAll('.zone .znum').forEach(function(n){
+    if(!n.hasAttribute('data-star-txt')) n.setAttribute('data-star-txt', n.textContent);
+    if(plain){ var num=(n.getAttribute('data-star-txt').match(/\d+/)||[''])[0]; n.textContent='模块 '+num; }
+    else n.textContent=n.getAttribute('data-star-txt');
+  });
+  document.querySelectorAll('.mhead .sub, .hero .brand').forEach(function(){});
+  document.querySelectorAll('footer').forEach(function(f){
+    if(!f.hasAttribute('data-star-txt')) f.setAttribute('data-star-txt', f.textContent);
+    if(plain) f.textContent=f.getAttribute('data-star-txt').replace(/\s*·\s*星穹刷题列车.*$/,'');
+    else f.textContent=f.getAttribute('data-star-txt');
+  });
+  document.querySelectorAll('.mhead .meta').forEach(function(m){
+    if(!m.hasAttribute('data-star-txt')) m.setAttribute('data-star-txt', m.innerHTML);
+    if(plain){
+      var tmp=document.createElement('div'); tmp.innerHTML=m.getAttribute('data-star-txt');
+      tmp.querySelectorAll('.locpill').forEach(function(p){p.remove();});
+      m.innerHTML=tmp.innerHTML;
+    } else m.innerHTML=m.getAttribute('data-star-txt');
+  });
+  var t=document.getElementById('viewToggle');
+  if(t) t.textContent=plain?'✦ 星穹版':'正常版';
+  try{localStorage.setItem(VIEW_KEY, plain?'plain':'star');}catch(e){}
+  document.title = plain ? (document.documentElement.getAttribute('data-title-plain')||document.title) : (document.documentElement.getAttribute('data-title-star')||document.title);
+}
+function initView(){
+  var m='star'; try{m=localStorage.getItem(VIEW_KEY)||'star';}catch(e){}
+  var st=document.documentElement.getAttribute('data-title-star'); if(!st){document.documentElement.setAttribute('data-title-star', document.title);}
+  applyView(m);
+  var t=document.getElementById('viewToggle');
+  if(t) t.addEventListener('click', function(){applyView(document.body.classList.contains('plain')?'star':'plain');});
+}
+/* 访问计数：访客每个会话只上报一次（hit），页面上不显示数字；
+   站长在地址后加 ?dev=1 一次（本机记住），页面右上角才出现访问次数；?dev=0 关掉。 */
+function visitDevMode(){
+  var q=location.search||'';
+  if(/[?&]dev=1\b/.test(q)){ try{localStorage.setItem('sr_dev_visit','1');}catch(e){} return true; }
+  if(/[?&]dev=0\b/.test(q)){ try{localStorage.removeItem('sr_dev_visit');}catch(e){} return false; }
+  try{return localStorage.getItem('sr_dev_visit')==='1';}catch(e){return false;}
+}
+function showVisitTag(v){
+  var el=document.getElementById('visitTag');
+  if(!el){
+    el=document.createElement('div'); el.id='visitTag'; el.title='仅站长可见（?dev=1 开启，?dev=0 关闭）';
+    el.style.cssText='position:fixed;right:16px;top:50px;z-index:70;font-family:"Microsoft YaHei",sans-serif;font-size:12px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.95);border:1px solid var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.08);';
+    el.innerHTML='本站访问 <b style="font-size:13.5px"></b> 次 <span style="opacity:.55">· dev</span>';
+    document.body.appendChild(el);
+  }
+  el.querySelector('b').textContent=String(v);
+}
+function initVisit(){
+  if(!window.fetch) return;
+  var dev=visitDevMode();
+  var counted=false; try{counted=sessionStorage.getItem('sr_visit_counted')==='1';}catch(e){}
+  var act=counted?'get':'hit';
+  fetch(VISIT_BASE+'/'+act+'/'+VISIT_NS+'/'+VISIT_KEY, {cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(act==='hit'){ try{sessionStorage.setItem('sr_visit_counted','1');}catch(e){} }
+    if(dev){ showVisitTag(j && typeof j.value==='number' ? j.value : '—'); }
+  }).catch(function(){ if(dev) showVisitTag('—'); });
+}
+/* 评分与反馈：本地记分 + GitHub Issue 预填 + 复制（无 GitHub 账号时） */
+(function(){
+  var RKEY='sr_feedback_draft';
+  var rating=0;
+  function stars(n){var s=''; for(var i=1;i<=5;i++) s+=(i<=n?'★':'☆'); return s;}
+  function paint(){
+    document.querySelectorAll('#fbStars button').forEach(function(b){b.classList.toggle('on', parseInt(b.dataset.v,10)<=rating);});
+  }
+  function bodyText(){
+    var page=(location.pathname.split('/').pop()||'index.html')+(location.hash||'');
+    var txt=document.getElementById('fbText').value.trim();
+    var lines=['【评分】'+rating+' / 5  '+stars(rating), '【页面】'+page];
+    if(txt) lines.push('【反馈】'+txt);
+    lines.push('', '—— 来自刷题站「★ 评分·反馈」面板');
+    return lines.join('\n');
+  }
+  function fallbackCopy(t, ok){
+    var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    var done=false; try{done=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+    if(done) ok();
+  }
+  function initFb(){
+    var open=document.getElementById('fbOpen'), mask=document.getElementById('fbMask');
+    if(!open||!mask) return;
+    try{var saved=localStorage.getItem(RKEY); if(saved){var j=JSON.parse(saved); rating=j.rating||0; document.getElementById('fbText').value=j.text||'';}}catch(e){}
+    paint();
+    function show(){mask.classList.add('show'); document.getElementById('fbText').focus();}
+    function hide(){mask.classList.remove('show');}
+    open.addEventListener('click', show);
+    document.getElementById('fbClose').addEventListener('click', hide);
+    mask.addEventListener('click', function(e){if(e.target===mask) hide();});
+    document.addEventListener('keydown', function(e){if(e.key==='Escape') hide();});
+    function save(){try{localStorage.setItem(RKEY, JSON.stringify({rating:rating, text:document.getElementById('fbText').value}));}catch(e){}}
+    function msg(t, warn){var m=document.getElementById('fbMsg'); m.textContent=t; m.className='fb-msg'+(warn?' warn':'');}
+    document.querySelectorAll('#fbStars button').forEach(function(b){b.addEventListener('click', function(){rating=parseInt(b.dataset.v,10); paint(); save(); msg('');});});
+    document.getElementById('fbGh').addEventListener('click', function(){
+      if(rating<1){msg('先点一下星星打分吧~', true); return;}
+      save();
+      var txt=document.getElementById('fbText').value.trim();
+      var title='【评分 '+rating+'/5】'+(txt.slice(0,24)||'刷题站反馈');
+      var url=ISSUE_URL+'?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(bodyText());
+      window.open(url,'_blank','noopener');
+      msg('已记下你的 '+rating+' 星；GitHub 新窗口里登录后点 Submit new issue 即可提交。');
+    });
+    document.getElementById('fbCopy').addEventListener('click', function(){
+      if(rating<1){msg('先点一下星星打分吧~', true); return;}
+      save();
+      var t=bodyText();
+      function ok(){msg('已复制。没有 GitHub 账号的话，直接粘贴发给站长即可。');}
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(ok, function(){
+          fallbackCopy(t, ok);
+          if(!document.getElementById('fbMsg').textContent) msg('复制失败，请手动选择文本复制。', true);
+        });
+      } else {
+        fallbackCopy(t, ok);
+        if(!document.getElementById('fbMsg').textContent) msg('复制失败，请手动选择文本复制。', true);
+      }
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', initFb); else initFb();
+})();
+
+(function(){ function go(){ try{initView();}catch(e){} try{initVisit();}catch(e){} } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 
 var MID='M6', ALL=15;
 var QUOTES=["「功放的功率，算到小数点后一位。」", "「效率、管耗、交越失真——三件套。」", "「这一题，安静地做完了。」", "「OCL 公式：Pom = Ucc²/2RL。」", "「管耗最大不在满载，记牢。」", "「交越失真？调偏置电位器。」", "「慢慢来，算清楚再写。」"];
