@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模拟卷 A–M · 模拟电子技术基础 1</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      --ink: #35201c;
+      --accent: #a04422;
+      --muted: #73584c;
+      --paper: #fffdf9;
+      --line: #edd9c8;
+      --soft: #fae8d7;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(150deg, #fff6ee, #f8e0c8) fixed;
+      font: 15px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    body.plain {
+      --ink: #1f2328;
+      --accent: #1f5f8b;
+      --muted: #576572;
+      --paper: white;
+      --line: #d9dde3;
+      --soft: #e6f1fc;
+      background: #f7f8fa;
+    }
+    main { max-width: 1000px; margin: 0 auto; padding: 26px 24px 60px }
+    a { color: var(--accent); text-decoration: none; font-weight: 600 }
+    a:hover { text-decoration: underline }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+    nav { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px }
+    header { display: flex; align-items: end; justify-content: space-between; margin: 32px 0 21px; flex-wrap: wrap; gap: 16px }
+    h1, h2, p { margin: 0 }
+    h1 { font: 800 40px/1.25 "Noto Serif SC", SimSun, serif; margin-bottom: 8px }
+    h1 span { color: var(--accent); font-family: Georgia, serif }
+    header p { font-size: 14px; color: var(--muted) }
+    select { border: 1px solid var(--line); border-radius: 9px; padding: 9px 13px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer }
+    ol { margin: 0; padding: 0; background: var(--paper); border-radius: 17px; border: 1px solid var(--line); box-shadow: 0 10px 35px #75442c08 }
+    li { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; padding: 20px 28px; gap: 20px }
+    li + li { border-top: 1px solid var(--line) }
+    h2 { color: var(--accent); font: bold 34px/1.25 Georgia, serif; text-align: center; border-right: 1px solid var(--line); padding-right: 18px }
+    h2 span { font-size: 15px; font-family: "Microsoft YaHei", sans-serif }
+    .description p { font-size: 16px; font-weight: 600 }
+    .metadata { color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px 16px; margin-top: 6px; font-size: 13px; align-items: center }
+    .metadata b { font-weight: 500 }
+    [data-rank="1"] b { color: var(--accent); font-weight: bold; background: var(--soft); padding: 1px 7px; border-radius: 4px }
+    .files, .archives { display: flex; gap: 10px; font-size: 14px }
+    .files a { text-align: center; border: 1px solid var(--line); padding: 10px 16px; border-radius: 9px }
+    .files .exam { color: white; background: var(--accent); border-color: var(--accent) }
+    .files a:hover { text-decoration: none; border-color: var(--accent); filter: brightness(1.12) }
+    details { font-size: 13px; color: var(--muted); margin-top: 8px }
+    summary { cursor: pointer; width: fit-content }
+    .archives { gap: 18px; padding: 9px 0 3px }
+    @media(max-width: 720px) {
+      main { padding: 20px 14px 36px }
+      header { margin: 24px 3px 16px; gap: 10px }
+      h1 { font-size: 32px }
+      header p, select, nav { font-size: 13px }
+      li { grid-template-columns: 45px 1fr; padding: 17px 14px; gap: 12px }
+      h2 { font-size: 28px; padding-right: 9px }
+      h2 span { display: block; font-size: 12px }
+      .description p { font-size: 15px }
+      .metadata { gap: 4px 10px; font-size: 12px }
+      .files { grid-column: 1 / -1 }
+      .files a { flex: 1; padding: 10px 4px }
+    }
+  </style>
+</head>
+<body>
+  <script>
+    try {
+      document.body.classList.toggle('plain', localStorage.getItem('sr_view_mode') === 'plain')
+    } catch {}
+  </script>
+  <main>
+    <nav><a href="./">← 返回真题目录</a><span>模拟电子技术基础 1</span></nav>
+    <header>
+      <div>
+        <h1>模拟卷 <span>A–M</span></h1>
+        <p>13 套整卷 PDF · 每套 100 分 · 120 分钟</p>
+      </div>
+      <select id="sort" aria-label="模拟卷排序">
+        <option value="letter">按卷号排序</option>
+        <option value="priority">优先做的在前</option>
+      </select>
+    </header>
+    <ol>
+    <li data-rank="2">
+      <h2>A<span> 卷</span></h2>
+      <div class="description">
+        <p>稳压管、共射级与文氏桥</p>
+        <div class="metadata"><b>专项练习</b><span>难度 2/5</span><span>基础卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/a.pdf" aria-label="打开 A 卷基础卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/a-key.pdf" aria-label="A 卷基础卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="3">
+      <h2>B<span> 卷</span></h2>
+      <div class="description">
+        <p>电流镜差分级、二阶滤波与波形发生</p>
+        <div class="metadata"><b>有余力再做</b><span>难度 3/5</span><span>基础卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/b.pdf" aria-label="打开 B 卷基础卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/b-key.pdf" aria-label="B 卷基础卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="3">
+      <h2>C<span> 卷</span></h2>
+      <div class="description">
+        <p>共基极、长尾差分与比较整形</p>
+        <div class="metadata"><b>有余力再做</b><span>难度 3/5</span><span>基础卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/c.pdf" aria-label="打开 C 卷基础卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/c-key.pdf" aria-label="C 卷基础卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="2">
+      <h2>D<span> 卷</span></h2>
+      <div class="description">
+        <p>乙类功放管耗、RC 振荡与滤波</p>
+        <div class="metadata"><b>专项练习</b><span>难度 4/5</span><span>压轴校准版</span></div>
+        <details>
+          <summary>初版 · 难度 3/5 · 有余力再做</summary>
+          <div class="archives">
+            <a href="papers/d-original.pdf" target="_blank" rel="noopener" aria-label="D 卷初版整卷">初版整卷 ↗</a>
+            <a href="papers/d-original-key.pdf" target="_blank" rel="noopener" aria-label="D 卷初版答案">初版答案 ↗</a>
+          </div>
+        </details>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/d.pdf" aria-label="打开 D 卷压轴校准版整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/d-key.pdf" aria-label="D 卷压轴校准版参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="3">
+      <h2>E<span> 卷</span></h2>
+      <div class="description">
+        <p>电流反馈、共模叠加与波形发生</p>
+        <div class="metadata"><b>有余力再做</b><span>难度 4/5</span><span>压轴校准版</span></div>
+        <details>
+          <summary>初版 · 难度 3/5 · 有余力再做</summary>
+          <div class="archives">
+            <a href="papers/e-original.pdf" target="_blank" rel="noopener" aria-label="E 卷初版整卷">初版整卷 ↗</a>
+            <a href="papers/e-original-key.pdf" target="_blank" rel="noopener" aria-label="E 卷初版答案">初版答案 ↗</a>
+          </div>
+        </details>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/e.pdf" aria-label="打开 E 卷压轴校准版整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/e-key.pdf" aria-label="E 卷压轴校准版参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="2">
+      <h2>F<span> 卷</span></h2>
+      <div class="description">
+        <p>输出摆幅、反馈组态与两级直耦</p>
+        <div class="metadata"><b>专项练习</b><span>难度 4/5</span><span>压轴校准版</span></div>
+        <details>
+          <summary>初版 · 难度 3/5 · 有余力再做</summary>
+          <div class="archives">
+            <a href="papers/f-original.pdf" target="_blank" rel="noopener" aria-label="F 卷初版整卷">初版整卷 ↗</a>
+            <a href="papers/f-original-key.pdf" target="_blank" rel="noopener" aria-label="F 卷初版答案">初版答案 ↗</a>
+          </div>
+        </details>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/f.pdf" aria-label="打开 F 卷压轴校准版整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/f-key.pdf" aria-label="F 卷压轴校准版参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="1">
+      <h2>G<span> 卷</span></h2>
+      <div class="description">
+        <p>共源级、反相迟滞与恒流源差分</p>
+        <div class="metadata"><b>优先做</b><span>难度 3/5</span><span>综合卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/g.pdf" aria-label="打开 G 卷综合卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/g-key.pdf" aria-label="G 卷综合卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="1">
+      <h2>H<span> 卷</span></h2>
+      <div class="description">
+        <p>共射级、源极跟随器与单门限比较器</p>
+        <div class="metadata"><b>优先做</b><span>难度 3/5</span><span>综合卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/h.pdf" aria-label="打开 H 卷综合卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/h-key.pdf" aria-label="H 卷综合卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="1">
+      <h2>I<span> 卷</span></h2>
+      <div class="description">
+        <p>源极旁路、反推偏置与共模修正</p>
+        <div class="metadata"><b>优先做</b><span>难度 4/5</span><span>强化卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/i.pdf" aria-label="打开 I 卷强化卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/i-key.pdf" aria-label="I 卷强化卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="1">
+      <h2>J<span> 卷</span></h2>
+      <div class="description">
+        <p>输出摆幅、电流并联反馈与同相迟滞</p>
+        <div class="metadata"><b>优先做</b><span>难度 4/5</span><span>强化卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/j.pdf" aria-label="打开 J 卷强化卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/j-key.pdf" aria-label="J 卷强化卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="2">
+      <h2>K<span> 卷</span></h2>
+      <div class="description">
+        <p>共基级、功放管耗与负载变化</p>
+        <div class="metadata"><b>专项练习</b><span>难度 4/5</span><span>强化卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/k.pdf" aria-label="打开 K 卷强化卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/k-key.pdf" aria-label="K 卷强化卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="2">
+      <h2>L<span> 卷</span></h2>
+      <div class="description">
+        <p>级间负载、双环反馈与分段发射极电阻</p>
+        <div class="metadata"><b>专项练习</b><span>难度 4/5</span><span>强化卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/l.pdf" aria-label="打开 L 卷强化卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/l-key.pdf" aria-label="L 卷强化卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    <li data-rank="1">
+      <h2>M<span> 卷</span></h2>
+      <div class="description">
+        <p>综合冲刺、非对称输出与差分调零</p>
+        <div class="metadata"><b>优先做</b><span>难度 4/5</span><span>强化卷</span></div>
+      </div>
+      <div class="files">
+        <a class="exam" href="papers/m.pdf" aria-label="打开 M 卷强化卷整卷" target="_blank" rel="noopener">打开整卷 ↗</a>
+        <a href="papers/m-key.pdf" aria-label="M 卷强化卷参考答案" target="_blank" rel="noopener">参考答案</a>
+      </div>
+    </li>
+    </ol>
+  </main>
+  <script>
+    const order = document.querySelector('#sort')
+    const list = document.querySelector('ol')
+    const papers = Array.from(list.children)
+    function sortPapers() {
+      const rows = papers.slice()
+      if (order.value === 'priority') {
+        rows.sort((a, b) => Number(a.dataset.rank) - Number(b.dataset.rank))
+      }
+      list.replaceChildren(...rows)
+    }
+    order.addEventListener('change', sortPapers)
+    window.addEventListener('pageshow', sortPapers)
+  </script>
+</body>
+</html>
