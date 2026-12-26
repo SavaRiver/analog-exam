@@ -14,7 +14,7 @@
 .view-picker button:focus-visible {outline:2px solid #27694c;outline-offset:2px}
 .view-picker [data-mode=frog]::before {
   content:""; width:26px; height:26px; margin:0 3px 0 -6px;
-  background:white url(naiwa.webp) 6% 2%/200% auto no-repeat; border-radius:50%;
+  background:white url(milk/00.webp) 46% 3%/152% auto no-repeat; border-radius:50%;
 }
 .view-picker [aria-pressed=true] {background:#844427;color:white}
 .view-picker [data-mode=plain][aria-pressed=true] {background:#1e5f89}
@@ -47,18 +47,15 @@ body.plain.frog {
   color:var(--ink);
 }
 body.frog .hero {padding-right:175px}
-body.frog .hero::after {
-  content:"";position:absolute;right:8px;top:18px;width:156px;height:152px;
-  background:white url(naiwa.webp) center/88% auto no-repeat; border-radius:50%; mix-blend-mode:multiply;
-}
+
 body.frog .zone,body.frog .card,body.frog .xcard,body.frog .sheet {
   background:#fffef9; border:1px solid #dfdfbd; border-radius:18px; box-shadow:0 4px 0 #81551309;
 }
 body.frog .zone:hover {border-color:#86a65a;background:#fffff8}
 body.plain.frog .zone .avatar {
-  display:block!important; width:61px;height:61px;filter:none;
-  background:#fff url(naiwa.webp) center 10%/89% auto no-repeat;
-  border-radius:50%;overflow:hidden;
+  display:block!important; width:80px;height:80px;filter:none;
+  background:var(--family) center/contain no-repeat;
+  border-radius:0;overflow:hidden;
 }
 body.frog .avatar img {visibility:hidden}
 body.frog .zone:nth-child(even) .avatar {transform:scaleX(-1);background-color:white}
@@ -66,13 +63,13 @@ body.frog .zone:nth-child(3n) .avatar {background-size:168%;background-position:
 body.frog .track,body.frog .wave-link {background:#fffef4;border-color:#dbdcab}
 body.frog details.ans summary {background:#edf4da;border-color:#d1e1ad;border-radius:14px}
 body.frog .ansbody {background:#fff9e5}
-body.frog .mhead::after {content:"";width:70px;height:64px;background:url(naiwa.webp) center/contain no-repeat;margin-left:auto;mix-blend-mode:multiply}
+body.frog .mhead::after {content:"";width:70px;height:64px;background:var(--family) center/contain no-repeat;margin-left:auto;mix-blend-mode:multiply}
 @media(max-width:680px) {
   body.frog .hero {padding-right:0}
   body.frog .hero h1 {font-size:clamp(21px,5.9vw,30px);padding-right:52px}
-  body.frog .hero::after {width:67px;height:67px;right:-6px;top:32px}
+
   body.frog .mhead::after {display:none}
-  body.plain.frog .zone .avatar {width:46px;height:46px}
+  body.plain.frog .zone .avatar {width:54px;height:54px}
 }
 @media print {.view-picker{display:none}}
 
@@ -86,16 +83,34 @@ body.frog .track .bar i {background:linear-gradient(90deg,#417745,#91ae46,#ecab2
 body.frog .topbar .brand {color:#355433}
 body.frog .hero h1 em {color:#38662d}
 body.frog .sheet,body.frog .card,body.frog .xcard {scroll-margin-top:56px}
-@media(max-width:680px){
-  body.frog .hero::after {top:28px}
-}
 
-/* Stickers: https://naiwahub.com/media/naiwa/dot-naiwa-0169-poster.webp
-   https://memebako.com/meme/naiwa/memecub-kktx01b8wlro */
-@media (prefers-reduced-motion:no-preference) {
-  body.frog .hero::after {
-    background-image:url(naiwa-laugh.gif);
-    background-size:contain;
-    border-radius:0;
-  }
+.frog-player {display:none}
+body.frog .frog-player {
+  display:block; position:absolute; top:12px; right:0; width:154px; height:180px;
+  padding:0; overflow:hidden; cursor:pointer; border:0; mix-blend-mode:multiply;
+  background:url(naiwa-5.webp) center 79%/100% auto no-repeat;
+}
+.frog-player video {width:100%; height:100%; object-fit:cover; object-position:50% 80%; opacity:0}
+.frog-player video.loaded {opacity:1}
+body.frog .zone .znum::after {content:var(--family-name)}
+body.frog .wave-link svg {display:none}
+body.frog .wave-link::before,body.frog .mock-link::before {
+  content:""; width:46px; height:46px; flex:none; background:var(--family) center/contain no-repeat;
+}
+body.frog .track .lbl::before {
+  content:""; display:inline-block;width:28px;height:28px;vertical-align:middle;
+  background:url(milk/16.webp) center/contain no-repeat;margin-right:5px;
+}
+body.frog .zone,body.frog .wave-link {border:2px solid #383225;box-shadow:0 3px #383225;background:white}
+body.frog .zone:hover,body.frog .wave-link:hover {border-color:#46793e;box-shadow:0 4px #46793e}
+@media(max-width:680px){
+  body.frog .frog-player {width:66px;height:78px;right:-6px;top:16px}
+  body.frog .hero h1 {padding-right:58px}
+  body.frog .wave-link::before {width:34px;height:34px}
+}
+@media(max-width:600px){
+  body.frog .mock-link {grid-template-columns:auto 1fr auto;column-gap:8px}
+  body.frog .mock-link::before {grid-area:1/1/3/2;width:34px;height:38px}
+  body.frog .mock-link b {grid-area:1/3}
+  body.frog .mock-link span {grid-area:2/2/3/4}
 }

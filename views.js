@@ -56,6 +56,7 @@ function applyView(mode){
   if(mode==='frog') document.title+=' · 奶蛙版'
   picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===mode)))
   current=mode
+  syncVideo()
 }
 
 const picker=document.createElement('div')
@@ -102,6 +103,47 @@ function choose(mode,button){
   transition=document.startViewTransition(update)
   transition.ready.catch(()=>{}) // Rapid selections can skip a pending snapshot.
 }
+// Family portraits and silent footage sourced from https://milkyfrog.com/#family
+const family = ['奶蛙','小奶蛙','奶蛋','奶鼠','奶粉','奶狗','奶豆','奶屎','豆奶','奶鸡','奶格玛','奶猫','奶鱼','大耳奶兜','奶神','奶天使','奶跳蛙']
+function portrait(el,id){
+  if(!el) return
+  el.style.setProperty('--family','url("milk/'+String(id).padStart(2,'0')+'.webp")')
+  el.style.setProperty('--family-name','" · '+family[id]+'"')
+}
+document.querySelectorAll('.zone').forEach(el=>portrait(el,Number(el.dataset.mid.slice(1))))
+const moduleId=location.pathname.match(/module-M(\d+)\.html$/)
+if(moduleId) portrait(document.querySelector('.mhead'),Number(moduleId[1]))
+document.querySelectorAll('.mock-link,.wave-link').forEach((el,i)=>portrait(el,[14,11,12,13,15][i]))
+
+const hero=document.querySelector('.hero')
+let syncVideo=()=>{}
+if(hero){
+  const button=document.createElement('button')
+  button.className='frog-player'
+  button.type='button'
+  const video=document.createElement('video')
+  video.loop=video.muted=video.playsInline=true
+  video.disablePictureInPicture=true
+  video.setAttribute('aria-hidden','true')
+  button.append(video)
+  hero.append(button)
+  let visible=false, paused=reduced.matches
+  syncVideo=()=>{
+    button.title=paused?'播放奶蛙大笑':'暂停奶蛙大笑'
+    button.setAttribute('aria-label',button.title)
+    if(current!=='frog'||paused||!visible||document.hidden) return video.pause()
+    if(!video.src) video.src='naiwa.mp4'
+    video.play().catch(e=>{
+      if(e.name!=='AbortError'){paused=true;syncVideo()}
+    })
+  }
+  video.addEventListener('playing',()=>video.classList.add('loaded'))
+  button.onclick=()=>{paused=!paused;syncVideo()}
+  reduced.addEventListener('change',()=>{paused=reduced.matches;syncVideo()})
+  document.addEventListener('visibilitychange',syncVideo)
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncVideo()}).observe(button)
+}
+
 applyView(readMode())
 addEventListener('storage',e=>{if(e.key===key) choose(readMode())})
 addEventListener('pageshow',e=>{if(e.persisted) choose(readMode())})
