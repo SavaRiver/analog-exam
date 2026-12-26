@@ -98,6 +98,7 @@ svg.sch .accent{color:var(--theme)}
   h1{font-size:23px}
   h2{font-size:19px}
 }
+.practice{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin:15px 0;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}.practice strong{color:var(--theme);font-size:17px}.practice span{font-size:14px;color:var(--sub);flex:1 1 255px}.practice a{font-weight:600;text-decoration:none}.practice a.start{color:white;background:var(--theme);border-radius:9px;padding:7px 14px}.practice a:hover{text-decoration:underline}.ans{overflow-x:auto} .progbar{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -105,8 +106,9 @@ svg.sch .accent{color:var(--theme)}
 <main>
 <nav><a href="./">← 刷题首页</a><span class="sp"><a href="#table">速查表</a><a href="#single">六种组态</a><a href="#diff">差分对</a><a href="#drill">练一练</a></span></nav>
 <h1>放大电路组态 <span style="color:var(--theme)">·</span> 三极管 / 场效应管 / 差分对</h1>
-<p class="intro">六种单管组态 + 差分对四种接法：原电路图、小信号等效图、\(u_i\)、\(u_o\)、\(A_v\)、\(R_i\)、\(R_o\) 一页速查，后面 14 题练手。中频小信号，忽略 \(r_{ce}\) / \(r_{ds}\)。</p>
-<div class="progbar"><span>已看解析</span><span class="bar"><i id="progbar"></i></span><span><b id="progcnt">0</b> / 14 题</span><a href="#drill">去做题 ↓</a></div>
+<p class="intro">六种单管组态 + 差分对四种接法：原电路图、小信号等效图、\(u_i\)、\(u_o\)、\(A_v\)、\(R_i\)、\(R_o\) 一页速查，另有 14 道自测和 18 道看图练习。中频小信号，忽略 \(r_{ce}\) / \(r_{ds}\)。</p>
+<div class="practice"><strong>看图练习 · 18 题</strong><span>看图认组态 · 差分增益 · 输入与输出电阻<br>自动判分 · 逐题解析 · 错题重做</span><a href="amplifiers.html">看图解</a><a class="start" href="amplifiers.html#quiz">开始答题 →</a></div>
+<div class="progbar"><span>已看解析</span><span class="bar"><i id="progbar"></i></span><span><b id="progcnt">0</b> / 14 题</span><a href="#drill">去做自测 ↓</a></div>
 
 <section class="sheet" id="table">
   <h2>① 速查表</h2>
@@ -178,7 +180,7 @@ R_i=R_s\parallel\frac{1}{g_m},\qquad R_o=R_d
 <p class="note">\(v_{gs}=0-u_i=-u_i\)，受控源电流 \(g_mv_{gs}\) 反着流，所以输出与输入同相。输入电阻小。</p></div>
 </section>
 <section class="sheet" id="diff">
-  <h2>③ 差分对 · 四种接法</h2>
+  <h2>③ 差分对 · 四种接法</h2><p class="note">注意输出端的位置。本页单端输出从右管取，互动题里也会从左管取。以左输入减右输入定义差模电压时，左侧单出为负增益，右侧单出为正增益。</p>
   <p class="lead">约定：T₁、T₂ 完全对称；尾电流源 \(I_0\) 为理想恒流源，每管静态电流 \(I_{EQ}=I_0/2\)，\(r_{be}\) 按每管静态电流计算；中频小信号，忽略 \(r_{ce}\)；输出管集电极接负载 \(R_L\) 到地，双端输出时 \(R_L\) 跨接在两集电极之间。</p>
   <p class="kv"><b>先把差模、共模拆开：</b></p>
 \[
@@ -238,7 +240,7 @@ u_{o2}=+\frac{\beta R_c'}{2r_{be}}\,u_{id}
 </section>
 
 <section class="sheet" id="drill">
-  <h2>④ 练一练（14 题）</h2>
+  <h2>④ 自测（14 题）</h2>
   <p class="lead">先自己动笔写，再点「看答案」。展开过的题会自动记住，进度显示在页面顶部。</p>
 <div class="q"><div class="qt"><span class="qn">01</span>共射放大电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)，\(R_b=300\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=-\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=-\dfrac{100\times(4\parallel 4)}{1.5}=-133.3\)</span>；<br>
         \(R_i=R_b\parallel r_{be}=300\parallel 1.5\approx 1.49\,\mathrm{k\Omega}\)；\(R_o=R_c=4\,\mathrm{k\Omega}\)。</div></details></div>
@@ -279,6 +281,7 @@ u_{o2}=+\frac{\beta R_c'}{2r_{be}}\,u_{id}
 <div class="q"><div class="qt"><span class="qn">14</span>判断：共集电极电路的输出电阻 \(R_o\) 只由三极管和 \(R_e\) 决定，与信号源内阻无关。（对／错）</div><details><summary>看答案</summary><div class="ans"><span class="r">错。</span>\(R_o=R_e\parallel\dfrac{r_{be}+(R_b\parallel R_s)}{\beta+1}\)，其中 \(R_s\) 是信号源内阻；\(R_s\) 越大，\(R_o\) 越大。只有当理想电压源驱动（\(R_s=0\)）时 \(R_o\) 才与源无关。</div></details></div>
 </section>
 
+<div class="practice"><strong>看图练习 · 18 题</strong><span>看图认组态 · 差分增益 · 输入与输出电阻<br>自动判分 · 逐题解析 · 错题重做</span><a href="amplifiers.html">看图解</a><a class="start" href="amplifiers.html#quiz">开始答题 →</a></div>
 </main>
 
 <script src="katex/katex.min.js"></script>

@@ -98,6 +98,7 @@ svg.sch .accent{color:var(--theme)}
   h1{font-size:23px}
   h2{font-size:19px}
 }
+.practice{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin:15px 0;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}.practice strong{color:var(--theme);font-size:17px}.practice span{font-size:14px;color:var(--sub);flex:1 1 255px}.practice a{font-weight:600;text-decoration:none}.practice a.start{color:white;background:var(--theme);border-radius:9px;padding:7px 14px}.practice a:hover{text-decoration:underline}.ans{overflow-x:auto} .progbar{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -105,8 +106,9 @@ svg.sch .accent{color:var(--theme)}
 <main>
 <nav><a href="./">← 刷题首页</a><span class="sp"><a href="#rule">判振三步</a><a href="#rc">RC 振荡</a><a href="#lc">LC 振荡</a><a href="#drill">练一练</a></span></nav>
 <h1>正弦波振荡电路 <span style="color:var(--theme)">·</span> 判振与速查</h1>
-<p class="intro">判断一个电路能不能振荡，只看两件事：<b>相位对不对</b>（绕一圈是不是正反馈）、<b>幅值够不够</b>（起振 \(|AF|&gt;1\)）。下面把 RC 移相、文氏桥、变压器反馈、三点式 LC 的判法和公式放在一起，最后 14 题练手。</p>
-<div class="progbar"><span>已看解析</span><span class="bar"><i id="progbar"></i></span><span><b id="progcnt">0</b> / 14 题</span><a href="#drill">去做题 ↓</a></div>
+<p class="intro">判断一个电路能不能振荡，只看两件事：<b>相位对不对</b>（绕一圈是不是正反馈）、<b>幅值够不够</b>（起振 \(|AF|&gt;1\)）。下面把 RC 移相、文氏桥、变压器反馈、三点式 LC 的判法和公式放在一起，另有 14 道自测和 18 道看图练习。</p>
+<div class="practice"><strong>看图练习 · 18 题</strong><span>十图判振 · 起振条件 · RC 与 LC 调参<br>自动判分 · 逐题解析 · 错题重做</span><a href="oscillators.html">调参数</a><a class="start" href="oscillators.html#quiz">开始答题 →</a></div>
+<div class="progbar"><span>已看解析</span><span class="bar"><i id="progbar"></i></span><span><b id="progcnt">0</b> / 14 题</span><a href="#drill">去做自测 ↓</a></div>
 
 <section class="sheet" id="rule">
   <h2>① 判振三步法</h2>
@@ -119,7 +121,7 @@ svg.sch .accent{color:var(--theme)}
 \[
 \text{幅值条件：}\ \begin{cases}|AF|>1 & \text{起振}\\[2pt] |AF|=1 & \text{等幅振荡}\end{cases}
 \]
-  <p class="note">取 \(k=0\) 时总相移就是 0°（绕一圈等于 360°，同一个意思）。只用 \(AF\) 的幅值比较。</p>
+  <p class="note">取 \(k=0\) 时总相移就是 0°（绕一圈等于 360°，同一个意思）。相位满足后，再比较 \(AF\) 的幅值。</p>
 
   <h3 style="margin-top:8px">三步走</h3>
   <ol class="rules">
@@ -160,12 +162,12 @@ svg.sch .accent{color:var(--theme)}
   <div class="figs one">
     <div class="fig"><svg class="sch " viewBox="0 0 535 215" role="img" aria-label="三节 RC 高通移相网络加反相放大器：放大器反相 180°，三节 RC 提供 180°，满足相位平衡"><rect class="w" x="46" y="46" width="112" height="68" rx="5"/><text class="lb" x="102" y="72" text-anchor="middle">反相放大器</text><text class="lb" x="102" y="92" text-anchor="middle">φ = 180°</text><path class="w" d="M8 80H46"/><text class="sm" x="10" y="66" text-anchor="">u<tspan dy="4" font-size="9">i</tspan></text><circle class="dot" cx="26" cy="80" r="3.1"/><path class="w" d="M158 80H500"/><circle class="dot" cx="478" cy="80" r="3.1"/><text class="lb" x="505" y="74" text-anchor="start">u<tspan dy="4" font-size="9">o</tspan></text><path class="w" d="M478 80V145H423"/><path class="w" d="M417.0 133.0V157.0M423.0 133.0V157.0"/><path class="w" d="M417 145H360"/><circle class="dot" cx="360" cy="145" r="3.1"/><path class="w" d="M360 145V150"/><rect class="w" x="354.5" y="150.0" width="11" height="30"/><path class="w" d="M360 180V189M351 189H369M354.5 193H365.5M358 197H362"/><path class="w" d="M360 145H306"/><path class="w" d="M300.0 133.0V157.0M306.0 133.0V157.0"/><path class="w" d="M300 145H245"/><circle class="dot" cx="245" cy="145" r="3.1"/><path class="w" d="M245 145V150"/><rect class="w" x="239.5" y="150.0" width="11" height="30"/><path class="w" d="M245 180V189M236 189H254M239.5 193H250.5M243 197H247"/><path class="w" d="M245 145H193"/><path class="w" d="M187.0 133.0V157.0M193.0 133.0V157.0"/><path class="w" d="M187 145H130"/><circle class="dot" cx="130" cy="145" r="3.1"/><path class="w" d="M130 145V150"/><rect class="w" x="124.5" y="150.0" width="11" height="30"/><path class="w" d="M130 180V189M121 189H139M124.5 193H135.5M128 197H132"/><path class="w" d="M130 145H26V80"/><text class="lb" x="420" y="128" text-anchor="middle">C<tspan dy="4" font-size="9">3</tspan></text><text class="lb" x="303" y="128" text-anchor="middle">C<tspan dy="4" font-size="9">2</tspan></text><text class="lb" x="190" y="128" text-anchor="middle">C<tspan dy="4" font-size="9">1</tspan></text><text class="lb" x="372" y="170" text-anchor="start">R<tspan dy="4" font-size="9">3</tspan></text><text class="lb" x="257" y="170" text-anchor="start">R<tspan dy="4" font-size="9">2</tspan></text><text class="lb" x="142" y="170" text-anchor="start">R<tspan dy="4" font-size="9">1</tspan></text></svg><div class="cap">三节 RC 高通移相网络 + 反相放大器：放大器给 180°，RC 链再给 180°</div></div>
   </div>
-  <p class="kv">放大器反相（180°），所以反馈网络要在振荡频率上补上 180°。三节 RC 高通（或三节 RC 低通）能做到。</p>
+  <p class="kv">放大器反相（180°），所以反馈网络要在振荡频率上补上 180°。三节 RC 高通或低通都能做到。以下按等值元件、各节直接级联、理想驱动和末端空载计算。图中的高通网络满足</p>
 \[
 \boxed{\;f_0=\frac{1}{2\pi\sqrt{6}\,RC}\approx\frac{1}{15.4\,RC}\;},\qquad
-\boxed{\;|A|\ge 29\;}\ (\text{等值 }R,C\text{ 时的起振条件})
+\boxed{\;|A|>29\;}\ (\text{等值 }R,C\text{ 时的起振条件})
 \]
-  <p class="note">相移型 RC 链在 180° 处衰减很大（\(F=1/29\)），所以要求放大倍数不小于 29。如果放大器是同相（共集 0°），三节 RC 移相网络凑不出 0°/360°，不能振荡。</p>
+  <p class="note">三节低通的频率为 \(f_0=\sqrt{6}/(2\pi RC)\)。两种 RC 链在 180° 处衰减很大（\(|F|=1/29\)），起振时放大倍数的幅值要大于 29，等于 29 时处于临界状态。如果放大器是同相（共集 0°），三节 RC 移相网络凑不出 0°/360°，不能振荡。</p>
 
   <h3 style="margin-top:8px">B. RC 文氏桥（配同相放大器）</h3>
   <div class="figs one">
@@ -184,11 +186,11 @@ A=1+\frac{R_f}{R_g}
   <p class="note">起振时 \(R_f\) 略大于 \(2R_g\)（例如 \(2.1R_g\)），靠热敏电阻/二极管等非线性元件稳幅后自动回到 \(R_f=2R_g\)。把放大器换成反相（180°）就不满足相位条件了。</p>
 
   <div class="tbl-wrap"><table class="tbl">
-    <tr><th>对比</th><th>三节 RC 移相式</th><th>RC 文氏桥</th></tr>
+    <tr><th>对比</th><th>三节 RC 高通移相式</th><th>RC 文氏桥</th></tr>
     <tr><td>放大器</td><td>反相（共射 / 运放反相）</td><td>同相（运放同相）</td></tr>
     <tr><td>反馈网络相移</td><td>±180°</td><td>0°</td></tr>
     <tr><td>振荡频率</td><td>\(f_0=\dfrac{1}{2\pi\sqrt 6\,RC}\)</td><td>\(f_0=\dfrac{1}{2\pi RC}\)</td></tr>
-    <tr><td>所需增益</td><td>\(\lvert A\rvert\ge 29\)</td><td>\(A\ge 3\)（等幅 3）</td></tr>
+    <tr><td>所需增益</td><td>\(\lvert A\rvert>29\)</td><td>\(A>3\)（等幅 3）</td></tr>
   </table></div>
 </section>
 
@@ -232,13 +234,13 @@ f_0=\frac{1}{2\pi\sqrt{L\,C}},\quad L=L_1+L_2+2M\approx L_1+L_2
 </section>
 
 <section class="sheet" id="drill">
-  <h2>④ 练一练（14 题）</h2>
+  <h2>④ 自测（14 题）</h2>
   <p class="lead">先自己说出理由，再点「看答案」。看过的题自动记住，进度显示在页面顶部。</p>
-<div class="q"><div class="qt"><span class="qn">01</span>用三节相同的 RC 高通移相网络 + 一个共射放大电路构成反馈环。相位条件满足吗？能振荡吗？等值 \(R,C\) 时振荡频率和起振对放大倍数的要求是什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足相位条件，能振荡。</span>共射反相 180°；三节 RC 高通在某个频率合计相移 180°，总相移 360°（即 0°）。<br>
-        \(f_0=\dfrac{1}{2\pi\sqrt{6}\,RC}\)，等值 \(RC\) 时要求起振 \(|A|\ge 29\)。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">01</span>用三节相同的 RC 高通移相网络 + 一个共射放大电路构成反馈环。相位条件满足吗？能振荡吗？等值 \(R,C\) 时振荡频率和起振对放大倍数的要求是什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足相位条件，增益足够时能起振。</span>共射反相 180°；三节 RC 高通在某个频率合计相移 180°，总相移 360°（即 0°）。<br>
+        \(f_0=\dfrac{1}{2\pi\sqrt{6}\,RC}\)，等值 \(RC\) 时要求起振 \(|A|>29\)。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">02</span>把同样的三节 RC 高通网络配一个共集电极电路（射极跟随器），能振荡吗？为什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>共集同相（0°），而三节 RC 高通在任意有限非零频率下相移都取不到 0° 或 360°（极限才趋近 0°/270°），总相移凑不出 360° 的整数倍，不满足相位条件。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">03</span>两节 RC 高通 + 共射放大，能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>单节 RC 高通的相移小于 90°，两节合计小于 180°，永远差一点，补不足共射需要的 180°。至少三节 RC。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">04</span>三节 RC 低通 + 共射放大（反相），能振荡吗？说明理由。</div><details><summary>看答案</summary><div class="ans"><span class="r">能。</span>三节 RC 低通可提供合计 180° 的滞后相移，加上共射的 180° 反相，总相移 360°，满足相位条件；幅值足够即可起振（等值 \(RC\) 时要 \(|A|\ge 29\)，\(f_0=\dfrac{1}{2\pi\sqrt 6 RC}\)）。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">04</span>三节 RC 低通 + 共射放大（反相），能振荡吗？说明理由。</div><details><summary>看答案</summary><div class="ans"><span class="r">能。</span>三节 RC 低通可提供合计 180° 的滞后相移，加上共射的 180° 反相，总相移 360°，满足相位条件；幅值足够即可起振（等值 \(RC\) 时要 \(|A|>29\)，\(f_0=\dfrac{\sqrt{6}}{2\pi RC}\)）。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">05</span>文氏桥选频网络在振荡频率 \(f_0\) 处的反馈系数 \(F\) 和相移 \(\varphi_F\) 是多少？放大电路要选什么组态、增益多少？</div><details><summary>看答案</summary><div class="ans">\(F=\dfrac13\)，\(\varphi_F=0^\circ\)；放大电路必须<b>同相</b>（0°），增益 \(A=3\) 等幅振荡，起振时 \(A>3\)。<br>
         同相比例：\(A=1+\dfrac{R_f}{R_g}=3\Rightarrow R_f=2R_g\)。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">06</span>文氏桥 \(R=10\,\mathrm{k\Omega}\)，\(C=0.01\,\mathrm{\mu F}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(f_0=\dfrac{1}{2\pi RC}=\dfrac{1}{2\pi\times 10^4\times 10^{-8}}=\dfrac{1}{2\pi\times 10^{-4}}\approx 1591.5\,\mathrm{Hz}\approx 1.59\,\mathrm{kHz}\)。</div></details></div>
@@ -257,6 +259,7 @@ f_0=\frac{1}{2\pi\sqrt{L\,C}},\quad L=L_1+L_2+2M\approx L_1+L_2
         把<b>其中一个</b>绕组的两个接线端对调即可（只对调一个；两个都对调等于没改）。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">14</span>填空：起振的幅值条件是 \(\lvert AF\rvert\) ＿＿；等幅振荡时 \(\lvert AF\rvert=\)＿＿；相位平衡条件是 \(\varphi_A+\varphi_F=\)＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(>1\)；\(1\)；\(2k\pi\)</span>（\(k\) 为整数，即总相移 0°/360° 的整数倍）。</div></details></div>
 </section>
+<div class="practice"><strong>看图练习 · 18 题</strong><span>十图判振 · 起振条件 · RC 与 LC 调参<br>自动判分 · 逐题解析 · 错题重做</span><a href="oscillators.html">调参数</a><a class="start" href="oscillators.html#quiz">开始答题 →</a></div>
 </main>
 
 <script src="katex/katex.min.js"></script>
