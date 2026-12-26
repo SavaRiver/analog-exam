@@ -1,0 +1,91 @@
+﻿.view-picker {
+  position: fixed; z-index: 75; right: 16px; top: 10px;
+  display: flex; width: max-content; gap: 2px; padding: 3px;
+  border: 1px solid var(--line,var(--rule,#dedacf)); border-radius: 28px;
+  background: #fffffff5; box-shadow: 0 3px 14px #452d0a12;
+}
+.view-picker button {
+  appearance:none; display:flex; align-items:center; justify-content:center;
+  border:none; border-radius:24px; height:33px; padding:0 12px;
+  cursor:pointer; color:#514c42; background:transparent;
+  font:600 13px/1 "Microsoft YaHei",sans-serif;
+}
+.view-picker button:hover {background:#f6f2e7}
+.view-picker button:focus-visible {outline:2px solid #27694c;outline-offset:2px}
+.view-picker [data-mode=frog]::before {
+  content:""; width:26px; height:26px; margin:0 3px 0 -6px;
+  background:url(frog.svg) center/contain no-repeat;
+}
+.view-picker [aria-pressed=true] {background:#844427;color:white}
+.view-picker [data-mode=plain][aria-pressed=true] {background:#1e5f89}
+.view-picker [data-mode=frog][aria-pressed=true] {background:#315b37}
+body:has(.view-picker) nav {padding-right:240px}
+@media (max-width:1100px) {
+  .view-picker {position:relative; top:0; right:0; margin:10px auto 0}
+  body:has(.view-picker) nav {padding-right:0}
+}
+@media (prefers-reduced-motion:no-preference) {
+  ::view-transition-group(root) {animation-duration:380ms}
+  ::view-transition-old(root),::view-transition-new(root) {animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root) {animation:milk-reveal 380ms cubic-bezier(.22,.75,.28,1) both}
+  @keyframes milk-reveal {
+    from {clip-path:circle(0 at var(--reveal-at))}
+    to {clip-path:circle(var(--reveal-size) at var(--reveal-at))}
+  }
+  .view-picker button:active {transform:scale(.96)}
+}
+body.plain.frog,body.plain.frog .zone {
+  --ink:#2e3e28!important; --foreground:#2e3e28!important;
+  --accent:#31623a!important; --theme:#31623a!important;
+  --accent2:#dd9218!important; --bg1:#fff9dc!important; --bg2:#edf5da!important;
+  --card:#fffef8!important; --paper:#fffef8; --line:#deddbb!important;
+  --rule:#deddbb; --soft:#f4f7df; --sub:#556149; --muted:#556149;
+}
+body.plain.frog {
+  background:radial-gradient(ellipse at 80% 0,#ffdf7a75,transparent 55%),
+    linear-gradient(155deg,#fff9df 34%,#eef5db) fixed!important;
+  color:var(--ink);
+}
+body.frog .hero {padding-right:175px}
+body.frog .hero::after {
+  content:"";position:absolute;right:8px;top:18px;width:156px;height:152px;
+  background:url(frog.svg) center/contain no-repeat;
+}
+body.frog .zone,body.frog .card,body.frog .xcard,body.frog .sheet {
+  background:#fffef9; border:1px solid #dfdfbd; border-radius:18px; box-shadow:0 4px 0 #81551309;
+}
+body.frog .zone:hover {border-color:#86a65a;background:#fffff8}
+body.plain.frog .zone .avatar {
+  display:block!important; width:61px;height:61px;filter:none;
+  background:#fff3bf url(frog.svg) center bottom/95% auto no-repeat;
+  border-radius:50%;overflow:hidden;
+}
+body.frog .avatar img {visibility:hidden}
+body.frog .zone:nth-child(even) .avatar {transform:scaleX(-1);background-color:#e3f0c5}
+body.frog .zone:nth-child(3n) .avatar {background-size:157%;background-position:46% 14%}
+body.frog .track,body.frog .wave-link {background:#fffef4;border-color:#dbdcab}
+body.frog details.ans summary {background:#edf4da;border-color:#d1e1ad;border-radius:14px}
+body.frog .ansbody {background:#fff9e5}
+body.frog .mhead::after {content:"";width:70px;height:64px;background:url(frog.svg) center/contain no-repeat;margin-left:auto}
+@media(max-width:680px) {
+  body.frog .hero {padding-right:0}
+  body.frog .hero h1 {font-size:clamp(21px,5.9vw,30px);padding-right:52px}
+  body.frog .hero::after {width:55px;height:55px;right:0;top:32px}
+  body.frog .mhead::after {display:none}
+  body.plain.frog .zone .avatar {width:46px;height:46px}
+}
+@media print {.view-picker{display:none}}
+
+body.frog .mock-link {
+  background:linear-gradient(116deg,#244d32,#427142);
+  color:#fffef4; border-radius:18px;
+}
+body.frog .mock-link b {color:#ffe58c}
+body.frog .wave-link:hover {background:white;border-color:var(--accent)}
+body.frog .track .bar i {background:linear-gradient(90deg,#417745,#91ae46,#ecab25)}
+body.frog .topbar .brand {color:#355433}
+body.frog .hero h1 em {color:#38662d}
+body.frog .sheet,body.frog .card,body.frog .xcard {scroll-margin-top:56px}
+@media(max-width:680px){
+  body.frog .hero::after {top:39px}
+}

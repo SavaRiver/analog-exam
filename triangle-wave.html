@@ -95,9 +95,11 @@ details{margin:14px 0}
   #triangle-lab .scales{gap:6px 12px}
 }
 </style>
-</head>
+<link rel="stylesheet" href="views.css">
+<script defer src="views.js"></script></head>
 <body>
-<script>try{if(localStorage.getItem('sr_view_mode')==='plain')document.body.classList.add('plain')}catch(e){}</script>
+<script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
+
 <main>
 <nav><a href="./">← 刷题首页</a><a href="#explain">原理与公式</a><a href="square-wave.html">方波演示 →</a></nav>
 <h1>三角波发生器与反相积分器</h1>

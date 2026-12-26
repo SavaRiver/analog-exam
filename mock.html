@@ -68,13 +68,11 @@
       .files a { flex: 1; padding: 10px 4px }
     }
   </style>
-</head>
+<link rel="stylesheet" href="views.css">
+<script defer src="views.js"></script></head>
 <body>
-  <script>
-    try {
-      document.body.classList.toggle('plain', localStorage.getItem('sr_view_mode') === 'plain')
-    } catch {}
-  </script>
+<script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
+
   <main>
     <nav><a href="./">← 返回真题目录</a><span>模拟电子技术基础 1</span></nav>
     <header>
