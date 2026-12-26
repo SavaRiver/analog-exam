@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>振荡电路判振 · RC 移相 / 文氏桥 / 变压器 / 三点式 · 模电刷题网</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+*{box-sizing:border-box}
+body{
+  --background:#fff;--foreground:#2a2522;--theme:#953e1b;--sub:#6d5b50;--rule:#ead6c3;--soft:#fff6ed;--card:#fffdf9;
+  margin:0;color:var(--foreground);background:linear-gradient(165deg,#fff8ef,#f8e6d5) fixed;
+  font:15px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+body.plain{--theme:#1e5f89;--sub:#536170;--rule:#d5dfe8;--soft:#f0f6fc;--background:#fff;--card:#fff;--foreground:#1f2328;background:#f7f8fa}
+main{max-width:1080px;margin:0 auto;padding:0 22px 64px}
+a{color:var(--theme);text-underline-offset:4px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:13px 0;font-size:14px}
+nav .sp{display:flex;gap:6px 14px;flex-wrap:wrap}
+nav a{font-weight:600;text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC","Microsoft YaHei",serif;margin:0}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.35}
+h2{font-size:21px;line-height:1.5}
+h3{font-size:16.5px;line-height:1.5}
+p{margin:0}
+.intro{margin:6px 0 14px;color:var(--sub);font-size:14px}
+.sheet{background:var(--card);padding:16px 22px;border:1px solid var(--rule);border-radius:16px;box-shadow:0 4px 20px #58280907;margin:14px 0}
+.sheet > h2{color:var(--theme);margin-bottom:4px}
+.sheet > .lead{color:var(--sub);font-size:14px;margin-bottom:8px}
+.pill{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:999px;background:var(--soft);color:var(--theme);margin:0 6px 4px 0;font-weight:600}
+.plain-mode-note{}
+.tag{display:inline-block;font-size:12px;padding:0 7px;border-radius:5px;background:var(--soft);color:var(--theme);font-weight:600;vertical-align:1px}
+/* 公式 */
+.katex{font-size:1.04em}
+.katex-display{margin:.45em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0;position:relative}
+.katex{position:relative}
+/* 电路图 */
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 4px}
+.figs.one{grid-template-columns:1fr}
+.figs.one .fig{max-width:560px;margin:0 auto;width:100%}
+.fig{background:var(--background);border:1px solid var(--rule);border-radius:12px;padding:6px 8px 2px}
+.fig .cap{font-size:12.5px;color:var(--sub);text-align:center;margin:1px 0 5px}
+svg.sch{display:block;width:100%;height:auto;color:var(--foreground);font-family:inherit}
+svg.sch path.w,svg.sch rect.w,svg.sch circle.w{stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.sch rect.w,svg.sch circle.w{fill:var(--background)}
+svg.sch .arw{fill:currentColor;stroke:none}
+svg.sch .dot{fill:currentColor;stroke:none}
+svg.sch .dot2{fill:var(--background);stroke:currentColor;stroke-width:1.6}
+svg.sch text{font-size:12.5px;fill:var(--sub);font-family:inherit}
+svg.sch text.lb{fill:currentColor;font-weight:600}
+svg.sch text.sm{font-size:11px;fill:var(--sub)}
+svg.sch .hl{stroke:var(--theme);stroke-width:2}
+svg.sch .hlf{fill:var(--theme);stroke:none}
+svg.sch .accent{color:var(--theme)}
+/* 组态卡片 */
+.cfg{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule)}
+.cfg:first-of-type{border-top:0;padding-top:0}
+.cfg .head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cfg .head h3{color:var(--theme)}
+.cfg .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 16px;align-items:start}
+.cfg .grid .f{min-width:0}
+.cfg .note{font-size:13.5px;color:var(--sub)}
+.cfg .kv{font-size:14px}
+.kv b{color:var(--theme)}
+/* 表格 */
+.tbl-wrap{overflow-x:auto;margin:6px 0 2px;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:620px}
+.tbl th,.tbl td{border-bottom:1px solid var(--rule);padding:7px 8px;text-align:left;vertical-align:middle}
+.tbl th{color:var(--sub);font-weight:600;font-size:12.8px;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:600;white-space:nowrap}
+.tbl .no-wrap{white-space:nowrap}
+/* 练习 */
+.q{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:11px 15px 8px;margin:10px 0}
+.q .qt{font-size:14.8px}
+.q .qn{display:inline-block;min-width:30px;color:var(--theme);font-weight:700;font-family:Georgia,serif}
+.q details{border-top:1px dashed var(--rule);margin-top:8px;padding-top:5px}
+.q details summary{cursor:pointer;color:var(--theme);font-weight:600;font-size:14px;list-style:none}
+.q details summary::-webkit-details-marker{display:none}
+.q details summary::before{content:"▸ ";font-size:12px}
+.q details[open] summary::before{content:"▾ "}
+.q details .ans{padding-top:6px;font-size:14.5px;line-height:1.75}
+.q details .ans .r{color:var(--theme);font-weight:700}
+.q .opts{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 0;font-size:14px}
+.progbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub);margin:4px 0 2px}
+.progbar .bar{flex:1;max-width:220px;height:7px;border-radius:99px;background:var(--soft);overflow:hidden}
+.progbar .bar i{display:block;height:100%;width:0;background:var(--theme);border-radius:99px;transition:width .25s}
+.rules{margin:4px 0 0;padding-left:20px}
+.rules li{margin:3px 0}
+.hint{font-size:13px;color:var(--sub)}
+.plain body, body.plain .sheet{box-shadow:none}
+@media(max-width:720px){
+  main{padding:0 12px 48px}
+  .sheet{padding:13px 13px}
+  .figs{grid-template-columns:1fr}
+  .cfg .grid{grid-template-columns:1fr}
+  h1{font-size:23px}
+  h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('sr_view_mode')==='plain')document.body.classList.add('plain')}catch(e){}</script>
+<main>
+<nav><a href="./">← 刷题首页</a><span class="sp"><a href="#rule">判振三步</a><a href="#rc">RC 振荡</a><a href="#lc">LC 振荡</a><a href="#drill">练一练</a></span></nav>
+<h1>正弦波振荡电路 <span style="color:var(--theme)">·</span> 判振与速查</h1>
+<p class="intro">判断一个电路能不能振荡，只看两件事：<b>相位对不对</b>（绕一圈是不是正反馈）、<b>幅值够不够</b>（起振 \(|AF|&gt;1\)）。下面把 RC 移相、文氏桥、变压器反馈、三点式 LC 的判法和公式放在一起，最后 14 题练手。</p>
+<div class="progbar"><span>已看解析</span><span class="bar"><i id="progbar"></i></span><span><b id="progcnt">0</b> / 14 题</span><a href="#drill">去做题 ↓</a></div>
+
+<section class="sheet" id="rule">
+  <h2>① 判振三步法</h2>
+  <p class="lead">振荡器 = 放大电路 + 反馈网络，首尾相接成环：输入被放大、被反馈，再回到输入。绕一圈回来要「同相加强」，并且一开始幅度要越来越强。</p>
+
+  <h3>两个平衡条件（必背）</h3>
+\[
+\text{相位条件：}\ \varphi_A+\varphi_F=2k\pi\quad (k=0,1,2,\dots)
+\]
+\[
+\text{幅值条件：}\ \begin{cases}|AF|>1 & \text{起振}\\[2pt] |AF|=1 & \text{等幅振荡}\end{cases}
+\]
+  <p class="note">取 \(k=0\) 时总相移就是 0°（绕一圈等于 360°，同一个意思）。只用 \(AF\) 的幅值比较。</p>
+
+  <h3 style="margin-top:8px">三步走</h3>
+  <ol class="rules">
+    <li><b>认放大电路</b>：信号从哪个极进、哪个极出，它是反相还是同相？</li>
+    <li><b>认反馈网络</b>：RC 移相网络能补多少度？还是选频网络（文氏桥 0°）、LC 网络（三点式、变压器）。</li>
+    <li><b>加起来看</b>：\(A\) 和 \(F\) 的相移加起来是不是 360° 的整数倍；再看增益够不够。</li>
+  </ol>
+
+  <h3 style="margin-top:8px">放大电路相位速查</h3>
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>电路</th><th>相位</th><th>电路</th><th>相位</th></tr>
+    <tr><td>共射（B 进、C 出）</td><td>反相 180°</td><td>共源（G 进、D 出）</td><td>反相 180°</td></tr>
+    <tr><td>共集（B 进、E 出）</td><td>同相 0°</td><td>共漏（G 进、S 出）</td><td>同相 0°</td></tr>
+    <tr><td>共基（E 进、C 出）</td><td>同相 0°</td><td>共栅（S 进、D 出）</td><td>同相 0°</td></tr>
+    <tr><td>运放：输入接 + 端</td><td>同相 0°</td><td>运放：输入接 − 端</td><td>反相 180°</td></tr>
+    <tr><td>差分对：同侧取（B₁→C₁）</td><td>反相 180°</td><td>差分对：异侧取（B₁→C₂）</td><td>同相 0°</td></tr>
+  </table></div>
+
+  <h3 style="margin-top:10px">RC 一节能转多少度？</h3>
+  <div class="figs">
+    <div class="fig"><svg class="sch " viewBox="0 0 215 118" role="img" aria-label="RC 高通：串联电容、并联电阻，输出取自电阻两端"><path class="w" d="M14 50H59"/><path class="w" d="M60.0 38.0V62.0M66.0 38.0V62.0"/><path class="w" d="M67 50H150"/><circle class="dot" cx="110" cy="50" r="3.1"/><path class="w" d="M110 50V62"/><rect class="w" x="104.5" y="62.0" width="11" height="30"/><path class="w" d="M110 92V101M101 101H119M104.5 105H115.5M108 109H112"/><text class="lb" x="63" y="34" text-anchor="start">C</text><text class="lb" x="122" y="82" text-anchor="start">R</text><path class="w" d="M150 50H174"/><circle class="dot2" cx="174" cy="50" r="3.4"/><text class="sm" x="12" y="40" text-anchor="start">u<tspan dy="4" font-size="9">i</tspan></text><text class="sm" x="190" y="45" text-anchor="start">u<tspan dy="4" font-size="9">o</tspan></text></svg><div class="cap">RC 高通（串 C、并 R，从 R 取）：输出超前输入，\(0^\circ&lt;\varphi&lt;90^\circ\)</div></div>
+    <div class="fig"><svg class="sch " viewBox="0 0 215 118" role="img" aria-label="RC 低通：串联电阻、并联电容，输出取自电容两端"><path class="w" d="M14 50H48"/><rect class="w" x="48.0" y="44.5" width="30" height="11"/><path class="w" d="M78 50H150"/><circle class="dot" cx="110" cy="50" r="3.1"/><path class="w" d="M110 50V70"/><path class="w" d="M98.0 75.0H122.0M98.0 81.0H122.0"/><path class="w" d="M110 86V92"/><path class="w" d="M110 92V101M101 101H119M104.5 105H115.5M108 109H112"/><text class="lb" x="63" y="36" text-anchor="start">R</text><text class="lb" x="122" y="82" text-anchor="start">C</text><path class="w" d="M150 50H174"/><circle class="dot2" cx="174" cy="50" r="3.4"/><text class="sm" x="12" y="40" text-anchor="start">u<tspan dy="4" font-size="9">i</tspan></text><text class="sm" x="190" y="45" text-anchor="start">u<tspan dy="4" font-size="9">o</tspan></text></svg><div class="cap">RC 低通（串 R、并 C，从 C 取）：输出滞后输入，\(-90^\circ&lt;\varphi&lt;0^\circ\)</div></div>
+  </div>
+
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>RC 节数</th><th>单节极限</th><th>合计能到多少</th><th>能否补足 180°</th></tr>
+    <tr><td>一节</td><td>\(<90^\circ\)</td><td>\(<90^\circ\)</td><td>不能</td></tr>
+    <tr><td>两节</td><td>\(<90^\circ\)</td><td>\(<180^\circ\)</td><td>不能（永远差一点）</td></tr>
+    <tr><td>三节</td><td>\(<90^\circ\)</td><td>可以超过 180°</td><td><b>能</b>，在某个频率正好 180°</td></tr>
+  </table></div>
+  <p class="note">所以移相式 RC 振荡器至少三节 RC。「一节 90°，两节就 180°」是错的：90° 只是频率趋近 0 或 ∞ 时的极限，有限频率下取不到。</p>
+</section>
+
+<section class="sheet" id="rc">
+  <h2>② RC 正弦波振荡</h2>
+
+  <h3>A. 三节 RC 移相式（配反相放大器）</h3>
+  <div class="figs one">
+    <div class="fig"><svg class="sch " viewBox="0 0 535 215" role="img" aria-label="三节 RC 高通移相网络加反相放大器：放大器反相 180°，三节 RC 提供 180°，满足相位平衡"><rect class="w" x="46" y="46" width="112" height="68" rx="5"/><text class="lb" x="102" y="72" text-anchor="middle">反相放大器</text><text class="lb" x="102" y="92" text-anchor="middle">φ = 180°</text><path class="w" d="M8 80H46"/><text class="sm" x="10" y="66" text-anchor="">u<tspan dy="4" font-size="9">i</tspan></text><circle class="dot" cx="26" cy="80" r="3.1"/><path class="w" d="M158 80H500"/><circle class="dot" cx="478" cy="80" r="3.1"/><text class="lb" x="505" y="74" text-anchor="start">u<tspan dy="4" font-size="9">o</tspan></text><path class="w" d="M478 80V145H423"/><path class="w" d="M417.0 133.0V157.0M423.0 133.0V157.0"/><path class="w" d="M417 145H360"/><circle class="dot" cx="360" cy="145" r="3.1"/><path class="w" d="M360 145V150"/><rect class="w" x="354.5" y="150.0" width="11" height="30"/><path class="w" d="M360 180V189M351 189H369M354.5 193H365.5M358 197H362"/><path class="w" d="M360 145H306"/><path class="w" d="M300.0 133.0V157.0M306.0 133.0V157.0"/><path class="w" d="M300 145H245"/><circle class="dot" cx="245" cy="145" r="3.1"/><path class="w" d="M245 145V150"/><rect class="w" x="239.5" y="150.0" width="11" height="30"/><path class="w" d="M245 180V189M236 189H254M239.5 193H250.5M243 197H247"/><path class="w" d="M245 145H193"/><path class="w" d="M187.0 133.0V157.0M193.0 133.0V157.0"/><path class="w" d="M187 145H130"/><circle class="dot" cx="130" cy="145" r="3.1"/><path class="w" d="M130 145V150"/><rect class="w" x="124.5" y="150.0" width="11" height="30"/><path class="w" d="M130 180V189M121 189H139M124.5 193H135.5M128 197H132"/><path class="w" d="M130 145H26V80"/><text class="lb" x="420" y="128" text-anchor="middle">C<tspan dy="4" font-size="9">3</tspan></text><text class="lb" x="303" y="128" text-anchor="middle">C<tspan dy="4" font-size="9">2</tspan></text><text class="lb" x="190" y="128" text-anchor="middle">C<tspan dy="4" font-size="9">1</tspan></text><text class="lb" x="372" y="170" text-anchor="start">R<tspan dy="4" font-size="9">3</tspan></text><text class="lb" x="257" y="170" text-anchor="start">R<tspan dy="4" font-size="9">2</tspan></text><text class="lb" x="142" y="170" text-anchor="start">R<tspan dy="4" font-size="9">1</tspan></text></svg><div class="cap">三节 RC 高通移相网络 + 反相放大器：放大器给 180°，RC 链再给 180°</div></div>
+  </div>
+  <p class="kv">放大器反相（180°），所以反馈网络要在振荡频率上补上 180°。三节 RC 高通（或三节 RC 低通）能做到。</p>
+\[
+\boxed{\;f_0=\frac{1}{2\pi\sqrt{6}\,RC}\approx\frac{1}{15.4\,RC}\;},\qquad
+\boxed{\;|A|\ge 29\;}\ (\text{等值 }R,C\text{ 时的起振条件})
+\]
+  <p class="note">相移型 RC 链在 180° 处衰减很大（\(F=1/29\)），所以要求放大倍数不小于 29。如果放大器是同相（共集 0°），三节 RC 移相网络凑不出 0°/360°，不能振荡。</p>
+
+  <h3 style="margin-top:8px">B. RC 文氏桥（配同相放大器）</h3>
+  <div class="figs one">
+    <div class="fig"><svg class="sch " viewBox="0 0 575 250" role="img" aria-label="文氏桥振荡器：RC 串并联选频网络接同相放大器，Rf 与 Rg 决定放大倍数"><path class="w" d="M420 98V170L492 134Z"/><text class="lb" x="432" y="160" text-anchor="start">+</text><text class="lb" x="432" y="118" text-anchor="start">−</text><text class="lb" x="452" y="138" text-anchor="start">A</text><path class="w" d="M492 134H548"/><text class="lb" x="552" y="128" text-anchor="start">u<tspan dy="4" font-size="9">o</tspan></text><path class="w" d="M420 113H392V48"/><circle class="dot" cx="392" cy="48" r="3.1"/><path class="w" d="M392 48H330"/><rect class="w" x="285.0" y="42.5" width="30" height="11"/><path class="w" d="M285 48H250"/><path class="w" d="M250 48V40M242 40H258M245 36H255M248 32H252"/><text class="lb" x="300" y="34" text-anchor="middle">R<tspan dy="4" font-size="9">g</tspan></text><path class="w" d="M392 48H440"/><rect class="w" x="451.0" y="42.5" width="34" height="11"/><path class="w" d="M485 48H520V134"/><text class="lb" x="468" y="34" text-anchor="middle">R<tspan dy="4" font-size="9">f</tspan></text><circle class="dot" cx="520" cy="134" r="3.1"/><path class="w" d="M420 153H300"/><rect class="w" x="350.0" y="147.5" width="30" height="11"/><text class="lb" x="365" y="139" text-anchor="middle">R<tspan dy="4" font-size="9">1</tspan></text><path class="w" d="M350 153H330"/><path class="w" d="M324.0 141.0V165.0M330.0 141.0V165.0"/><path class="w" d="M324 153H290"/><circle class="dot" cx="290" cy="153" r="3.1"/><path class="w" d="M290 153V185H340"/><circle class="dot" cx="290" cy="185" r="3.1"/><circle class="dot" cx="340" cy="185" r="3.1"/><path class="w" d="M290 185V192"/><rect class="w" x="284.5" y="192.0" width="11" height="30"/><path class="w" d="M290 222V231M281 231H299M284.5 235H295.5M288 239H292"/><path class="w" d="M340 185V198"/><path class="w" d="M328.0 201.0H352.0M328.0 207.0H352.0"/><path class="w" d="M340 212V226"/><path class="w" d="M340 226V235M331 235H349M334.5 239H345.5M338 243H342"/><text class="lb" x="302" y="206" text-anchor="start">R<tspan dy="4" font-size="9">2</tspan></text><text class="lb" x="352" y="212" text-anchor="start">C<tspan dy="4" font-size="9">2</tspan></text></svg><div class="cap">文氏桥：RC 串并联选频网络送回同相端；Rf、Rg 构成同相比例的反馈到反相端</div></div>
+  </div>
+  <p class="kv">RC 串并联网络在 \(f_0\) 处相移为 0°、反馈系数 \(F=1/3\)；所以放大电路必须同相，增益要 3。</p>
+\[
+f_0=\frac{1}{2\pi RC},\qquad
+F=\frac13\ (\varphi_F=0^\circ),\qquad
+A=1+\frac{R_f}{R_g}
+\]
+\[
+\boxed{\;\text{起振：}A>3\ \Rightarrow\ R_f>2R_g\;}\qquad
+\boxed{\;\text{等幅：}A=3\ \Rightarrow\ R_f=2R_g\;}
+\]
+  <p class="note">起振时 \(R_f\) 略大于 \(2R_g\)（例如 \(2.1R_g\)），靠热敏电阻/二极管等非线性元件稳幅后自动回到 \(R_f=2R_g\)。把放大器换成反相（180°）就不满足相位条件了。</p>
+
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>对比</th><th>三节 RC 移相式</th><th>RC 文氏桥</th></tr>
+    <tr><td>放大器</td><td>反相（共射 / 运放反相）</td><td>同相（运放同相）</td></tr>
+    <tr><td>反馈网络相移</td><td>±180°</td><td>0°</td></tr>
+    <tr><td>振荡频率</td><td>\(f_0=\dfrac{1}{2\pi\sqrt 6\,RC}\)</td><td>\(f_0=\dfrac{1}{2\pi RC}\)</td></tr>
+    <tr><td>所需增益</td><td>\(\lvert A\rvert\ge 29\)</td><td>\(A\ge 3\)（等幅 3）</td></tr>
+  </table></div>
+</section>
+
+<section class="sheet" id="lc">
+  <h2>③ LC 振荡：变压器反馈与三点式</h2>
+
+  <h3>A. 变压器反馈振荡器</h3>
+  <div class="figs one">
+    <div class="fig"><svg class="sch " viewBox="0 0 540 245" role="img" aria-label="变压器反馈式振荡器：集电极经 L1、C1 并联谐振回路接电源，次级 L2 把信号反馈回基极，同名端标在左端"><path class="w" d="M100 150H113M113 138V162M113 145L126 134V118M113 155L126 166V182"/><path class="arw" d="M126 166L117.2 163.6L121 157.8Z"/><path class="w" d="M126 182V215"/><path class="w" d="M126 215V224M117 224H135M120.5 228H131.5M124 232H128"/><path class="w" d="M126 118V120H205"/><path class="w" d="M205 120V78H300"/><path class="w" d="M300.0 66.0V90.0M306.0 66.0V90.0"/><path class="w" d="M306 78H395"/><path class="w" d="M205 120V150H225"/><path class="w" d="M225.0 150a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0"/><path class="w" d="M261 150H395"/><path class="w" d="M395 78V150"/><path class="w" d="M303 78V44H470"/><text class="sm" x="430" y="34" text-anchor="start">+V<tspan dy="4" font-size="9">CC</tspan></text><path class="w" d="M225.0 198a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0"/><path class="w" d="M205 198H225"/><path class="w" d="M261 198H395"/><path class="w" d="M205 198H64V150H100"/><path class="w" d="M395 198V216"/><path class="w" d="M395 216V225M386 225H404M389.5 229H400.5M393 233H397"/><circle class="dot" cx="212" cy="150" r="2.6"/><circle class="dot" cx="212" cy="198" r="2.6"/><text class="lb" x="288" y="84" text-anchor="end">C<tspan dy="4" font-size="9">1</tspan></text><text class="lb" x="243" y="138" text-anchor="middle">L<tspan dy="4" font-size="9">1</tspan></text><text class="lb" x="243" y="190" text-anchor="middle">L<tspan dy="4" font-size="9">2</tspan></text><text class="lb" x="150" y="166" text-anchor="start">T</text></svg><div class="cap">变压器反馈：集电极接 L₁、C₁ 并联振荡回路；次级 L₂ 把信号送回基极（· 为同名端）</div></div>
+  </div>
+  <p class="kv">判法 = 瞬时极性法 + 同名端：<b>假设基极电压升高 → 共射放大使集电极（L₁ 端）降低 → 按同名端判 L₂ 感应电压 → 回到基极是不是又升高</b>。</p>
+  <ul class="rules">
+    <li>回到基极是「＋」（与原假设同相）→ 满足相位条件，可能振荡。</li>
+    <li>同名端反了（反馈变成负反馈）→ 不能振荡；把<b>其中一个</b>绕组的两个端子对调即可（两个都对调等于没改）。</li>
+  </ul>
+
+  <h3 style="margin-top:10px">B. LC 三点式：射同余异</h3>
+  <p class="kv">看交流通路：<b>与发射极（源极）相连的两条支路电抗性质相同；剩下的基极—集电极（栅—漏）支路性质相反。</b></p>
+  <div class="figs">
+    <div class="fig"><svg class="sch " viewBox="0 0 455 278" role="img" aria-label="电容三点式（考毕兹）交流通路：E-C 与 E-B 之间都是电容，B-C 之间是电感 L"><path class="w" d="M120 140H133M133 128V152M133 135L146 124V108M133 145L146 156V172"/><path class="arw" d="M146 156L137.2 153.6L141 147.8Z"/><path class="w" d="M146 108V108H300"/><path class="w" d="M146 172V172H300"/><path class="w" d="M120 140H64V250H300"/><circle class="dot" cx="300" cy="108" r="3.1"/><circle class="dot" cx="300" cy="172" r="3.1"/><circle class="dot" cx="300" cy="250" r="3.1"/><path class="w" d="M300 108V135"/><path class="w" d="M288.0 137.0H312.0M288.0 143.0H312.0"/><path class="w" d="M300 146V172"/><text class="lb" x="316" y="144" text-anchor="start">C<tspan dy="4" font-size="9">1</tspan></text><path class="w" d="M300 172V206"/><path class="w" d="M288.0 208.0H312.0M288.0 214.0H312.0"/><path class="w" d="M300 217V250"/><text class="lb" x="316" y="215" text-anchor="start">C<tspan dy="4" font-size="9">2</tspan></text><path class="w" d="M300 108V48H430V250H300"/><circle class="dot" cx="300" cy="48" r="3.1"/><path class="w" d="M300 48H342"/><path class="w" d="M342.0 48a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0a 4.5 4.5 0 0 1 9.0 0"/><path class="w" d="M378 48H430"/><text class="lb" x="360" y="34" text-anchor="middle">L</text><text class="lb" x="150" y="236" text-anchor="start">T</text></svg><div class="cap">电容三点式（考毕兹）：E-C 与 E-B 都是电容，B-C 是电感 L</div></div>
+    <div class="fig"><svg class="sch " viewBox="0 0 455 278" role="img" aria-label="电感三点式（哈特莱）交流通路：E-C 与 E-B 之间都是电感，B-C 之间是电容 C"><path class="w" d="M120 140H133M133 128V152M133 135L146 124V108M133 145L146 156V172"/><path class="arw" d="M146 156L137.2 153.6L141 147.8Z"/><path class="w" d="M146 108V108H300"/><path class="w" d="M146 172V172H300"/><path class="w" d="M120 140H64V250H300"/><circle class="dot" cx="300" cy="108" r="3.1"/><circle class="dot" cx="300" cy="172" r="3.1"/><circle class="dot" cx="300" cy="250" r="3.1"/><path class="w" d="M300 108V135"/><path class="w" d="M300 123.0a 4.25 4.25 0 0 1 0 8.5a 4.25 4.25 0 0 1 0 8.5a 4.25 4.25 0 0 1 0 8.5a 4.25 4.25 0 0 1 0 8.5"/><path class="w" d="M300 157V172"/><text class="lb" x="316" y="144" text-anchor="start">L<tspan dy="4" font-size="9">1</tspan></text><path class="w" d="M300 172V206"/><path class="w" d="M300 194.0a 4.25 4.25 0 0 1 0 8.5a 4.25 4.25 0 0 1 0 8.5a 4.25 4.25 0 0 1 0 8.5a 4.25 4.25 0 0 1 0 8.5"/><path class="w" d="M300 228V250"/><text class="lb" x="316" y="215" text-anchor="start">L<tspan dy="4" font-size="9">2</tspan></text><path class="w" d="M300 108V48H430V250H300"/><circle class="dot" cx="300" cy="48" r="3.1"/><path class="w" d="M300 48H357"/><path class="w" d="M357.0 36.0V60.0M363.0 36.0V60.0"/><path class="w" d="M363 48H430"/><text class="lb" x="360" y="34" text-anchor="middle">C</text><text class="lb" x="150" y="236" text-anchor="start">T</text></svg><div class="cap">电感三点式（哈特莱）：E-C 与 E-B 都是电感，B-C 是电容 C</div></div>
+  </div>
+
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>类型</th><th>E-B 支路</th><th>E-C 支路</th><th>B-C 支路</th><th>判断</th></tr>
+    <tr><td>电容三点式</td><td>电容</td><td>电容</td><td>电感</td><td>射同余异 ✅</td></tr>
+    <tr><td>电感三点式</td><td>电感</td><td>电感</td><td>电容</td><td>射同余异 ✅</td></tr>
+    <tr><td>反例：E 接电容电感</td><td>电容</td><td>电感</td><td>电容</td><td>不满足 ❌</td></tr>
+    <tr><td>反例：三条都是电感</td><td>电感</td><td>电感</td><td>电感</td><td>不满足余异 ❌</td></tr>
+  </table></div>
+
+  <p class="kv" style="margin-top:8px">振荡频率（谐振频率）：</p>
+\[
+\text{电容三点式：}\quad
+f_0=\frac{1}{2\pi\sqrt{L\,C}},\quad C=\frac{C_1C_2}{C_1+C_2}
+\qquad\qquad
+\text{电感三点式：}\quad
+f_0=\frac{1}{2\pi\sqrt{L\,C}},\quad L=L_1+L_2+2M\approx L_1+L_2
+\]
+  <p class="note">电容三点式的两个电容经发射极串联给 L 提供总电容，所以取串联值 \(C_1C_2/(C_1+C_2)\)；电感三点式两个电感顺串（有互感再加 \(2M\)）。纯 LC 谐振：\(f_0=\dfrac{1}{2\pi\sqrt{LC}}\)。</p>
+</section>
+
+<section class="sheet" id="drill">
+  <h2>④ 练一练（14 题）</h2>
+  <p class="lead">先自己说出理由，再点「看答案」。看过的题自动记住，进度显示在页面顶部。</p>
+<div class="q"><div class="qt"><span class="qn">01</span>用三节相同的 RC 高通移相网络 + 一个共射放大电路构成反馈环。相位条件满足吗？能振荡吗？等值 \(R,C\) 时振荡频率和起振对放大倍数的要求是什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足相位条件，能振荡。</span>共射反相 180°；三节 RC 高通在某个频率合计相移 180°，总相移 360°（即 0°）。<br>
+        \(f_0=\dfrac{1}{2\pi\sqrt{6}\,RC}\)，等值 \(RC\) 时要求起振 \(|A|\ge 29\)。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">02</span>把同样的三节 RC 高通网络配一个共集电极电路（射极跟随器），能振荡吗？为什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>共集同相（0°），而三节 RC 高通在任意有限非零频率下相移都取不到 0° 或 360°（极限才趋近 0°/270°），总相移凑不出 360° 的整数倍，不满足相位条件。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">03</span>两节 RC 高通 + 共射放大，能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>单节 RC 高通的相移小于 90°，两节合计小于 180°，永远差一点，补不足共射需要的 180°。至少三节 RC。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">04</span>三节 RC 低通 + 共射放大（反相），能振荡吗？说明理由。</div><details><summary>看答案</summary><div class="ans"><span class="r">能。</span>三节 RC 低通可提供合计 180° 的滞后相移，加上共射的 180° 反相，总相移 360°，满足相位条件；幅值足够即可起振（等值 \(RC\) 时要 \(|A|\ge 29\)，\(f_0=\dfrac{1}{2\pi\sqrt 6 RC}\)）。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">05</span>文氏桥选频网络在振荡频率 \(f_0\) 处的反馈系数 \(F\) 和相移 \(\varphi_F\) 是多少？放大电路要选什么组态、增益多少？</div><details><summary>看答案</summary><div class="ans">\(F=\dfrac13\)，\(\varphi_F=0^\circ\)；放大电路必须<b>同相</b>（0°），增益 \(A=3\) 等幅振荡，起振时 \(A>3\)。<br>
+        同相比例：\(A=1+\dfrac{R_f}{R_g}=3\Rightarrow R_f=2R_g\)。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">06</span>文氏桥 \(R=10\,\mathrm{k\Omega}\)，\(C=0.01\,\mathrm{\mu F}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(f_0=\dfrac{1}{2\pi RC}=\dfrac{1}{2\pi\times 10^4\times 10^{-8}}=\dfrac{1}{2\pi\times 10^{-4}}\approx 1591.5\,\mathrm{Hz}\approx 1.59\,\mathrm{kHz}\)。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">07</span>文氏桥电路中 \(R_f=21\,\mathrm{k\Omega}\)，\(R_g=10\,\mathrm{k\Omega}\)。能不能起振？等幅振荡时 \(R_f\) 要变成多少？</div><details><summary>看答案</summary><div class="ans">\(A=1+\dfrac{21}{10}=3.1>3\)，<span class="r">能起振</span>；等幅要求 \(A=3\)，即 \(R_f=2R_g=20\,\mathrm{k\Omega}\)（稳幅后自动回到约 20 kΩ）。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">08</span>如果把文氏桥的放大器换成反相放大器（相移 180°），还能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>RC 串并联选频网络在 \(f_0\) 的相移是 0°，加上反相放大的 180°，总相移 180°——是负反馈，不是正反馈，不满足相位条件。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">09</span>电容三点式中：E-B 间是电容 \(C_2\)，E-C 间是电容 \(C_1\)，B-C 间是电感 \(L\)。它满足相位条件吗？属于哪种三点式？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足</span>。与发射极相连的两条支路（E-B、E-C）都是电容——「射同」；剩下的 B-C 支路是电感——「余异」。这是<b>电容三点式（考毕兹）</b>振荡器。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">10</span>电感三点式中：E-B 间 \(L_2\)，E-C 间 \(L_1\)，B-C 间电容 \(C\)，行不行？如果把 B-C 也换成电感呢？</div><details><summary>看答案</summary><div class="ans">第一条：<span class="r">行</span>。E 连的两条支路都是电感，B-C 是电容，满足「射同余异」→ 电感三点式（哈特莱）。<br>
+        第二条：<span class="r">不行</span>。三条支路都是电感，不满足「余异」，不能振荡。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">11</span>电容三点式：\(C_1=C_2=100\,\mathrm{pF}\)，\(L=10\,\mathrm{\mu H}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">等效电容 \(C=\dfrac{C_1C_2}{C_1+C_2}=\dfrac{100\times 100}{200}=50\,\mathrm{pF}\)。<br>
+        <span class="r">\(f_0=\dfrac{1}{2\pi\sqrt{LC}}=\dfrac{1}{2\pi\sqrt{10\,\mu\mathrm H\times 50\,\mathrm{pF}}}\approx 7.12\,\mathrm{MHz}\)</span>。<br>
+        检验：\(LC=10\times 10^{-6}\times 50\times 10^{-12}=5\times 10^{-16}\)，\(\sqrt{LC}=2.236\times 10^{-8}\)。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">12</span>电感三点式：\(L_1=L_2=100\,\mathrm{\mu H}\)（忽略互感），\(C=250\,\mathrm{pF}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(L=L_1+L_2=200\,\mathrm{\mu H}\)。<br>
+        <span class="r">\(f_0=\dfrac{1}{2\pi\sqrt{LC}}=\dfrac{1}{2\pi\sqrt{200\,\mu\mathrm H\times 250\,\mathrm{pF}}}\approx 22.5\,\mathrm{kHz}\)</span>。<br>
+        检验：\(LC=5\times 10^{-11}\)，\(\sqrt{LC}=7.07\times 10^{-6}\)，\(2\pi\sqrt{LC}=4.44\times 10^{-5}\)。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">13</span>变压器反馈振荡器中，如果把次级绕组的两个接线端子对调，会怎样？应该怎么改回来？</div><details><summary>看答案</summary><div class="ans">同名端关系反了 180°，反馈由正反馈变成负反馈，<span class="r">相位条件不再满足、不能振荡</span>。<br>
+        把<b>其中一个</b>绕组的两个接线端对调即可（只对调一个；两个都对调等于没改）。</div></details></div>
+<div class="q"><div class="qt"><span class="qn">14</span>填空：起振的幅值条件是 \(\lvert AF\rvert\) ＿＿；等幅振荡时 \(\lvert AF\rvert=\)＿＿；相位平衡条件是 \(\varphi_A+\varphi_F=\)＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(>1\)；\(1\)；\(2k\pi\)</span>（\(k\) 为整数，即总相移 0°/360° 的整数倍）。</div></details></div>
+</section>
+</main>
+
+<script src="katex/katex.min.js"></script>
+<script src="katex/auto-render.min.js"></script>
+<script>
+(function(){
+  if(!window.renderMathInElement) return;
+  renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+})();
+</script>
+
+
+<script>
+(function(){
+  var KEY='sr_board_'+'osc'+'_v1';
+  var all=document.querySelectorAll('.q details');
+  var total=all.length;
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  var st=load();
+  function refresh(){
+    var n=0;
+    all.forEach(function(d,i){if(d.open||st['q'+i]){n++;}});
+    var el=document.getElementById('progcnt'); if(el) el.textContent=n;
+    var bar=document.getElementById('progbar'); if(bar) bar.style.width=(total?Math.round(n/total*100):0)+'%';
+  }
+  all.forEach(function(d,i){
+    if(st['q'+i]) d.open=true;
+    d.addEventListener('toggle',function(){
+      st['q'+i]=d.open; save(st); refresh();
+    });
+  });
+  refresh();
+})();
+</script>
+
+</body>
+</html>
