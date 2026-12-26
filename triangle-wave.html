@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角波发生器与积分器 · 仪器电子学 1</title>
+<style>
+*{box-sizing:border-box}
+body{
+  --background:#fff;--foreground:#2a2522;--font-size-small:13px;--font-size-base:15px;
+  --viz-series-1:#156be0;--viz-series-2:#d9690e;--viz-series-3:#018550;
+  --theme:#953e1b;--sub:#6d5b50;--rule:#ead6c3;--soft:#fff6ed;
+  margin:0;color:var(--foreground);background:linear-gradient(165deg,#fff8ef,#f8e6d5) fixed;
+  font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+body.plain{--theme:#1e5f89;--sub:#536170;--rule:#d5dfe8;--soft:#f0f6fc;background:#f7f8fa;--foreground:#1f2328}
+main{max-width:1080px;margin:0 auto;padding:0 22px 54px}
+a{color:var(--theme);text-underline-offset:4px}
+nav,.row,.viz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{padding:13px 0;justify-content:space-between;font-size:14px}
+nav a{font-weight:600;text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Noto Serif SC","Songti SC","Microsoft YaHei",serif}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.35}
+h2{font-size:21px;line-height:1.5}
+.intro{margin:5px 0 14px;color:var(--sub);font-size:14px}
+.sheet{background:var(--background);padding:16px 24px;border:1px solid var(--rule);border-radius:16px;box-shadow:0 4px 20px #58280907}
+.btn{padding:8px 17px;border:1px solid var(--theme);border-radius:22px;background:#fff;color:var(--theme);cursor:pointer;line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;min-height:40px}
+.btn-primary{background:var(--theme);color:white;min-width:78px}
+.btn-ghost{border-color:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:hover:not(:disabled){box-shadow:0 0 0 3px var(--rule)}
+.form-range{display:block;accent-color:var(--theme);height:26px;width:100%;margin:0;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+hr{border:0;border-top:1px solid var(--rule);width:100%;margin:2px 0}
+.lab-pair .lab-title{color:var(--sub)}
+.lab-pair{margin-top:2px}
+main #relaxation-lab .lab-parameters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lab-summary{font-size:15px}
+.lab-numbers,.lab-field,.lab-readout{font-size:14px}
+main #relaxation-lab .lab-numbers{justify-content:center;border-top:1px solid var(--rule);padding-top:8px}
+main #relaxation-lab .lab-summary{justify-content:space-between}
+main #relaxation-lab .viz-row{justify-content:center}
+main #relaxation-lab .lab-readout{color:var(--theme);font-weight:600}
+.viz-row .hint{font-size:13px;margin-left:auto;color:var(--sub)}
+.now-reading{font-variant-numeric:tabular-nums;background:var(--soft);color:var(--theme);border-radius:9px;font-size:14px;font-weight:600;padding:8px 12px;text-align:center}
+.notes{margin-top:18px;padding:24px clamp(16px,5vw,68px);font-size:16px;line-height:1.9}
+.notes h2{padding:22px 0 7px;margin-top:22px;border-top:1px solid var(--rule)}
+.notes h2:first-child{padding-top:0;margin:0;border-top:0}
+.notes h2 span{color:var(--theme);margin-right:12px;font:600 19px Georgia,serif}
+.notes p{margin:6px 0 12px}
+.notes a{font-weight:600}
+.math{color:var(--theme);background:var(--soft);padding:10px 17px;margin:10px 0 14px;border-radius:10px;line-height:1.8;font-family:"Cambria Math",Georgia,"Microsoft YaHei",serif;font-size:17px;overflow-wrap:anywhere}
+.math sub,.math sup{line-height:0}
+summary{cursor:pointer;font-weight:600;color:var(--theme)}
+details{margin:14px 0}
+.notes ul,.notes ol{padding-left:1.4em;margin:6px 0 12px}
+.notes li{margin:5px 0}
+.row{justify-content:space-between;margin:20px 0 0;font-size:14px;font-weight:bold}
+@media(max-width:800px){
+  main #relaxation-lab .lab-parameters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}
+  .viz-row .hint{display:none}
+}
+@media(max-width:650px){
+  main{padding:0 10px 30px}.sheet{padding:13px 12px}.intro{font-size:13px;margin-bottom:10px}
+  .notes{padding:20px 16px;font-size:15px}.math{font-size:16px;padding:10px 12px}
+  .btn{padding:8px 11px;font-size:13.5px;min-height:44px}.btn-primary{min-width:62px}
+  nav{padding:10px 0;font-size:13px}
+  .lab-numbers,.lab-field,.lab-readout{font-size:13px}
+  main #relaxation-lab .lab-numbers{justify-content:flex-start;gap:4px 11px}
+  main #relaxation-lab .lab-summary{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:4px}
+  main #relaxation-lab .lab-value{font-size:13px}
+  .now-reading{font-size:13px;padding:6px 8px}
+  h2{font-size:19px}
+  main #relaxation-lab .viz-row{gap:3px}
+  main #relaxation-lab .lab-caption{font-size:12px}
+}
+@media(pointer:coarse){.form-range{height:44px}.btn{min-height:44px}}
+@media print{body{background:white}.sheet{box-shadow:none}nav,.viz-row,.form-range,.row{display:none}h2{break-after:avoid}.math{break-inside:avoid}}
+
+#tr-circuit{max-width:760px;margin:0 auto}
+#triangle-lab .readings{font-size:15px}
+#triangle-lab .paired{padding-top:10px;border-top:1px solid var(--rule)}
+#triangle-lab .text-small{font-size:13px;color:var(--sub)}
+#triangle-lab .viz-row{justify-content:center}
+#triangle-lab .spread{font-size:14px}
+#triangle-lab .scales{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:790px){#triangle-lab .scales{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+  #triangle-lab .viz-row{gap:3px}
+  #triangle-lab .readings,#triangle-lab .spread{font-size:13px}
+  #triangle-lab .readings{gap:4px 10px}
+  #triangle-lab .text-small{font-size:12px}
+  #triangle-lab .btn{padding:7px 10px}
+  #triangle-lab .scales{gap:6px 12px}
+}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('sr_view_mode')==='plain')document.body.classList.add('plain')}catch(e){}</script>
+<main>
+<nav><a href="./">← 刷题首页</a><a href="#explain">原理与公式</a><a href="square-wave.html">方波演示 →</a></nav>
+<h1>三角波发生器与反相积分器</h1>
+<p class="intro"><a href="module-M9.html#q39">第九站 · 真题 39</a>　点「慢放」看三角波上升。点「下一次翻转」，看方波变号的瞬间，积分器怎样换方向。</p>
+<section class="sheet" aria-label="三角波发生器演示">
+<div id="triangle-lab">
+  <style>
+    #triangle-lab{--sq:color-mix(in srgb,var(--viz-series-1) 82%,var(--foreground));--tri:color-mix(in srgb,var(--viz-series-2) 76%,var(--foreground));--sw:color-mix(in srgb,var(--viz-series-3) 76%,var(--foreground));--rule2:color-mix(in srgb,var(--foreground) 20%,var(--background));--label:color-mix(in srgb,var(--foreground) 80%,var(--background));display:grid;grid-template-columns:minmax(0,1fr);gap:9px;font-variant-numeric:tabular-nums}
+    #triangle-lab .paired{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px}
+    #triangle-lab.small .paired{grid-template-columns:minmax(0,1fr)}
+    #triangle-lab svg{width:100%;display:block;font-family:inherit}
+    #triangle-lab .scales{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px 20px}
+    #triangle-lab .spread{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px}
+    #triangle-lab .key{font-size:var(--font-size-base);font-weight:500;text-align:center}
+    #triangle-lab .sq{color:var(--sq)}
+    #triangle-lab .tri{color:var(--tri)}
+    #triangle-lab .sw{color:var(--sw)}
+    #triangle-lab .readings{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+  </style>
+
+  <div class="viz-row">
+    <button type="button" class="btn btn-primary" id="tr-play">慢放</button>
+    <button type="button" class="btn" id="tr-next">下一次翻转</button>
+    <button type="button" class="btn btn-ghost" id="tr-reset">真题参数</button>
+  </div>
+  <svg id="tr-circuit" role="img" aria-label="A1 为反相积分器，三角波经 R3 加到 A2 同相端。A2 经 R6 和稳压管限幅，方波经 R4 返回同相端，经 R1 输入 A1。"></svg>
+  <div class="now-reading" id="tr-message"></div>
+  <div class="readings">
+    <span class="sq">方波 uₒ　<strong id="tr-square"></strong></span>
+    <span class="tri">三角波 uₒ₁　<strong id="tr-ramp"></strong></span>
+    <span id="tr-rate"></span>
+  </div>
+  <div class="paired">
+    <div><div class="key">同步波形 · 时间（ms）</div>
+      <svg id="tr-scope" role="img" aria-label="方波为正，三角波匀速下降。方波为负，三角波匀速上升。"></svg>
+    </div>
+    <div><div class="key">同相迟滞比较器 · 滞回曲线</div>
+      <svg id="tr-loop" role="img" aria-label="横轴为积分器输出，纵轴为方波。动点沿下支向右，在上门槛跳高，沿上支向左，在下门槛跳低。"></svg>
+    </div>
+  </div>
+  <div>
+    <div class="spread"><label class="form-label" for="tr-time">时刻 <output id="tr-now" for="tr-time"></output></label><span id="tr-status"></span></div>
+    <input class="form-range" type="range" id="tr-time" min="0" max="4000" step="1" value="0">
+  </div>
+  <div class="readings" aria-live="polite">
+    <span class="sw">门槛 <strong id="tr-ends"></strong></span>
+    <span>周期 <strong id="tr-period"></strong></span>
+    <span>频率 <strong id="tr-freq"></strong></span>
+  </div>
+  <div class="scales">
+    <div><div class="spread"><label class="form-label" for="tr-u">参考电压 UR</label><output for="tr-u" id="tr-uv"></output></div>
+      <input type="range" class="form-range" id="tr-u" min="0" max="3" step="0.5" value="3"></div>
+    <div><div class="spread"><label class="form-label" for="tr-z">双向限幅 UZ</label><output for="tr-z" id="tr-zv"></output></div>
+      <input type="range" class="form-range" id="tr-z" min="4" max="8" step="1" value="6"></div>
+    <div><div class="spread"><label class="form-label" for="tr-r">积分电阻 R₁</label><output for="tr-r" id="tr-rv"></output></div>
+      <input type="range" class="form-range" id="tr-r" min="50" max="200" step="10" value="100"></div>
+    <div><div class="spread"><label class="form-label" for="tr-c">积分电容 C</label><output for="tr-c" id="tr-cv"></output></div>
+      <input type="range" class="form-range" id="tr-c" min="0.5" max="2" step="0.25" value="1"></div>
+  </div>
+  <div class="text-small">R₃ = 10 kΩ　 R₄ = 30 kΩ　 稳态从谷点开始</div>
+  <span class="sr-only" aria-live="polite" id="tr-announce"></span>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById('triangle-lab'), el=k=>root.querySelector('#tr-'+k);
+  const ink='var(--foreground)',bg='var(--background)',guide='var(--rule2)',lab='var(--label)',sq='var(--sq)',tri='var(--tri)',sw='var(--sw)';
+  const f=v=>String(+v.toFixed(2)).replace('-','−');
+  const signed=v=>(v>0?'+':'')+f(v);
+  const put=(k,v)=>{el(k).textContent=v};
+  const defaults={u:3,z:6,r:100,c:1};
+  let u,z,r,c,lo,hi,half,slope,q=0,raf=0,previous=0;
+  let track,project,active,loopPoint,loopGlow,topLine,bottomLine,fall,rise,xTime,ySquare,yRamp,xLoop,yLoop;
+  function attrs(n,props){for(const [k,v] of Object.entries(props))n.setAttribute(k,v);return n}
+  function add(p,type,a){const n=document.createElementNS('http://www.w3.org/2000/svg',type);p.append(n);return attrs(n,a)}
+  const line=(p,x1,y1,x2,y2,stroke=ink,w=1.5,dash='none')=>add(p,'line',{x1,y1,x2,y2,stroke,'stroke-width':w,'stroke-dasharray':dash});
+  const path=(p,d,stroke=ink,w=1.6)=>add(p,'path',{d,fill:'none',stroke,'stroke-width':w,'stroke-linejoin':'round'});
+  function label(p,x,y,s,color=lab,size=12,align='middle'){
+    const t=add(p,'text',{x,y,fill:color,'text-anchor':align,'font-size':size,'dominant-baseline':'middle'});t.textContent=s;return t
+  }
+  function dot(p,x,y,fill,r=3){return add(p,'circle',{cx:x,cy:y,fill,r})}
+  function marker(p,col){return attrs(dot(p,0,0,col,5),{stroke:bg,'stroke-width':1.4})}
+  function arrow(p,x,y,a,color){attrs(path(p,'M-5 -5L1 0L-5 5',color,2),{transform:'translate('+x+' '+y+') rotate('+a+')'})}
+  function start(p,h){
+    const w=Math.floor(p.getBoundingClientRect().width);
+    p.replaceChildren();attrs(p,{height:h,viewBox:'0 0 '+w+' '+h});return w
+  }
+  function scope(){
+    const p=el('scope'),w=start(p,239),left=45,right=w-23;
+    xTime=a=>left+(right-left)*a/4;
+    ySquare=a=>51-a*4;
+    yRamp=a=>173-a*9.6;
+    for(const y of [51,173])line(p,left,y,right,y,guide,1);
+    for(let i=0;i<=4;i++){
+      const x=xTime(i);
+      line(p,x,13,x,211,guide,1,'4 3');
+      label(p,x,225,f(i*half),lab,w<360?11:12)
+    }
+    label(p,left-7,10,'V',lab,12,'end');
+    for(const v of [z,-z])label(p,left-7,ySquare(v),signed(v),sq,12,'end');
+    for(const v of [hi,lo]){
+      line(p,left,yRamp(v),right,yRamp(v),sw,1.4,'4 4');
+      label(p,left-7,yRamp(v),f(v),sw,12,'end')
+    }
+    if(Math.min(Math.abs(hi),Math.abs(lo))>1.3)label(p,left-7,173,'0',lab,11,'end');
+    let rect='',wave='';
+    for(let i=0;i<=4;i++){
+      const x=xTime(i),s=i%2?1:-1;
+      rect+=(i?'L':'M')+x+' '+ySquare(s*z)+(i<4?' H'+xTime(i+1):'');
+      wave+=(i?'L':'M')+x+' '+yRamp(i%2?hi:lo);
+    }
+    path(p,rect,sq,2.5);path(p,wave,tri,2.6);
+    for(let i=1;i<4;i++)dot(p,xTime(i),yRamp(i%2?hi:lo),tri,3);
+    track=line(p,0,12,0,209,ink,1.1);
+    project=marker(p,sq);active=marker(p,tri)
+  }
+  function loop(){
+    const p=el('loop'),w=start(p,239),left=37,right=w-13;
+    xLoop=a=>left+(a+4)*(right-left)/12;
+    yLoop=a=>102-9.2*a;
+    const L=xLoop(lo),H=xLoop(hi),top=yLoop(z),bottom=yLoop(-z);
+    line(p,left,102,right,102,guide,1.3);
+    line(p,left,17,left,196,lab,1.2);arrow(p,left,16,-90,lab);
+    label(p,left+9,11,'uₒ (V)',lab,12,'start');
+    for(const s of [-1,1])label(p,left-5,yLoop(s*z),signed(s*z),sq,12,'end');
+    label(p,left-6,102,'0',lab,11,'end');
+    line(p,left,196,right,196,guide,1);
+    for(const v of [lo,hi]){
+      const x=xLoop(v);line(p,x,bottom,x,196,sw,1.1,'3 4');
+      label(p,x,207,f(v),sw,12)
+    }
+    label(p,(left+right)/2,227,'积分器输出 uₒ₁ (V)',lab,12);
+    line(p,left,bottom,L,bottom,lab,1.4);line(p,H,top,right,top,lab,1.4);
+    topLine=line(p,L,top,H,top,sq);
+    bottomLine=line(p,L,bottom,H,bottom,sq);
+    fall=line(p,L,top,L,bottom,sw);rise=line(p,H,top,H,bottom,sw);
+    arrow(p,(L+H)/2,top,180,sq);arrow(p,(L+H)/2,bottom,0,sq);
+    arrow(p,L,104,90,sw);arrow(p,H,100,-90,sw);
+    loopGlow=attrs(dot(p,0,0,tri,11),{opacity:0.18});loopPoint=marker(p,tri);
+  }
+  const live={};
+  function circuit(){
+    const p=el('circuit'),w=start(p,244),a=w<445?11.5:14;
+    function res(x,y,end,k,col=ink){
+      const m=(x+end)/2,d=Math.min(21,(end-x)*.29);
+      line(p,x,y,m-d,y,col,1.8);line(p,m+d,y,end,y,col,1.8);
+      add(p,'rect',{x:m-d,y:y-5,width:d*2,height:10,stroke:ink,'stroke-width':1.6,fill:bg});
+      label(p,m,y-17,k,ink,a)
+    }
+    function ground(x,y){
+      for(let i=0;i<3;i++)line(p,x-9+i*3,y+4*i,x+9-i*3,y+4*i)
+    }
+    function amp(x,y,end,k){
+      path(p,'M'+x+' '+(y-41)+' V'+(y+41)+' L'+end+' '+y+' Z',ink,1.8);
+      label(p,x+8,y-20,'−',ink,14); label(p,x+8,y+20,'+',ink,14);
+      label(p,x+(end-x)*.4,y,k,ink,a)
+    }
+    const back=.023*w,n=.15*w,t=.38*w,b=.56*w,right=.935*w;
+    path(p,'M'+right+' 104 V13 H'+back+' V104',sq,2);
+    arrow(p,w*.48,13,180,sq);
+    res(back,104,n,'R₁',sq);line(p,n,104,.20*w,104);
+    amp(.20*w,124,.35*w,'A₁');
+    line(p,.35*w,124,t,124,tri,2);
+    const mid=(n+t)/2;
+    path(p,'M'+n+' 104 V50 H'+(mid-4));
+    path(p,'M'+t+' 124 V50 H'+(mid+4),tri);
+    for(const dx of [-4,4])line(p,mid+dx,40,mid+dx,60,ink,2);
+    label(p,mid,31,'C',ink,a);
+    dot(p,n,104,ink);dot(p,t,124,tri);
+    path(p,'M'+(.20*w)+' 144 H'+n+' V160');
+    add(p,'rect',{x:n-5,y:160,width:10,height:25,stroke:ink,'stroke-width':1.5,fill:bg});
+    label(p,n-11,173,'R₂',ink,a,'end');line(p,n,185,n,197);ground(n,197);
+    res(t,124,b,'R₃',tri);line(p,b,124,.64*w,124,sw,2);dot(p,b,124,sw);
+    amp(.64*w,104,.79*w,'A₂');
+    res(.465*w,84,.64*w,'R₅');dot(p,.465*w,84,ink);
+    label(p,.519*w,44,'UR = '+f(u)+' V',ink,a);
+    line(p,.465*w,54,.465*w,77,guide,1.2);
+    res(.79*w,104,right,'R₆');line(p,right,104,w-5,104,sq,2);dot(p,w-5,104,sq);
+    line(p,b,124,b,180,sw);res(b,180,right,'R₄',sw);
+    line(p,right,104,right,194,sq,2);dot(p,right,104,sq);dot(p,right,180,sq);
+    const dz=add(p,'g',{transform:'translate('+right+' 206)'});
+    path(dz,'M0 0L-8 -12H8Z M0 0L-8 12H8Z M-11 4L-8 0H8L11 -4');
+    label(p,right-15,207,'±'+z+' V',sq,a,'end');
+    line(p,right,218,right,226);ground(right,226);
+    live.out=label(p,right-7,55,'',sq,a,'end');
+    label(p,right-7,35,'方波 uₒ',sq,a,'end');
+    label(p,t,151,'三角波 uₒ₁',tri,a);
+    live.v=label(p,t,169,'',tri,a);
+    live.plus=label(p,b,206,'',sw,a);
+    label(p,w*.265,225,'A₁ 反相积分器',lab,a);
+    label(p,w*.65,225,'A₂ 同相迟滞比较器',lab,a);
+  }
+  function updateCircuit(v,o,up){
+    const plus=(3*v+o)/4;
+    live.out.textContent=signed(o)+' V';
+    live.v.textContent=f(v)+' V';
+    live.plus.textContent='u₊ = '+f(plus)+' V';
+    const text=q>0&&Number.isInteger(q)?
+      (up?'谷点 '+f(lo)+' V，方波由正变负，三角波开始上升。':'峰顶 '+f(hi)+' V，方波由负变正，三角波开始下降。'):
+      ('A₁ 输入 '+signed(o)+' V，三角波'+(up?'上升':'下降')+'。距'+(up?'上':'下')+'门槛还差 '+f(up?hi-v:v-lo)+' V。');
+    put('message',text);
+  }
+
+  function show(){
+    const i=Math.floor(q),up=i%2===0,v=up?lo+(hi-lo)*(q-i):hi-(hi-lo)*(q-i),o=up?-z:z;
+    const x=xTime(q),edge=q>0&&q-i<0.07;
+    attrs(track,{x1:x,x2:x});attrs(project,{cx:x,cy:ySquare(o)});attrs(active,{cx:x,cy:yRamp(v)});
+    for(const n of [loopPoint,loopGlow])attrs(n,{cx:xLoop(v),cy:yLoop(o)});
+    attrs(topLine,{'stroke-width':up?1.6:3.2});attrs(bottomLine,{'stroke-width':up?3.2:1.6});
+    attrs(rise,{'stroke-width':edge&&!up?3.6:1.7});attrs(fall,{'stroke-width':edge&&up?3.6:1.7});
+    put('square',signed(o)+' V');put('ramp',f(v)+' V');
+    put('rate','斜率 '+signed(up?slope:-slope)+' V/s');
+    put('now',f(q*half)+' ms');el('time').value=Math.round(q*1000);
+    el('time').setAttribute('aria-valuetext',el('now').textContent);
+    put('status',edge?(up?'谷点翻低 · 开始上升':'峰顶翻高 · 开始下降'):(up?'上升至 '+f(hi)+' V 后翻高':'下降至 '+f(lo)+' V 后翻低'));
+    updateCircuit(v,o,up);
+  }
+  function draw(){
+    root.classList.toggle('small',root.clientWidth<653);
+    scope();loop();
+    circuit();
+    show()
+  }
+  function calculate(){
+    [u,z,r,c]=Object.keys(defaults).map(k=>Number(el(k).value));
+    lo=(4*u-z)/3;hi=(4*u+z)/3;half=2*r*c/3;slope=1000*z/(r*c);
+    put('uv',f(u)+' V');put('zv','±'+z+' V');put('rv',r+' kΩ');put('cv',f(c)+' μF');
+    put('ends',f(lo)+' / '+f(hi)+' V');put('period',f(2*half)+' ms');put('freq',f(500/half)+' Hz');draw()
+  }
+  function stop(){cancelAnimationFrame(raf);raf=0;put('play','慢放')}
+  function frame(t){
+    q+=Math.min(t-previous,90)/Math.max(950,Math.min(5400,half*37.5));
+    if(q>=4)q-=4;
+    previous=t;show();raf=requestAnimationFrame(frame)
+  }
+  function announce(){put('announce',[el('now'),el('square'),el('ramp'),el('status')].map(n=>n.textContent).join('，'))}
+  function restore(state){
+    stop();q=0;
+    for(const [k,v] of Object.entries(defaults)){
+      const input=el(k),value=state?.modelContent?.[k];
+      input.value=Number.isFinite(value)&&value>=+input.min&&value<=+input.max&&Number.isInteger((value-input.min)/input.step)?value:v
+    }
+    calculate()
+  }
+  el('play').onclick=()=>{
+    if(raf){stop();announce();return}
+    if(q===4)q=0;
+    previous=performance.now();put('play','暂停');raf=requestAnimationFrame(frame)
+  };
+  el('time').oninput=()=>{stop();q=+el('time').value/1000;show()};
+  el('time').onchange=announce;
+  el('next').onclick=()=>{stop();q=q>=4?1:Math.floor(q)+1;show();announce()};
+  el('reset').onclick=()=>{restore(null);announce()};
+  for(const k of Object.keys(defaults)){
+    el(k).oninput=()=>{stop();calculate()};
+  }
+  restore(null);
+  let lastWidth=root.clientWidth;
+  new ResizeObserver(()=>{if(root.clientWidth!==lastWidth){lastWidth=root.clientWidth;draw()}}).observe(root)
+})();
+</script>
+</section>
+<article class="sheet notes" id="explain">
+  <h2><span>01</span>一个积分器够不够？</h2>
+  <p>给反相积分器输入一个正负对称、占空比 50% 的方波，就能得到三角波。要让电路自己连续产生三角波，还需要一个能给积分器切换输入极性的电路。</p>
+  <p><a href="module-M9.html#q39">2019–20 A 卷第七题第 2 问 · 打开原图</a> 中，A₁ 的反馈元件是电容 C，构成反相积分器。A₂ 经 R₄ 把输出送回同相端，构成同相迟滞比较器。限幅后的方波又经 R₁ 回到 A₁。沿着这条回路看一圈，就能找到每次换方向的原因。</p>
+  <h2><span>02</span>电容电压为什么能走直线？</h2>
+  <p>先看 A₁。它在线性负反馈下工作，同相端接地，反相端约为 0 V。若方波为 −6 V，R₁ 两端的电压就保持不变。理想运放输入电流为零，通过 R₁ 的电流全部经过反馈电容，大小始终是 6 V / 100 kΩ = 60 μA。</p>
+  <div class="math">uₒ / R₁ = C · d(0 − uₒ₁) / dt<br>duₒ₁ / dt = −uₒ / (R₁C)<br>Δuₒ₁ = −uₒ Δt / (R₁C)　（方波电平恒定期间）</div>
+  <p>R₁C = 0.1 s。方波为 −6 V 时，三角波每秒上升 60 V，相当于每 10 ms 升高 0.6 V。方波为 +6 V 时，每 10 ms 降低 0.6 V。公式中的负号正是「反相」的意思。</p>
+  <p>对照<a href="square-wave.html">单运放 RC 方波发生器</a>，那里的电流是 (uₒ − uC) / Rf，电容电压越接近目标值，电流越小，所以曲线逐渐变平。这里 A₁ 的虚地让电流在每半个周期内保持恒定。</p>
+  <h2><span>03</span>为什么上升到 6 V 才掉头？</h2>
+  <p>换看 A₂。反相端通过 R₅ 接参考电压，输入电流为零，R₅ 上无压降，故 u₋ = UR = 3 V。只在求翻转边界时令 u₊ = u₋。在同相端列电流方程，电压用 V，电阻用 kΩ。</p>
+  <div class="math">(uₒ₁ − 3) / 10 + (uₒ − 3) / 30 = 0<br>3uₒ₁ + uₒ = 12<br>uₒ₁ = 4 − uₒ / 3</div>
+  <p>代入<strong>翻转前</strong>的方波电平。R₆ 负责限流，双向稳压管将 uₒ 限在 ±6 V。</p>
+  <ul>
+    <li><strong>方波为 −6 V。</strong>三角波上升到 4 − (−6) / 3 = 6 V 时，方波跳到 +6 V。此时同相端电压由 3 V 跳到 6 V，A₂ 保持高电平，积分器开始向下走。</li>
+    <li><strong>方波为 +6 V。</strong>三角波下降到 4 − 6 / 3 = 2 V 时，方波跳到 −6 V。同相端电压由 3 V 跳到 0 V，A₂ 保持低电平，积分器重新向上走。</li>
+  </ul>
+  <p>滞回曲线的横轴为 uₒ₁，纵轴为 uₒ。动点沿下支向右，在 6 V 处向上跳，沿上支向左，在 2 V 处向下跳。整个回路沿逆时针方向运行。点「下一次翻转」显示的是刚翻转后的状态。</p>
+  <h2><span>04</span>考场上怎么把两条波形画对齐？</h2>
+  <p>先在同一条时间轴上标出三角波的峰、谷。在每个峰顶画方波的上升沿，在每个谷点画方波的下降沿。三角波始终连续，只有斜率突然改变。</p>
+  <div class="math">方波　低电平 −6 V，高电平 +6 V，峰峰值 12 V<br>三角波　谷值 2 V，峰值 6 V，峰峰值 4 V<br>三角波中心值 4 V，相对中心的振幅 2 V</div>
+  <p>原题要求辨认电路并画出波形。演示选取稳态谷点作为时间零点，题目未给初始相位时，两条波形可以一起平移。</p>
+  <h2><span>05</span>如果还要求周期和频率</h2>
+  <p>走完一条斜边，电压改变 6 − 2 = 4 V。用电压变化量除以斜率的绝对值，得到半周期。</p>
+  <div class="math">T / 2 = 4 V ÷ (60 V/s) ≈ 66.67 ms<br>T ≈ 133.33 ms，f = 1 / T = 7.5 Hz</div>
+  <details open><summary>换一组参数，怎样推通式？</summary>
+    <p>按本图编号，设 k = R₃ / R₄，方波限幅为 ±UZ。由 A₂ 同相端电流方程，翻转时有 uₒ₁ = (1 + k) UR − k uₒ。</p>
+    <div class="math">上门槛 = (1 + k) UR + k UZ<br>下门槛 = (1 + k) UR − k UZ<br>三角波峰峰值 = 2k UZ<br>斜率大小 = UZ / (R₁C)<br>T = 4k R₁C，f = R₄ / (4R₁R₃C)</div>
+    <p>上述结果假定正负限幅对称、积分器保持线性、比较器瞬时翻转。推导时 UZ 约掉了，因为调大限幅同时增大了斜率和两门槛间距。</p>
+  </details>
+  <h2><span>06</span>三个小实验</h2>
+  <ol>
+    <li>把 UR 从 3 V 调到 0 V，三角波从 2～6 V 平移到 −2～+2 V。峰峰值和周期都保持不变。</li>
+    <li>恢复真题参数，再把 C 调到 2 μF。斜率大小减半，周期加倍，频率降到 3.75 Hz。</li>
+    <li>恢复真题参数，把双向限幅调到 ±8 V。三角波升降得更快，门槛间距也更大，频率仍为 7.5 Hz。</li>
+  </ol>
+</article>
+<div class="row"><a href="square-wave.html">← 对比 RC 方波</a><a href="#top">回到演示 ↑</a><a href="module-M9.html#q39">真题 39 →</a></div>
+</main></body></html>

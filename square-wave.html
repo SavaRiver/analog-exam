@@ -82,7 +82,7 @@ details{margin:14px 0}
 <body>
 <script>try{if(localStorage.getItem('sr_view_mode')==='plain')document.body.classList.add('plain')}catch(e){}</script>
 <main>
-<nav><a href="./">← 刷题首页</a><a href="#explain">原理与公式</a><a href="module-M9.html#q39">第九站 · 真题 39 →</a></nav>
+<nav><a href="./">← 刷题首页</a><a href="#explain">原理与公式</a><a href="triangle-wave.html">三角波演示 →</a></nav>
 <h1>方波发生器与滞回曲线</h1>
 <p class="intro">先点「慢放」，看橙点沿上支向右走。再点「下一次翻转」，观察电容电压保持不变的瞬间，输出和门槛怎样一起跳变。</p>
 <section class="sheet" aria-label="带双向稳压管的 RC 方波发生器演示">
@@ -577,6 +577,7 @@ details{margin:14px 0}
     <p>保留 Rf = 10 kΩ、C = 100 nF。分压比 0.6，门槛 ±4.8 V。半周期为 1 ms × ln 4 ≈ 1.386 ms，频率约 360.7 Hz。回到上面的滑块可以验证。</p>
   </details>
   <h2><span>06</span>真题里多一个积分器怎么办？</h2>
+  <p><a href="triangle-wave.html">打开三角波演示，观察峰顶与谷点处的翻转 →</a></p>
   <p><a href="module-M9.html#q39">2019–20 A 卷第七题第 2 问 · 查看原图</a>　A₁ 的电容跨在输出和反相端之间，构成反相积分器。A₂ 是同相迟滞比较器。A₂ 给出方波，A₁ 产生直线斜坡，再把斜坡送回 A₂。</p>
   <p>比较器的反相端是 3 V。同相端经 10 kΩ 接 uₒ₁，经 30 kΩ 接 uₒ。在翻转瞬间列电流方程。</p>
   <div class="math">(uₒ₁ − 3) / 10 + (uₒ − 3) / 30 = 0<br>uₒ₁ = 4 − uₒ / 3</div>
