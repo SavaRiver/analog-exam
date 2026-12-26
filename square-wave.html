@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方波发生器与滞回曲线 · 仪器电子学 1</title>
+<style>
+*{box-sizing:border-box}
+body{
+  --background:#fff;--foreground:#2a2522;--font-size-small:13px;--font-size-base:15px;
+  --viz-series-1:#156be0;--viz-series-2:#d9690e;--viz-series-3:#018550;
+  --theme:#953e1b;--sub:#6d5b50;--rule:#ead6c3;--soft:#fff6ed;
+  margin:0;color:var(--foreground);background:linear-gradient(165deg,#fff8ef,#f8e6d5) fixed;
+  font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+body.plain{--theme:#1e5f89;--sub:#536170;--rule:#d5dfe8;--soft:#f0f6fc;background:#f7f8fa;--foreground:#1f2328}
+main{max-width:1080px;margin:0 auto;padding:0 22px 54px}
+a{color:var(--theme);text-underline-offset:4px}
+nav,.row,.viz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{padding:13px 0;justify-content:space-between;font-size:14px}
+nav a{font-weight:600;text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Noto Serif SC","Songti SC","Microsoft YaHei",serif}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.35}
+h2{font-size:21px;line-height:1.5}
+.intro{margin:5px 0 14px;color:var(--sub);font-size:14px}
+.sheet{background:var(--background);padding:16px 24px;border:1px solid var(--rule);border-radius:16px;box-shadow:0 4px 20px #58280907}
+.btn{padding:8px 17px;border:1px solid var(--theme);border-radius:22px;background:#fff;color:var(--theme);cursor:pointer;line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;min-height:40px}
+.btn-primary{background:var(--theme);color:white;min-width:78px}
+.btn-ghost{border-color:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:hover:not(:disabled){box-shadow:0 0 0 3px var(--rule)}
+.form-range{display:block;accent-color:var(--theme);height:26px;width:100%;margin:0;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+hr{border:0;border-top:1px solid var(--rule);width:100%;margin:2px 0}
+.lab-pair .lab-title{color:var(--sub)}
+.lab-pair{margin-top:2px}
+main #relaxation-lab .lab-parameters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lab-summary{font-size:15px}
+.lab-numbers,.lab-field,.lab-readout{font-size:14px}
+main #relaxation-lab .lab-numbers{justify-content:center;border-top:1px solid var(--rule);padding-top:8px}
+main #relaxation-lab .lab-summary{justify-content:space-between}
+main #relaxation-lab .viz-row{justify-content:center}
+main #relaxation-lab .lab-readout{color:var(--theme);font-weight:600}
+.viz-row .hint{font-size:13px;margin-left:auto;color:var(--sub)}
+.now-reading{font-variant-numeric:tabular-nums;background:var(--soft);color:var(--theme);border-radius:9px;font-size:14px;font-weight:600;padding:8px 12px;text-align:center}
+.notes{margin-top:18px;padding:24px clamp(16px,5vw,68px);font-size:16px;line-height:1.9}
+.notes h2{padding:22px 0 7px;margin-top:22px;border-top:1px solid var(--rule)}
+.notes h2:first-child{padding-top:0;margin:0;border-top:0}
+.notes h2 span{color:var(--theme);margin-right:12px;font:600 19px Georgia,serif}
+.notes p{margin:6px 0 12px}
+.notes a{font-weight:600}
+.math{color:var(--theme);background:var(--soft);padding:10px 17px;margin:10px 0 14px;border-radius:10px;line-height:1.8;font-family:"Cambria Math",Georgia,"Microsoft YaHei",serif;font-size:17px;overflow-wrap:anywhere}
+.math sub,.math sup{line-height:0}
+summary{cursor:pointer;font-weight:600;color:var(--theme)}
+details{margin:14px 0}
+.notes ul,.notes ol{padding-left:1.4em;margin:6px 0 12px}
+.notes li{margin:5px 0}
+.row{justify-content:space-between;margin:20px 0 0;font-size:14px;font-weight:bold}
+@media(max-width:800px){
+  main #relaxation-lab .lab-parameters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 15px}
+  .viz-row .hint{display:none}
+}
+@media(max-width:650px){
+  main{padding:0 10px 30px}.sheet{padding:13px 12px}.intro{font-size:13px;margin-bottom:10px}
+  .notes{padding:20px 16px;font-size:15px}.math{font-size:16px;padding:10px 12px}
+  .btn{padding:8px 11px;font-size:13.5px;min-height:44px}.btn-primary{min-width:62px}
+  nav{padding:10px 0;font-size:13px}
+  .lab-numbers,.lab-field,.lab-readout{font-size:13px}
+  main #relaxation-lab .lab-numbers{justify-content:flex-start;gap:4px 11px}
+  main #relaxation-lab .lab-summary{display:grid;grid-template-columns:1fr 1fr;font-size:13px;gap:4px}
+  main #relaxation-lab .lab-value{font-size:13px}
+  .now-reading{font-size:13px;padding:6px 8px}
+  h2{font-size:19px}
+  main #relaxation-lab .viz-row{gap:3px}
+  main #relaxation-lab .lab-caption{font-size:12px}
+}
+@media(pointer:coarse){.form-range{height:44px}.btn{min-height:44px}}
+@media print{body{background:white}.sheet{box-shadow:none}nav,.viz-row,.form-range,.row{display:none}h2{break-after:avoid}.math{break-inside:avoid}}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('sr_view_mode')==='plain')document.body.classList.add('plain')}catch(e){}</script>
+<main>
+<nav><a href="./">← 刷题首页</a><a href="#explain">原理与公式</a><a href="module-M9.html#q39">第九站 · 真题 39 →</a></nav>
+<h1>方波发生器与滞回曲线</h1>
+<p class="intro">先点「慢放」，看橙点沿上支向右走。再点「下一次翻转」，观察电容电压保持不变的瞬间，输出和门槛怎样一起跳变。</p>
+<section class="sheet" aria-label="带双向稳压管的 RC 方波发生器演示">
+<div id="relaxation-lab">
+  <style>
+    #relaxation-lab {
+      --out: color-mix(in srgb,var(--viz-series-1) 78%,var(--foreground));
+      --cap: color-mix(in srgb,var(--viz-series-2) 78%,var(--foreground));
+      --ref: color-mix(in srgb,var(--viz-series-3) 75%,var(--foreground));
+      --guide: color-mix(in srgb,var(--foreground) 21%,var(--background));
+      --note: color-mix(in srgb,var(--foreground) 74%,var(--background));
+      color: var(--foreground);
+      display: grid;
+      min-width: 0;
+      grid-template-columns: minmax(0,1fr);
+      gap: 8px;
+    }
+    #relaxation-lab .lab-ink { display:block; width:100%; font:inherit; overflow:visible }
+    #relaxation-lab .lab-numbers {
+      display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px;
+      font-variant-numeric:tabular-nums
+    }
+    #relaxation-lab .lab-summary {display:flex;align-items:center;gap:5px 22px;flex-wrap:wrap}
+    #relaxation-lab .lab-parameters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:6px 20px}
+    #relaxation-lab .lab-field {min-width:0}
+    #relaxation-lab .lab-value {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 4px}
+    #relaxation-lab .lab-caption {font-size:var(--font-size-small);color:var(--note)}
+    #relaxation-lab .lab-pair {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px 18px}
+    #relaxation-lab .lab-panel {width:100%;min-width:0;max-width:625px;justify-self:center}
+    #relaxation-lab .lab-pair.compact {grid-template-columns:minmax(0,1fr)}
+    #relaxation-lab .lab-pair.compact .lab-panel {max-width:475px}
+    #relaxation-lab .lab-title {font-size:var(--font-size-base);font-weight:500;text-align:center}
+    #relaxation-lab output {font-variant-numeric:tabular-nums}
+    #relaxation-lab .lab-meter {display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+    #relaxation-lab .lab-key {width:16px;border-top:3px solid var(--out)}
+    #relaxation-lab .lab-key.cap {border-color:var(--cap)}
+    #relaxation-lab .lab-key.ref {border-color:var(--ref);border-top-style:dashed}
+    #relaxation-lab .lab-readout {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+  </style>
+  <div class="viz-row">
+    <button class="btn btn-primary" type="button" id="relax-play">慢放</button>
+    <button class="btn" type="button" id="relax-next">下一次翻转</button>
+    <button class="btn btn-ghost" type="button" id="relax-start">回到上电</button>
+    <span class="hint">拖动时间条，逐帧查看两次翻转之间的电压</span>
+  </div>
+  <div class="lab-pair" id="relax-pair">
+    <div class="lab-panel">
+      <div class="lab-title">电路与瞬时电压</div>
+      <svg class="lab-ink" id="relax-circuit" role="img" aria-label="运放输出 uA 经限流电阻 R0 接输出 uo，双向稳压管 DZ 跨接输出和地。限幅后的 uo 通过 Rf 给反相端的电容充放电，通过 R1、R2 分压送到同相端。"></svg>
+    </div>
+    <div class="lab-panel">
+      <div class="lab-title">反相迟滞比较器 · 滞回曲线</div>
+      <svg class="lab-ink" id="relax-phase" role="img" aria-label="横轴为电容电压，纵轴为输出电压。工作点沿上支向右，到上门槛跳到下支，沿下支向左，到下门槛跳回上支。"></svg>
+    </div>
+  </div>
+  <div class="now-reading" id="relax-note"></div>
+  <div class="lab-numbers">
+    <span class="lab-meter"><span class="lab-key"></span>输出 uₒ</span>
+    <span class="lab-meter"><span class="lab-key cap"></span>电容 uC（− 端）</span>
+    <span class="lab-meter"><span class="lab-key ref"></span>门槛 uP（+ 端）</span>
+  </div>
+  <svg class="lab-ink" id="relax-scope" role="img" aria-label="上方是输出方波，下方是电容电压和当前门槛。电容电压起始为零，到达门槛时，输出和门槛同时跳变。"></svg>
+  <div>
+    <div class="lab-readout">
+      <label class="form-label" for="relax-time">时刻 <output id="relax-now" for="relax-time"></output></label>
+      <span id="relax-status" class="tabular-nums"></span>
+    </div>
+    <input class="form-range" id="relax-time" type="range" min="0" max="10000" step="1" value="0">
+  </div>
+  <hr>
+  <div class="lab-summary tabular-nums" aria-live="polite">
+    <span>周期 <strong id="relax-period"></strong></span>
+    <span>频率 <strong id="relax-freq"></strong></span>
+    <span>门槛 <strong id="relax-th"></strong></span>
+    <span>首段 <strong id="relax-first"></strong></span>
+  </div>
+  <div class="lab-parameters">
+    <div class="lab-field">
+      <div class="lab-value"><label class="form-label" for="relax-z">双向限幅 UZ</label><output for="relax-z" id="relax-z-val"></output></div>
+      <input class="form-range" type="range" min="6" max="12" step="2" value="10" id="relax-z">
+    </div>
+    <div class="lab-field">
+      <div class="lab-value"><label class="form-label" for="relax-divider">分压电阻 R₂</label><output for="relax-divider" id="relax-divider-val"></output></div>
+      <input class="form-range" type="range" min="5" max="30" step="5" value="10" id="relax-divider">
+    </div>
+    <div class="lab-field">
+      <div class="lab-value"><label class="form-label" for="relax-r">定时电阻 Rf</label><output for="relax-r" id="relax-r-val"></output></div>
+      <input class="form-range" type="range" min="5" max="20" value="10" id="relax-r">
+    </div>
+    <div class="lab-field">
+      <div class="lab-value"><label class="form-label" for="relax-c">电容 C</label><output for="relax-c" id="relax-c-val"></output></div>
+      <input class="form-range" type="range" min="50" max="200" step="10" value="100" id="relax-c">
+    </div>
+  </div>
+  <div class="lab-caption">运放饱和电平 ±15 V，R₀ 为 470 Ω，R₁ 为 10 kΩ。波形图横轴为时间（ms）。</div>
+  <span id="relax-live" class="sr-only" aria-live="polite"></span>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('relaxation-lab');
+  const byName = name => root.querySelector('#relax-' + name);
+  const circuit = byName('circuit');
+  const scope = byName('scope');
+  const timeControl = byName('time');
+  const resistance = byName('r');
+  const capacitance = byName('c');
+  const clamp = byName('z');
+  const divider = byName('divider');
+  const phase = byName('phase');
+  const ink = 'var(--foreground)';
+  const guide = 'var(--guide)';
+  const note = 'var(--note)';
+  const out = 'var(--out)';
+  const ref = 'var(--ref)';
+  const cap = 'var(--cap)';
+  const live = {};
+  let tau, first, half, span, edges, toX, toCapY, limit, threshold, phaseX, phaseY;
+  const fmt = n => String(Number(n.toFixed(2)));
+  let time = 0;
+  let animation = 0;
+  let lastFrame = 0;
+
+  function svgPart(parent, name, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [attribute,value] of Object.entries(attrs)) el.setAttribute(attribute,value);
+    parent.append(el);
+    return el;
+  }
+  function line(parent,x1,y1,x2,y2,stroke=ink,width=1.6,dash='none') {
+    return svgPart(parent,'line',{x1,y1,x2,y2,stroke,'stroke-width':width,'stroke-dasharray':dash});
+  }
+  function dot(parent,cx,cy,fill,r=3) {
+    return svgPart(parent,'circle',{cx,cy,r,fill});
+  }
+  function path(parent,d,stroke,width=1.8,dash='none') {
+    return svgPart(parent,'path',{d,stroke,fill:'none','stroke-width':width,'stroke-linejoin':'round','stroke-dasharray':dash});
+  }
+  function label(parent,x,y,content,fill=ink,anchor='middle',size=13) {
+    const el=svgPart(parent,'text',{x,y,fill,'text-anchor':anchor,'font-size':size,'dominant-baseline':'middle'});
+    el.textContent=content;
+    return el;
+  }
+  function prepare(svg,height) {
+    const width=Math.max(260,Math.floor(svg.getBoundingClientRect().width));
+    svg.replaceChildren();
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.setAttribute('height',height);
+    return width;
+  }
+  function drawCircuit() {
+    const w=prepare(circuit,205);
+    const left=0.06*w, input=0.27*w, op=0.39*w, tip=0.562*w, output=0.756*w;
+    const size=w<380?12:14;
+    const ground=(x,y)=>{
+      line(circuit,x,y,x,y+6);
+      for(let i=0;i<3;i++)line(circuit,x-9+i*3,y+6+i*4,x+9-i*3,y+6+i*4,ink,1.5);
+    };
+    const resistor=(x1,x2,y,name,color)=>{
+      const x=(x1+x2)/2;
+      const a=Math.min((x2-x1)*0.28,23);
+      line(circuit,x1,y,x-a,y,color);
+      svgPart(circuit,'rect',{x:x-a,y:y-5,width:a*2,height:10,stroke:ink,'stroke-width':1.6,fill:'var(--background)'});
+      line(circuit,x+a,y,x2,y,color);
+      label(circuit,x,y-17,name,ink,'middle',size);
+    };
+    path(circuit,'M'+op+' 55 L'+op+' 149 L'+tip+' 102 Z',ink,1.9);
+    label(circuit,op+12,78,'−',ink,'middle',18);
+    label(circuit,op+12,126,'+',ink,'middle',17);
+    const series=(tip+output)/2;
+    const resHalfWidth=Math.min(21,0.052*w);
+    const zX=0.855*w;
+    line(circuit,tip,102,series-resHalfWidth,102);
+    dot(circuit,tip,102,ink,2.6);
+    svgPart(circuit,'rect',{x:series-resHalfWidth,y:97,width:resHalfWidth*2,height:10,stroke:ink,'stroke-width':1.6,fill:'var(--background)'});
+    line(circuit,series+resHalfWidth,102,w-9,102,out,2.3);
+    label(circuit,series,122,'R₀',ink,'middle',size);
+    label(circuit,tip+1,53,'uA',ink,'middle',size);
+    live.va=label(circuit,tip+1,71,'',ink,'middle',size);
+    line(circuit,tip+1,82,tip+1,94,guide,1.4);
+    dot(circuit,zX,102,out);
+    line(circuit,zX,102,zX,126,out,2);
+    const zener = svgPart(circuit,'g',{transform:'translate('+zX+' 142)'});
+    path(zener,'M0 0 L-10 -16 H10 Z M0 0 L-10 16 H10 Z M-14 5 L-10 0 H10 L14 -5',ink,1.7);
+    line(circuit,zX,158,zX,174);
+    ground(zX,174);
+    label(circuit,zX+15,143,'DZ',ink,'start',size-1);
+    dot(circuit,w-9,102,out,3.6);
+    label(circuit,output+(w-output)/2,65,'输出 uₒ',ink,'middle',size);
+    live.vo=label(circuit,output+(w-output)/2,85,'',out,'middle',size+1);
+    line(circuit,output,28,output,174,out,2);
+    dot(circuit,output,102,out);
+    resistor(input,output,28,'Rf',cap);
+    line(circuit,input,28,input,78,cap,2);
+    line(circuit,left,78,op,78,cap,2);
+    dot(circuit,input,78,cap);
+    line(circuit,left,78,left,97,cap);
+    line(circuit,left-11,97,left+11,97,ink,2);
+    line(circuit,left-11,103,left+11,103,ink,2);
+    line(circuit,left,103,left,114);
+    ground(left,114);
+    label(circuit,left+18,101,'C',ink,'start',size);
+    live.vc=label(circuit,input-6,60,'',cap,'end',size);
+    live.arrow=path(circuit,'',cap,1.8);
+    const arrowX=input+0.12*(output-input);
+    live.arrow.setAttribute('transform','translate('+arrowX+' 28)');
+    resistor(input,output,174,'R₁',ref);
+    resistor(left,input,174,'R₂',ref);
+    ground(left,174);
+    line(circuit,input,174,input,126,ref,2);
+    line(circuit,input,126,op,126,ref,2);
+    dot(circuit,input,174,ref);
+    dot(circuit,input,126,ref);
+    live.vp=label(circuit,input-7,139,'',ref,'end',size);
+  }
+  function calculate() {
+    limit=Number(clamp.value);
+    const F=Number(divider.value)/(10+Number(divider.value));
+    threshold=limit*F;
+    tau=Number(resistance.value)*Number(capacitance.value)/1000;
+    first=-tau*Math.log(1-F);
+    half=tau*Math.log((1+F)/(1-F));
+    span=5;
+    while(span < first+2.4*half) span*=2;
+    while(span > 7*half) span/=2;
+    edges=[];
+    for(let t=first;t<span-1e-8;t+=half) edges.push(t);
+    byName('period').textContent=(2*half).toFixed(3)+' ms';
+    byName('freq').textContent=(500/half).toFixed(1)+' Hz';
+    byName('th').textContent='±'+fmt(threshold)+' V';
+    byName('first').textContent=first.toFixed(3)+' ms';
+    byName('r-val').textContent=resistance.value+' kΩ';
+    byName('c-val').textContent=capacitance.value+' nF';
+    byName('z-val').textContent='±'+limit+' V';
+    byName('divider-val').textContent=divider.value+' kΩ';
+  }
+  function voltage(index,elapsed) {
+    const sign=index%2===0?1:-1;
+    return sign*(limit-(index===0?limit:limit+threshold)*Math.exp(-elapsed/tau));
+  }
+  function drawPhase() {
+    const w=prepare(phase,205), mid=w/2, center=96;
+    phaseX=v=>mid+(mid-14)*v/11.6;
+    phaseY=v=>center-5.4*v;
+    const low=phaseY(-limit), high=phaseY(limit);
+    const x1=phaseX(-threshold), x2=phaseX(threshold);
+    const arrow=(x,y,angle,color,sz=5)=>{
+      const shape=path(phase,'M-'+sz+' -'+sz+' L1 0 L-'+sz+' '+sz,color,2);
+      shape.setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+    };
+    line(phase,6,center,w-7,center,note,1);
+    arrow(w-8,center,0,note,4);
+    line(phase,mid,173,mid,9,note,1);
+    arrow(mid,10,-90,note,4);
+    label(phase,mid+10,11,'uₒ (V)',ink,'start',12);
+    label(phase,w-1,center-13,'uC / V',ink,'end',11.5);
+    label(phase,mid-6,center+11,'0',note,'end',11.5);
+    for (const s of [-1,1]) {
+      const x=phaseX(s*threshold),y=phaseY(s*limit),p=s>0?'+':'−';
+      line(phase,x,low,x,173,guide,1.3,'4 3');
+      label(phase,x,185,p+fmt(threshold),ref,'middle',12.5);
+      label(phase,mid-7,y-12*s,p+limit,out,'end',12.5);
+    }
+    line(phase,8,high,x1,high,note,1.4);
+    line(phase,x2,low,w-8,low,note,1.4);
+    live.upper=line(phase,x1,high,x2,high,out,2);
+    live.lower=line(phase,x1,low,x2,low,out,2);
+    live.up=line(phase,x1,low,x1,high,ref,1.8);
+    live.down=line(phase,x2,high,x2,low,ref,1.8);
+    arrow((x2+mid)/2,high,0,out);
+    arrow((x1+mid)/2,low,180,out);
+    arrow(x1,center-11,-90,ref);
+    arrow(x2,center+11,90,ref);
+    live.shadow=line(phase,mid,high,mid,center,cap,1.5,'3 3');
+    live.tick=dot(phase,mid,center,cap,3);
+    live.pulse=dot(phase,mid,high,cap,11);
+    live.pulse.setAttribute('opacity','.18');
+    live.point=dot(phase,mid,high,cap,5.5);
+    live.point.setAttribute('stroke','var(--background)');
+    live.point.setAttribute('stroke-width',1.5);
+  }
+  function drawScope() {
+    drawPhase();
+    const w=prepare(scope,245);
+    const left=45, right=w-17;
+    toX=t=>left+(right-left)*t/span;
+    toCapY=v=>158-v*5.5;
+    const topY=s=>58-s*limit*2.5;
+    const moments=[0,...edges,span];
+    for(const t of edges) line(scope,toX(t),23,toX(t),212,guide,1,'3 4');
+    for(const y of [58,158]) line(scope,left,y,right,y,guide,1);
+    for(const s of [1,-1]) {
+      const prefix=s>0?'+':'−';
+      label(scope,left-7,topY(s),prefix+limit,note,'end',12);
+      label(scope,left-7,toCapY(threshold*s),prefix+fmt(threshold),note,'end',12);
+    }
+    if(threshold>2.3)label(scope,left-7,158,'0',note,'end',12);
+    label(scope,left-7,11,'V',note,'end',12);
+    const fa=toX(edges[0]),fb=toX(edges[2]);
+    line(scope,fa,10,fb,10,note,1);
+    for(const x of [fa,fb])line(scope,x,5,x,15,note,1);
+    const mid=(fa+fb)/2;
+    svgPart(scope,'rect',{x:mid-11,y:1,width:22,height:17,fill:'var(--background)'});
+    label(scope,mid,10,'T',ink,'middle',13);
+    let square='',gate='',capacitor='';
+    for(let i=0;i<moments.length-1;i++){
+      const start=moments[i],end=moments[i+1];
+      const sign=i%2===0?1:-1;
+      const join=i===0?'M':'L';
+      square+=join+toX(start)+' '+topY(sign)+' H'+toX(end);
+      gate+=join+toX(start)+' '+toCapY(sign*threshold)+' H'+toX(end);
+      for(let j=0;j<=45;j++){
+        const dt=(end-start)*j/45;
+        capacitor+=(i===0&&j===0?'M':'L')+toX(start+dt)+' '+toCapY(voltage(i,dt));
+      }
+    }
+    path(scope,square,out,2.4);
+    path(scope,gate,ref,1.8,'5 4');
+    path(scope,capacitor,cap,2.5);
+    edges.forEach((t,i)=>dot(scope,toX(t),toCapY(i%2===0?threshold:-threshold),cap,3.2));
+    line(scope,left,218,right,218,guide,1);
+    const divisions=w<370?4:5;
+    for(let i=0;i<=divisions;i++){
+      const t=span*i/divisions;
+      line(scope,toX(t),218,toX(t),222,note,1);
+      label(scope,toX(t),235,Number(t.toFixed(3)).toString(),note,'middle',11.5);
+    }
+    live.cursor=line(scope,left,23,left,214,ink,1.15);
+    live.outputDot=dot(scope,left,33,out,4.5);
+    live.thresholdDot=dot(scope,left,115,ref,4.5);
+    live.capDot=dot(scope,left,153,cap,4.5);
+    for(const point of [live.outputDot,live.thresholdDot,live.capDot]){
+      point.setAttribute('stroke','var(--background)');
+      point.setAttribute('stroke-width','1.2');
+    }
+  }
+  function refresh() {
+    const i=edges.filter(t=>t<=time+1e-9).length;
+    const sign=i%2===0?1:-1;
+    const vc=voltage(i,time-(i?edges[i-1]:0));
+    const x=toX(time);
+    live.cursor.setAttribute('x1',x);
+    live.cursor.setAttribute('x2',x);
+    for(const [node,y] of [[live.outputDot,58-sign*limit*2.5],[live.thresholdDot,toCapY(sign*threshold)],[live.capDot,toCapY(vc)]]) {
+      node.setAttribute('cx',x);
+      node.setAttribute('cy',y);
+    }
+    live.vc.textContent=(Math.abs(vc)<0.005?'0.00':vc.toFixed(2))+' V';
+    const polarity=sign>0?'+':'−';
+    live.va.textContent=polarity+'15 V';
+    live.vo.textContent=polarity+limit+' V';
+    live.vp.textContent=polarity+fmt(threshold)+' V';
+    const px=phaseX(vc),py=phaseY(sign*limit);
+    live.upper.setAttribute('stroke-width',sign>0?3.4:1.6);
+    live.lower.setAttribute('stroke-width',sign<0?3.4:1.6);
+    const justSwitched=i>0 && time-edges[i-1]<0.075*half;
+    live.down.setAttribute('stroke-width',justSwitched&&sign<0?4:1.7);
+    live.up.setAttribute('stroke-width',justSwitched&&sign>0?4:1.7);
+    for(const n of [live.point,live.pulse]){
+      n.setAttribute('cx',px);
+      n.setAttribute('cy',py);
+    }
+    live.tick.setAttribute('cx',px);
+    live.shadow.setAttribute('x1',px);
+    live.shadow.setAttribute('x2',px);
+    live.shadow.setAttribute('y1',py);
+    live.arrow.setAttribute('d',sign>0?'M5 -5 L-2 0 L5 5':'M-5 -5 L2 0 L-5 5');
+    timeControl.value=String(Math.round(time/span*10000));
+    byName('now').textContent=time.toFixed(3)+' ms';
+    timeControl.setAttribute('aria-valuetext',byName('now').textContent);
+    byName('status').textContent=justSwitched?(sign>0?'下门槛 ↑ 跳至高电平':'上门槛 ↓ 跳至低电平'):(sign>0?'高电平 · 电容电压上升 →':'低电平 · 电容电压下降 ←');
+    const atEdge=i>0 && Math.abs(time-edges[i-1])<1e-8;
+    const goal=(sign>0?'+':'−')+fmt(threshold)+' V';
+    const from=(sign>0?'−':'+')+limit+' V';
+    const cc=(vc>0.005?'+':'')+live.vc.textContent.replace('-','−');
+    byName('note').textContent=atEdge?
+      '翻转瞬间　uC 保持 '+cc+'　│　uₒ 从 '+from+' 跳到 '+live.vo.textContent+'　│　新门槛 '+goal:
+      'uC = '+cc+'　│　uₒ = '+live.vo.textContent+'　│　'+(sign>0?'升至 ':'降至 ')+goal+' 时翻转';
+    byName('next').disabled=i===edges.length;
+  }
+  function halt(){
+    cancelAnimationFrame(animation);
+    animation=0;
+    byName('play').textContent='慢放';
+  }
+  function frame(now) {
+    time=Math.min(span,time+Math.min(80,now-lastFrame)/Math.max(1150,Math.min(2500,4000/half)));
+    lastFrame=now;
+    refresh();
+    if(time<span) animation=requestAnimationFrame(frame);
+    else halt();
+  }
+  function initialize(){
+    halt();
+    time=0;
+    calculate();
+    byName('pair').classList.toggle('compact',root.clientWidth<680);
+    drawCircuit();
+    drawScope();
+    refresh();
+  }
+  function announce(){
+    byName('live').textContent=byName('now').textContent+'，'+byName('status').textContent+'，电容电压 '+live.vc.textContent;
+  }
+  byName('play').addEventListener('click',()=>{
+    if(animation){halt();announce();return}
+    if(time>=span)time=0;
+    lastFrame=performance.now();
+    byName('play').textContent='暂停';
+    animation=requestAnimationFrame(frame);
+  });
+  byName('next').addEventListener('click',()=>{
+    halt();
+    time=edges.find(t=>t>time+1e-9)??span;
+    refresh();
+    announce();
+  });
+  byName('start').addEventListener('click',()=>{
+    halt();
+    time=0;
+    refresh();
+    announce();
+  });
+  timeControl.addEventListener('input',()=>{
+    halt();
+    time=span*Number(timeControl.value)/10000;
+    refresh();
+  });
+  timeControl.addEventListener('change',announce);
+  for(const node of [resistance,capacitance,clamp,divider]){
+    node.addEventListener('input',()=>{
+      halt();
+      time=0;
+      calculate();
+      drawScope();
+      refresh();
+    });
+
+  }
+  initialize();
+  let previousWidth=0;
+  new ResizeObserver(entries=>{
+    const width=entries[0].contentRect.width;
+    if(width!==previousWidth){
+      previousWidth=width;
+      byName('pair').classList.toggle('compact',width<680);
+      drawCircuit();
+      drawScope();
+      refresh();
+    }
+  }).observe(root);
+})();
+</script>
+
+</section>
+<article class="sheet notes" id="explain">
+  <h2><span>01</span>谁在给比较器提供输入？</h2>
+  <p>接上直流电源后，电路自己交替输出高、低电平。它能给别的电路提供周期性的开关信号。这里，比较器的输入来自它自己的两条反馈支路。</p>
+  <ul>
+    <li><strong>同相端 u₊ 决定门槛。</strong>输出经 R₁、R₂ 分压，直接送回同相端。输出一变，门槛立刻跟着变。这是正反馈，能让翻转很干脆。</li>
+    <li><strong>反相端 u₋ 负责计时。</strong>输出经 Rf 给 C 充放电，u₋ 等于电容电压 uC。电容电压只能逐渐变化。接到反相端后，uC 越升高，u₊ − u₋ 就越小，最终会让高电平结束。</li>
+  </ul>
+  <p>比较器看的是两端之差。u₊ 大于 u₋ 时输出高，u₊ 小于 u₋ 时输出低。只有求翻转边界时才令两端电压相等。理想输入电流为零，所以能直接用分压公式。</p>
+  <h2><span>02</span>稳压管和两种电压</h2>
+  <p>在默认电路里，运放引脚 uA 达到 ±15 V。R₀ 限制电流，双向稳压管 DZ 把它右边的输出 uₒ 限在 ±10 V。分压支路和定时支路都接在限幅之后。高电平时 R₀ 通过的总电流约为 (15 − 10) / 470 = 10.64 mA，其中一部分流入分压和充电支路。</p>
+  <div class="math">U<sub>OH</sub> = +U<sub>Z</sub>，U<sub>OL</sub> = −U<sub>Z</sub><br>F = R₂ / (R₁ + R₂)，u₊ = F uₒ<br>U<sub>T+</sub> = +F U<sub>Z</sub>，U<sub>T−</sub> = −F U<sub>Z</sub></div>
+  <p>这里 U<sub>Z</sub> 表示整个双向器件的有效限幅值。题图若直接标出 ±6 V，就用 ±6 V。若画成两只普通稳压管反向串联，分别给了 6 V 击穿电压、0.7 V 正向压降，则每个方向都有一只反向击穿、一只正向导通，限幅为 ±6.7 V。</p>
+  <h2><span>03</span>沿着滞回曲线走一圈</h2>
+  <p>横坐标是 uC，纵坐标是 uₒ。图下方的波形才以时间作横轴。默认 R₁ = R₂ = 10 kΩ，所以 F = 0.5。输出在 ±10 V 之间跳，门槛在 ±5 V 之间跳。</p>
+  <ol>
+    <li><strong>上支向右。</strong>输出 +10 V，门槛 +5 V。电容从 −5 V 朝 +10 V 充电，走到 +5 V 就触发翻转。</li>
+    <li><strong>右边向下。</strong>输出从 +10 V 跳至 −10 V，门槛同时变成 −5 V。电容仍为 +5 V。此刻 u₊ − u₋ = −10 V，低电平得以保持。</li>
+    <li><strong>下支向左。</strong>电容电压从 +5 V 朝 −10 V 下降，降到 −5 V 时再次翻转。</li>
+    <li><strong>左边向上。</strong>输出回到 +10 V，门槛回到 +5 V，电容仍为 −5 V。一个周期结束。</li>
+  </ol>
+  <p><strong>为什么叫迟滞？</strong>把时间条分别停在 uC 向上和向下过零的时刻。相同的 0 V 可以对应 +10 V，也可以对应 −10 V。两门槛之间的输出取决于之前的状态。</p>
+  <h2><span>04</span>半个周期为什么会有 ln 3？</h2>
+  <p>一段电平维持期间，充电电流等于 (uₒ − uC) / Rf。电容越接近目标，电流越小，曲线越平。把初值记为 U₀，假设永远不翻转时能达到的目标记为 U∞，真正触发翻转的值记为 U<sub>T</sub>。</p>
+  <div class="math">τ = Rf C<br>uC(t) = U∞ + (U₀ − U∞) e<sup>−t/τ</sup><br>t = τ ln |(U∞ − U₀) / (U∞ − U<sub>T</sub>)|</div>
+  <p>默认 Rf = 10 kΩ，C = 100 nF，τ = 1 ms。高电平阶段，起点 −5 V 距目标 +10 V 还有 15 V，翻转点 +5 V 距目标还有 5 V。剩余距离缩为原来的 1/3，所需时间是 τ ln 3。低电平阶段完全对称。</p>
+  <div class="math">t<sub>H</sub> = t<sub>L</sub> = Rf C ln [(1 + F) / (1 − F)]<br>T = 2 Rf C ln (1 + 2 R₂ / R₁)<br>f = 1 / T，D = t<sub>H</sub> / T = 50%</div>
+  <p>默认稳态半周期 1.099 ms，周期 2.197 ms，频率约 455.1 Hz。演示从电容未充电且输出先高开始，首段从 0 V 到 +5 V，只需 τ ln 2 ≈ 0.693 ms。读周期时选两个相邻的下降沿，或两个相邻的上升沿。</p>
+  <h2><span>05</span>改哪个元件，波形会怎么变？</h2>
+  <p>把限幅从 ±10 V 调到 ±6 V，门槛变成 ±3 V。目标、起点和终点同时按比例缩小，距离之比仍为 3，理想模型下频率不变。把 Rf 或 C 单独加倍，周期加倍。增大 R₂ 会拉开两个门槛，让每一段走得更久。</p>
+  <details>
+    <summary>如果要求占空比为 1/3，怎么改？</summary>
+    <p>用方向相反的二极管选择不同的充、放电电阻。忽略二极管压降且上下门槛对称时，令 K = ln [(1 + F) / (1 − F)]。</p>
+    <div class="math">t<sub>H</sub> = R↑ C K，t<sub>L</sub> = R↓ C K<br>D = R↑ / (R↑ + R↓)</div>
+    <p>用 10 kΩ 充电，20 kΩ 放电，高电平只占 1/3。若用电位器在两条路径间重新分配电阻且总阻值不变，周期也保持不变。</p>
+  </details>
+  <details>
+    <summary>练习一下，R₁ = 10 kΩ，R₂ = 15 kΩ，限幅 ±8 V 呢？</summary>
+    <p>保留 Rf = 10 kΩ、C = 100 nF。分压比 0.6，门槛 ±4.8 V。半周期为 1 ms × ln 4 ≈ 1.386 ms，频率约 360.7 Hz。回到上面的滑块可以验证。</p>
+  </details>
+  <h2><span>06</span>真题里多一个积分器怎么办？</h2>
+  <p><a href="module-M9.html#q39">2019–20 A 卷第七题第 2 问 · 查看原图</a>　A₁ 的电容跨在输出和反相端之间，构成反相积分器。A₂ 是同相迟滞比较器。A₂ 给出方波，A₁ 产生直线斜坡，再把斜坡送回 A₂。</p>
+  <p>比较器的反相端是 3 V。同相端经 10 kΩ 接 uₒ₁，经 30 kΩ 接 uₒ。在翻转瞬间列电流方程。</p>
+  <div class="math">(uₒ₁ − 3) / 10 + (uₒ − 3) / 30 = 0<br>uₒ₁ = 4 − uₒ / 3</div>
+  <p>uₒ = +6 V 时，uₒ₁ 从 6 V 下降到 2 V 后翻转。uₒ = −6 V 时，uₒ₁ 从 2 V 上升到 6 V 后翻转。把三角波的顶点与方波上升沿对齐，谷点与下降沿对齐。</p>
+  <p>若继续求频率，积分器斜率为 −uₒ / (R₁C)。R₁C = 0.1 s，斜率大小为 60 V/s。半周期 = 4 V ÷ (60 V/s) ≈ 66.7 ms，频率 7.5 Hz。看见这种直线斜坡，就用电压变化量除以斜率大小。</p>
+</article>
+<div class="row"><a href="./">← 刷题首页</a><a href="#top">回到演示 ↑</a><a href="module-M9.html#q49">继续练第 49 题 →</a></div>
+</main>
+</body>
+</html>
