@@ -14,7 +14,7 @@
 .view-picker button:focus-visible {outline:2px solid #27694c;outline-offset:2px}
 .view-picker [data-mode=frog]::before {
   content:""; width:26px; height:26px; margin:0 3px 0 -6px;
-  background:url(frog.svg) center/contain no-repeat;
+  background:white url(naiwa.webp) 6% 2%/200% auto no-repeat; border-radius:50%;
 }
 .view-picker [aria-pressed=true] {background:#844427;color:white}
 .view-picker [data-mode=plain][aria-pressed=true] {background:#1e5f89}
@@ -49,7 +49,7 @@ body.plain.frog {
 body.frog .hero {padding-right:175px}
 body.frog .hero::after {
   content:"";position:absolute;right:8px;top:18px;width:156px;height:152px;
-  background:url(frog.svg) center/contain no-repeat;
+  background:white url(naiwa.webp) center/88% auto no-repeat; border-radius:50%; mix-blend-mode:multiply;
 }
 body.frog .zone,body.frog .card,body.frog .xcard,body.frog .sheet {
   background:#fffef9; border:1px solid #dfdfbd; border-radius:18px; box-shadow:0 4px 0 #81551309;
@@ -57,20 +57,20 @@ body.frog .zone,body.frog .card,body.frog .xcard,body.frog .sheet {
 body.frog .zone:hover {border-color:#86a65a;background:#fffff8}
 body.plain.frog .zone .avatar {
   display:block!important; width:61px;height:61px;filter:none;
-  background:#fff3bf url(frog.svg) center bottom/95% auto no-repeat;
+  background:#fff url(naiwa.webp) center 10%/89% auto no-repeat;
   border-radius:50%;overflow:hidden;
 }
 body.frog .avatar img {visibility:hidden}
-body.frog .zone:nth-child(even) .avatar {transform:scaleX(-1);background-color:#e3f0c5}
-body.frog .zone:nth-child(3n) .avatar {background-size:157%;background-position:46% 14%}
+body.frog .zone:nth-child(even) .avatar {transform:scaleX(-1);background-color:white}
+body.frog .zone:nth-child(3n) .avatar {background-size:168%;background-position:4% 4%}
 body.frog .track,body.frog .wave-link {background:#fffef4;border-color:#dbdcab}
 body.frog details.ans summary {background:#edf4da;border-color:#d1e1ad;border-radius:14px}
 body.frog .ansbody {background:#fff9e5}
-body.frog .mhead::after {content:"";width:70px;height:64px;background:url(frog.svg) center/contain no-repeat;margin-left:auto}
+body.frog .mhead::after {content:"";width:70px;height:64px;background:url(naiwa.webp) center/contain no-repeat;margin-left:auto;mix-blend-mode:multiply}
 @media(max-width:680px) {
   body.frog .hero {padding-right:0}
   body.frog .hero h1 {font-size:clamp(21px,5.9vw,30px);padding-right:52px}
-  body.frog .hero::after {width:55px;height:55px;right:0;top:32px}
+  body.frog .hero::after {width:67px;height:67px;right:-6px;top:32px}
   body.frog .mhead::after {display:none}
   body.plain.frog .zone .avatar {width:46px;height:46px}
 }
@@ -87,5 +87,15 @@ body.frog .topbar .brand {color:#355433}
 body.frog .hero h1 em {color:#38662d}
 body.frog .sheet,body.frog .card,body.frog .xcard {scroll-margin-top:56px}
 @media(max-width:680px){
-  body.frog .hero::after {top:39px}
+  body.frog .hero::after {top:28px}
+}
+
+/* Stickers: https://naiwahub.com/media/naiwa/dot-naiwa-0169-poster.webp
+   https://memebako.com/meme/naiwa/memecub-kktx01b8wlro */
+@media (prefers-reduced-motion:no-preference) {
+  body.frog .hero::after {
+    background-image:url(naiwa-laugh.gif);
+    background-size:contain;
+    border-radius:0;
+  }
 }
