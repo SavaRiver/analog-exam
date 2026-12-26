@@ -247,11 +247,11 @@ u_{o2}=+\frac{\beta R_c'}{2r_{be}}\,u_{id}
 <div class="q"><div class="qt"><span class="qn">01</span>共射放大电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)，\(R_b=300\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=-\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=-\dfrac{100\times(4\parallel 4)}{1.5}=-133.3\)</span>；<br>
         \(R_i=R_b\parallel r_{be}=300\parallel 1.5\approx 1.49\,\mathrm{k\Omega}\)；\(R_o=R_c=4\,\mathrm{k\Omega}\)。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">02</span>在第 01 题的电路里保留发射极电阻 \(R_e=1\,\mathrm{k\Omega}\) 且不接旁路电容（其它参数不变）。求 \(A_v\) 与 \(R_i\)，说明增益变化的原因。</div><details><summary>看答案</summary><div class="ans">\((\beta+1)R_e=101\,\mathrm{k\Omega}\)，分母 \(r_{be}+(\beta+1)R_e=102.5\,\mathrm{k\Omega}\)。<br>
-        <span class="r">\(A_v=-\dfrac{100\times 2}{102.5}\approx -1.95\)</span>，\(R_i=300\parallel 102.5\approx 76.2\,\mathrm{k\Omega}\)，\(R_o\) 仍为 \(4\,\mathrm{k\Omega}\)。<br>
+        <span class="r">\(A_v=-\dfrac{100\times 2}{102.5}\approx -1.95\)</span>，\(R_i=300\parallel 102.5\approx 76.4\,\mathrm{k\Omega}\)，\(R_o\) 仍为 \(4\,\mathrm{k\Omega}\)。<br>
         原因：\(R_e\) 上有了交流压降，净输入 \(u_{be}\) 变小，负反馈削弱了增益；同时从基极看进去的电阻被放大了 \((\beta+1)\) 倍。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">03</span>共集电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_b=100\,\mathrm{k\Omega}\)，\(R_e=3\,\mathrm{k\Omega}\)，\(R_L=3\,\mathrm{k\Omega}\)，信号源内阻 \(R_s=1\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_e\parallel R_L=1.5\,\mathrm{k\Omega}\)，\((\beta+1)(R_e\parallel R_L)=151.5\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_v=\dfrac{151.5}{1.5+151.5}=0.990\)</span>；<br>
-        \(R_i=R_b\parallel[1.5+151.5]=100\parallel 153\approx 60.1\,\mathrm{k\Omega}\)；<br>
+        \(R_i=R_b\parallel[1.5+151.5]=100\parallel 153\approx 60.5\,\mathrm{k\Omega}\)；<br>
         \(R_o=R_e\parallel\dfrac{r_{be}+(R_b\parallel R_s)}{\beta+1}=3\,\mathrm{k}\parallel\dfrac{1.5\,\mathrm{k}+0.99\,\mathrm{k}}{101}\approx 3\,\mathrm{k}\parallel 24.7\,\Omega\approx 24.5\,\Omega\)。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">04</span>共基电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_e=2\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=+\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=+\dfrac{100\times 2}{1.5}=+133.3\)</span>（同相）；<br>
         \(R_i=R_e\parallel\dfrac{r_{be}}{\beta+1}=2\,\mathrm{k}\parallel 14.85\,\Omega\approx 14.7\,\Omega\)；\(R_o=R_c=4\,\mathrm{k\Omega}\)。</div></details></div>
@@ -262,7 +262,7 @@ u_{o2}=+\frac{\beta R_c'}{2r_{be}}\,u_{id}
 <div class="q"><div class="qt"><span class="qn">07</span>共栅电路：\(g_m=2\,\mathrm{mS}\)，\(R_s=1\,\mathrm{k\Omega}\)，\(R_d=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_d\parallel R_L=2\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_v=+g_m(R_d\parallel R_L)=+2\,\mathrm{mS}\times 2\,\mathrm{k\Omega}=+4\)</span>；<br>
         \(R_i=R_s\parallel\dfrac{1}{g_m}=1\,\mathrm{k}\parallel 500\,\Omega=333\,\Omega\)；\(R_o=R_d=4\,\mathrm{k\Omega}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">08</span>填空：三种单管组态里，输入电阻最大的是＿＿，输出电阻最小的是＿＿，输入电阻最小的是＿＿，电压增益同相且可以大于 1 的是＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">共集；共集；共基；共基。</span><br>
+<div class="q"><div class="qt"><span class="qn">08</span>填空：在静态电流和外接电阻可比的典型三极管电路中，输入电阻最大的是＿＿，输出电阻最小的是＿＿，输入电阻最小的是＿＿，电压增益同相且可以大于 1 的是＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">共集；共集；共基；共基。</span><br>
         共集同相但 \(A_v&lt;1\)（射极跟随）；共射反相；共基同相且 \(A_v\) 可以很大；场效应管的共漏/共栅与它们一一对应。</div></details></div>
 <div class="q"><div class="qt"><span class="qn">09</span>差分对单入单出：\(\beta=100\)，\(r_{be}=2.6\,\mathrm{k\Omega}\)，\(R_c=10\,\mathrm{k\Omega}\)，\(R_L=10\,\mathrm{k\Omega}\)，恒流源尾。\(u_i\) 加 T₁ 基极，T₂ 基极接地，\(u_o\) 从 T₂ 集电极对地取出。求 \(A_{vd}\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_c\parallel R_L=5\,\mathrm{k\Omega}\)，\(u_o=u_{o2}\) 与 \(u_i\) 同相。<br>
         <span class="r">\(A_{vd}=+\dfrac{\beta(R_c\parallel R_L)}{2r_{be}}=+\dfrac{100\times 5\,\mathrm{k}}{2\times 2.6\,\mathrm{k}}\approx +96.2\)</span>；<br>
