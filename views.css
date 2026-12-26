@@ -36,7 +36,7 @@ body:has(.view-picker) nav {padding-right:240px}
 }
 body.plain.frog,body.plain.frog .zone {
   --ink:#2e3e28!important; --foreground:#2e3e28!important;
-  --accent:#31623a!important; --theme:#31623a!important;
+  --accent:#31623a!important; --brand:#31623a; --theme:#31623a!important;
   --accent2:#dd9218!important; --bg1:#fff9dc!important; --bg2:#edf5da!important;
   --card:#fffef8!important; --paper:#fffef8; --line:#deddbb!important;
   --rule:#deddbb; --soft:#f4f7df; --sub:#556149; --muted:#556149;

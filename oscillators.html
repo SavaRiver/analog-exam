@@ -9,9 +9,11 @@
 <script src="osc-circuits.js" defer></script>
 <script src="oscillators.js" defer></script>
 <script src="practice26.js" defer></script>
+<link rel="stylesheet" href="views.css">
+<script defer src="views.js"></script>
 </head>
 <body>
-<script>try{if(localStorage.getItem('sr_view_mode')==='plain')document.body.className='plain'}catch{}</script>
+<script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
 <div class="wrap">
 <nav><a href="./">← 刷题首页</a><a href="oscillation.html">速查与自测</a><a href="amplifiers.html">放大电路组态 →</a></nav>
 <header><div><small>模拟电子技术基础 1　/　专项练习</small>

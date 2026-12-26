@@ -35,7 +35,7 @@ function applyView(mode){
     else n.textContent=n.getAttribute('data-star-txt');
   });
   document.querySelectorAll('.mhead .sub, .hero .brand').forEach(function(){});
-  document.querySelectorAll('footer').forEach(function(f){
+  document.querySelectorAll('html[data-title-star] footer').forEach(function(f){
     if(!f.hasAttribute('data-star-txt')) f.setAttribute('data-star-txt', f.textContent);
     if(plain) f.textContent=f.getAttribute('data-star-txt').replace(/\s*·\s*星穹刷题列车.*$/,'');
     else f.textContent=f.getAttribute('data-star-txt');
