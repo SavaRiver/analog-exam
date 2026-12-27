@@ -101,8 +101,14 @@ svg.sch .accent{color:var(--theme)}
 .practice{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin:15px 0;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}.practice strong{color:var(--theme);font-size:17px}.practice span{font-size:14px;color:var(--sub);flex:1 1 255px}.practice a{font-weight:600;text-decoration:none}.practice a.start{color:white;background:var(--theme);border-radius:9px;padding:7px 14px}.practice a:hover{text-decoration:underline}.ans{overflow-x:auto} .progbar{flex-wrap:wrap}
 </style>
 <link rel="stylesheet" href="views.css?v=family2">
-<script defer src="views.js?v=family2"></script></head>
-<body>
+<script defer src="views.js?v=family2"></script><link rel="stylesheet" href="desk.css?v=1">
+<script defer src="bank.js?v=1"></script>
+<script defer src="desk.js?v=1"></script>
+<link rel="stylesheet" href="companion.css?v=1">
+<script defer src="companion.js?v=1"></script>
+<script defer src="presence.js?v=1"></script>
+</head>
+<body data-page="board">
 <script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
 
 <main>
@@ -244,43 +250,43 @@ u_{o2}=+\frac{\beta R_c'}{2r_{be}}\,u_{id}
 <section class="sheet" id="drill">
   <h2>④ 自测（14 题）</h2>
   <p class="lead">先自己动笔写，再点「看答案」。展开过的题会自动记住，进度显示在页面顶部。</p>
-<div class="q"><div class="qt"><span class="qn">01</span>共射放大电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)，\(R_b=300\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=-\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=-\dfrac{100\times(4\parallel 4)}{1.5}=-133.3\)</span>；<br>
+<div class="q" id="self-1"><div class="qt"><span class="qn">01</span>共射放大电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)，\(R_b=300\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=-\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=-\dfrac{100\times(4\parallel 4)}{1.5}=-133.3\)</span>；<br>
         \(R_i=R_b\parallel r_{be}=300\parallel 1.5\approx 1.49\,\mathrm{k\Omega}\)；\(R_o=R_c=4\,\mathrm{k\Omega}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">02</span>在第 01 题的电路里保留发射极电阻 \(R_e=1\,\mathrm{k\Omega}\) 且不接旁路电容（其它参数不变）。求 \(A_v\) 与 \(R_i\)，说明增益变化的原因。</div><details><summary>看答案</summary><div class="ans">\((\beta+1)R_e=101\,\mathrm{k\Omega}\)，分母 \(r_{be}+(\beta+1)R_e=102.5\,\mathrm{k\Omega}\)。<br>
+<div class="q" id="self-2"><div class="qt"><span class="qn">02</span>在第 01 题的电路里保留发射极电阻 \(R_e=1\,\mathrm{k\Omega}\) 且不接旁路电容（其它参数不变）。求 \(A_v\) 与 \(R_i\)，说明增益变化的原因。</div><details><summary>看答案</summary><div class="ans">\((\beta+1)R_e=101\,\mathrm{k\Omega}\)，分母 \(r_{be}+(\beta+1)R_e=102.5\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_v=-\dfrac{100\times 2}{102.5}\approx -1.95\)</span>，\(R_i=300\parallel 102.5\approx 76.4\,\mathrm{k\Omega}\)，\(R_o\) 仍为 \(4\,\mathrm{k\Omega}\)。<br>
         原因：\(R_e\) 上有了交流压降，净输入 \(u_{be}\) 变小，负反馈削弱了增益；同时从基极看进去的电阻被放大了 \((\beta+1)\) 倍。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">03</span>共集电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_b=100\,\mathrm{k\Omega}\)，\(R_e=3\,\mathrm{k\Omega}\)，\(R_L=3\,\mathrm{k\Omega}\)，信号源内阻 \(R_s=1\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_e\parallel R_L=1.5\,\mathrm{k\Omega}\)，\((\beta+1)(R_e\parallel R_L)=151.5\,\mathrm{k\Omega}\)。<br>
+<div class="q" id="self-3"><div class="qt"><span class="qn">03</span>共集电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_b=100\,\mathrm{k\Omega}\)，\(R_e=3\,\mathrm{k\Omega}\)，\(R_L=3\,\mathrm{k\Omega}\)，信号源内阻 \(R_s=1\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_e\parallel R_L=1.5\,\mathrm{k\Omega}\)，\((\beta+1)(R_e\parallel R_L)=151.5\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_v=\dfrac{151.5}{1.5+151.5}=0.990\)</span>；<br>
         \(R_i=R_b\parallel[1.5+151.5]=100\parallel 153\approx 60.5\,\mathrm{k\Omega}\)；<br>
         \(R_o=R_e\parallel\dfrac{r_{be}+(R_b\parallel R_s)}{\beta+1}=3\,\mathrm{k}\parallel\dfrac{1.5\,\mathrm{k}+0.99\,\mathrm{k}}{101}\approx 3\,\mathrm{k}\parallel 24.7\,\Omega\approx 24.5\,\Omega\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">04</span>共基电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_e=2\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=+\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=+\dfrac{100\times 2}{1.5}=+133.3\)</span>（同相）；<br>
+<div class="q" id="self-4"><div class="qt"><span class="qn">04</span>共基电路：\(\beta=100\)，\(r_{be}=1.5\,\mathrm{k\Omega}\)，\(R_e=2\,\mathrm{k\Omega}\)，\(R_c=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(A_v=+\dfrac{\beta(R_c\parallel R_L)}{r_{be}}=+\dfrac{100\times 2}{1.5}=+133.3\)</span>（同相）；<br>
         \(R_i=R_e\parallel\dfrac{r_{be}}{\beta+1}=2\,\mathrm{k}\parallel 14.85\,\Omega\approx 14.7\,\Omega\)；\(R_o=R_c=4\,\mathrm{k\Omega}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">05</span>共源电路：\(g_m=2\,\mathrm{mS}\)，\(R_d=5\,\mathrm{k\Omega}\)，\(R_L=10\,\mathrm{k\Omega}\)，\(R_g=1\,\mathrm{M\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_d\parallel R_L=5\parallel 10=3.33\,\mathrm{k\Omega}\)。<br>
+<div class="q" id="self-5"><div class="qt"><span class="qn">05</span>共源电路：\(g_m=2\,\mathrm{mS}\)，\(R_d=5\,\mathrm{k\Omega}\)，\(R_L=10\,\mathrm{k\Omega}\)，\(R_g=1\,\mathrm{M\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_d\parallel R_L=5\parallel 10=3.33\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_v=-g_m(R_d\parallel R_L)=-2\,\mathrm{mS}\times 3.33\,\mathrm{k\Omega}=-6.67\)</span>；\(R_i=R_g=1\,\mathrm{M\Omega}\)；\(R_o=R_d=5\,\mathrm{k\Omega}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">06</span>共漏电路：\(g_m=2\,\mathrm{mS}\)，\(R_s=2\,\mathrm{k\Omega}\)，\(R_L=2\,\mathrm{k\Omega}\)，\(R_g=1\,\mathrm{M\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_s\parallel R_L=1\,\mathrm{k\Omega}\)，\(g_m(R_s\parallel R_L)=2\)。<br>
+<div class="q" id="self-6"><div class="qt"><span class="qn">06</span>共漏电路：\(g_m=2\,\mathrm{mS}\)，\(R_s=2\,\mathrm{k\Omega}\)，\(R_L=2\,\mathrm{k\Omega}\)，\(R_g=1\,\mathrm{M\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_s\parallel R_L=1\,\mathrm{k\Omega}\)，\(g_m(R_s\parallel R_L)=2\)。<br>
         <span class="r">\(A_v=\dfrac{2}{1+2}=0.667\)</span>；\(R_i=R_g=1\,\mathrm{M\Omega}\)；\(R_o=R_s\parallel\dfrac{1}{g_m}=2\,\mathrm{k}\parallel 500\,\Omega=400\,\Omega\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">07</span>共栅电路：\(g_m=2\,\mathrm{mS}\)，\(R_s=1\,\mathrm{k\Omega}\)，\(R_d=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_d\parallel R_L=2\,\mathrm{k\Omega}\)。<br>
+<div class="q" id="self-7"><div class="qt"><span class="qn">07</span>共栅电路：\(g_m=2\,\mathrm{mS}\)，\(R_s=1\,\mathrm{k\Omega}\)，\(R_d=4\,\mathrm{k\Omega}\)，\(R_L=4\,\mathrm{k\Omega}\)。求 \(A_v\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_d\parallel R_L=2\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_v=+g_m(R_d\parallel R_L)=+2\,\mathrm{mS}\times 2\,\mathrm{k\Omega}=+4\)</span>；<br>
         \(R_i=R_s\parallel\dfrac{1}{g_m}=1\,\mathrm{k}\parallel 500\,\Omega=333\,\Omega\)；\(R_o=R_d=4\,\mathrm{k\Omega}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">08</span>填空：在静态电流和外接电阻可比的典型三极管电路中，输入电阻最大的是＿＿，输出电阻最小的是＿＿，输入电阻最小的是＿＿，电压增益同相且可以大于 1 的是＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">共集；共集；共基；共基。</span><br>
+<div class="q" id="self-8"><div class="qt"><span class="qn">08</span>填空：在静态电流和外接电阻可比的典型三极管电路中，输入电阻最大的是＿＿，输出电阻最小的是＿＿，输入电阻最小的是＿＿，电压增益同相且可以大于 1 的是＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">共集；共集；共基；共基。</span><br>
         共集同相但 \(A_v&lt;1\)（射极跟随）；共射反相；共基同相且 \(A_v\) 可以很大；场效应管的共漏/共栅与它们一一对应。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">09</span>差分对单入单出：\(\beta=100\)，\(r_{be}=2.6\,\mathrm{k\Omega}\)，\(R_c=10\,\mathrm{k\Omega}\)，\(R_L=10\,\mathrm{k\Omega}\)，恒流源尾。\(u_i\) 加 T₁ 基极，T₂ 基极接地，\(u_o\) 从 T₂ 集电极对地取出。求 \(A_{vd}\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_c\parallel R_L=5\,\mathrm{k\Omega}\)，\(u_o=u_{o2}\) 与 \(u_i\) 同相。<br>
+<div class="q" id="self-9"><div class="qt"><span class="qn">09</span>差分对单入单出：\(\beta=100\)，\(r_{be}=2.6\,\mathrm{k\Omega}\)，\(R_c=10\,\mathrm{k\Omega}\)，\(R_L=10\,\mathrm{k\Omega}\)，恒流源尾。\(u_i\) 加 T₁ 基极，T₂ 基极接地，\(u_o\) 从 T₂ 集电极对地取出。求 \(A_{vd}\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">\(R_c\parallel R_L=5\,\mathrm{k\Omega}\)，\(u_o=u_{o2}\) 与 \(u_i\) 同相。<br>
         <span class="r">\(A_{vd}=+\dfrac{\beta(R_c\parallel R_L)}{2r_{be}}=+\dfrac{100\times 5\,\mathrm{k}}{2\times 2.6\,\mathrm{k}}\approx +96.2\)</span>；<br>
         \(R_i=2r_{be}=5.2\,\mathrm{k\Omega}\)；\(R_o=R_c=10\,\mathrm{k\Omega}\)。若从 T₁ 集电极取，\(A_{vd}=-96.2\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">10</span>差分对单入双出：参数同上，但 \(R_L=20\,\mathrm{k\Omega}\) 跨接在两集电极之间，\(u_o=u_{o1}-u_{o2}\)。求 \(A_{vd}\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">每边等效负载 \(R_c\parallel\dfrac{R_L}{2}=10\,\mathrm{k}\parallel 10\,\mathrm{k}=5\,\mathrm{k\Omega}\)。<br>
+<div class="q" id="self-10"><div class="qt"><span class="qn">10</span>差分对单入双出：参数同上，但 \(R_L=20\,\mathrm{k\Omega}\) 跨接在两集电极之间，\(u_o=u_{o1}-u_{o2}\)。求 \(A_{vd}\)、\(R_i\)、\(R_o\)。</div><details><summary>看答案</summary><div class="ans">每边等效负载 \(R_c\parallel\dfrac{R_L}{2}=10\,\mathrm{k}\parallel 10\,\mathrm{k}=5\,\mathrm{k\Omega}\)。<br>
         <span class="r">\(A_{vd}=-\dfrac{\beta(R_c\parallel R_L/2)}{r_{be}}=-\dfrac{100\times 5}{2.6}\approx -192.3\)</span>；<br>
         \(R_i=2r_{be}=5.2\,\mathrm{k\Omega}\)；\(R_o=2R_c=20\,\mathrm{k\Omega}\)。<br>
         若把 \(u_o\) 定义成 \(u_{o2}-u_{o1}\)，答案变为 \(+192.3\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">11</span>差分对双入：\(u_{i1}=3\,\mathrm{mV}\)，\(u_{i2}=-3\,\mathrm{mV}\)，求 \(u_{id}\)、\(u_{ic}\)。若改成 \(u_{i1}=3\,\mathrm{mV}\)，\(u_{i2}=0\) 呢？</div><details><summary>看答案</summary><div class="ans">\(u_{id}=u_{i1}-u_{i2}=6\,\mathrm{mV}\)，\(u_{ic}=\dfrac{u_{i1}+u_{i2}}{2}=0\)。<br>
+<div class="q" id="self-11"><div class="qt"><span class="qn">11</span>差分对双入：\(u_{i1}=3\,\mathrm{mV}\)，\(u_{i2}=-3\,\mathrm{mV}\)，求 \(u_{id}\)、\(u_{ic}\)。若改成 \(u_{i1}=3\,\mathrm{mV}\)，\(u_{i2}=0\) 呢？</div><details><summary>看答案</summary><div class="ans">\(u_{id}=u_{i1}-u_{i2}=6\,\mathrm{mV}\)，\(u_{ic}=\dfrac{u_{i1}+u_{i2}}{2}=0\)。<br>
         改成：\(u_{id}=3\,\mathrm{mV}\)，\(u_{ic}=1.5\,\mathrm{mV}\)。<br>
         记住：<b>单端输入时 \(u_{id}=u_i\)、\(u_{ic}=u_i/2\)</b>，不是纯差模。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">12</span>为什么恒流源尾、单端输出时共模增益 \(A_{vc}\approx 0\)？若尾电阻为有限的 \(R_e\)，单端共模增益是多少？</div><details><summary>看答案</summary><div class="ans">恒流源限制了两管总电流：两边输入同时升高时，发射极电位跟着抬高，两管电流几乎没有变化，所以单端输出的共模电压几乎为零。<br>
+<div class="q" id="self-12"><div class="qt"><span class="qn">12</span>为什么恒流源尾、单端输出时共模增益 \(A_{vc}\approx 0\)？若尾电阻为有限的 \(R_e\)，单端共模增益是多少？</div><details><summary>看答案</summary><div class="ans">恒流源限制了两管总电流：两边输入同时升高时，发射极电位跟着抬高，两管电流几乎没有变化，所以单端输出的共模电压几乎为零。<br>
         尾电阻 \(R_e\) 有限时：<span class="r">\(A_{vc}=-\dfrac{\beta(R_c\parallel R_L)}{r_{be}+2(\beta+1)R_e}\)</span>，分母中的 2 来自两管的 \((\beta+1)R_e\) 并联关系。<br>
         共模抑制比 \(K_{CMR}=\left|\dfrac{A_{vd}}{A_{vc}}\right|\)；双端输出对称时 \(A_{vc}\approx 0\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">13</span>某共射放大电路 \(A_v=-100\)，\(R_i=2\,\mathrm{k\Omega}\)，信号源内阻 \(R_s=1\,\mathrm{k\Omega}\)，信号源开路电压 \(u_s=10\,\mathrm{mV}\)。求源电压增益 \(A_{vs}\) 和输出 \(u_o\)。</div><details><summary>看答案</summary><div class="ans">输入分压：\(u_i=u_s\dfrac{R_i}{R_i+R_s}=10\times\dfrac{2}{3}=6.67\,\mathrm{mV}\)。<br>
+<div class="q" id="self-13"><div class="qt"><span class="qn">13</span>某共射放大电路 \(A_v=-100\)，\(R_i=2\,\mathrm{k\Omega}\)，信号源内阻 \(R_s=1\,\mathrm{k\Omega}\)，信号源开路电压 \(u_s=10\,\mathrm{mV}\)。求源电压增益 \(A_{vs}\) 和输出 \(u_o\)。</div><details><summary>看答案</summary><div class="ans">输入分压：\(u_i=u_s\dfrac{R_i}{R_i+R_s}=10\times\dfrac{2}{3}=6.67\,\mathrm{mV}\)。<br>
         <span class="r">\(A_{vs}=A_v\dfrac{R_i}{R_s+R_i}=-100\times\dfrac{2}{3}\approx -66.7\)</span>；\(u_o=-66.7\times 10\,\mathrm{mV}=-0.667\,\mathrm{V}\)。<br>
         \(A_v\) 是端口增益（\(u_o/u_i\)），\(A_{vs}\) 才是对信号源的增益（\(u_o/u_s\)），别混。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">14</span>判断：共集电极电路的输出电阻 \(R_o\) 只由三极管和 \(R_e\) 决定，与信号源内阻无关。（对／错）</div><details><summary>看答案</summary><div class="ans"><span class="r">错。</span>\(R_o=R_e\parallel\dfrac{r_{be}+(R_b\parallel R_s)}{\beta+1}\)，其中 \(R_s\) 是信号源内阻；\(R_s\) 越大，\(R_o\) 越大。只有当理想电压源驱动（\(R_s=0\)）时 \(R_o\) 才与源无关。</div></details></div>
+<div class="q" id="self-14"><div class="qt"><span class="qn">14</span>判断：共集电极电路的输出电阻 \(R_o\) 只由三极管和 \(R_e\) 决定，与信号源内阻无关。（对／错）</div><details><summary>看答案</summary><div class="ans"><span class="r">错。</span>\(R_o=R_e\parallel\dfrac{r_{be}+(R_b\parallel R_s)}{\beta+1}\)，其中 \(R_s\) 是信号源内阻；\(R_s\) 越大，\(R_o\) 越大。只有当理想电压源驱动（\(R_s=0\)）时 \(R_o\) 才与源无关。</div></details></div>
 </section>
 
 <div class="practice"><strong>看图练习 · 18 题</strong><span>看图认组态 · 差分增益 · 输入与输出电阻<br>自动判分 · 逐题解析 · 错题重做</span><a href="amplifiers.html">看图解</a><a class="start" href="amplifiers.html#quiz">开始答题 →</a></div>
@@ -311,9 +317,9 @@ u_{o2}=+\frac{\beta R_c'}{2r_{be}}\,u_{id}
     var bar=document.getElementById('progbar'); if(bar) bar.style.width=(total?Math.round(n/total*100):0)+'%';
   }
   all.forEach(function(d,i){
-    if(st['q'+i]) d.open=true;
     d.addEventListener('toggle',function(){
-      st['q'+i]=d.open; save(st); refresh();
+      if(!d.open)return;
+      st=load();st['q'+i]=true; save(st); refresh();
     });
   });
   refresh();

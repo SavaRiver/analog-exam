@@ -6,6 +6,11 @@ const wrong=()=>questions.map((q,i)=>i).filter(i=>state[i]===false);
 const todo=()=>questions.findIndex((q,i)=>state[i]===undefined);
 let mode=location.hash==='#quiz'?'quiz':'learn',unit=0,n=Math.max(0,todo()),review=[],selected=-1;
 const letters='ABCD';
+function questionFromLink(){
+ const i=Number(location.hash.match(/^#quiz-(\d+)$/)?.[1])-1;
+ if(!(i>=0&&i<questions.length))return false;
+ mode='quiz';n=i;selected=-1;back='';return true
+}
 function math(s){return s.replace(/@([^@]+)@/g,(_,f)=>katex.renderToString(f.replaceAll('~','\\'),{throwOnError:true}))}
 function fig(id,label){return `<figure><figcaption>${label}<span>点图放大</span></figcaption><button class="pic" data-img="${id}" aria-label="放大${label}"><img src="${drawings[id]}" alt="${label}"></button></figure>`}
 function score(){
@@ -36,10 +41,14 @@ function render(top=false){
  score();document.querySelectorAll('.modes button').forEach(b=>{b.classList.toggle('active',mode===b.dataset.mode);b.setAttribute('aria-pressed',mode===b.dataset.mode)});
  root.innerHTML=math(mode==='learn'?(back?'<p><button data-return>← 返回刚才的题目</button></p>':'')+nav()+lesson(unit)+`<div class="row"><button data-unit="${(unit+1)%groups.reduce((s,g)=>s+g.length-1,0)}">下一张图解 →</button><button data-mode="quiz" class="go">逐题练习 →</button></div>`:quiz());
  if(typeof updateLab==='function')updateLab();
+ if(mode!=='learn'){
+  history.replaceState(null,'','#quiz-'+(n+1));
+  window.dispatchEvent(new CustomEvent('desk-question',{detail:'quiz-'+(n+1)}))
+ }else if(location.hash.startsWith('#quiz'))history.replaceState(null,'',location.pathname+location.search);
  if(top&&$('.modes').getBoundingClientRect().top<0)$('.modes').scrollIntoView()
 }
 document.addEventListener('click',e=>{
- const btn=e.target.closest('button');if(!btn)return;let d=btn.dataset;
+ const btn=e.target.closest('button');if(!btn||!btn.closest('#main,.modes,#zoom'))return;let d=btn.dataset;
  if(d.img){$('#zoom img').src=drawings[d.img];$('#zoom img').alt=btn.getAttribute('aria-label');$('#zoom').showModal();return}
  if(btn.closest('dialog')){$('#zoom').close();return}
  if(d.mode){
@@ -52,10 +61,11 @@ document.addEventListener('click',e=>{
  else if(d.q!==undefined){n=+d.q;selected=-1}
  else if(d.option!==undefined){
   selected=+d.option;state[n]=selected===questions[n][4];
-  try{localStorage.setItem(key,JSON.stringify(state))}catch{local=false}
+  try{state={...JSON.parse(localStorage.getItem(key)||'{}'),[n]:state[n]};localStorage.setItem(key,JSON.stringify(state))}catch{local=false}
   render();let a=$('.answer');if(a.getBoundingClientRect().bottom>innerHeight)a.scrollIntoView({block:'center'});return
  }else return;
  render(true)
 });
 $('#zoom').onclick=e=>{if(e.target===$('#zoom'))$('#zoom').close()};
-render();
+addEventListener('hashchange',()=>{if(questionFromLink())render(true)});
+render(questionFromLink());

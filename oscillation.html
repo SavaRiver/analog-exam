@@ -101,8 +101,14 @@ svg.sch .accent{color:var(--theme)}
 .practice{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap;margin:15px 0;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card)}.practice strong{color:var(--theme);font-size:17px}.practice span{font-size:14px;color:var(--sub);flex:1 1 255px}.practice a{font-weight:600;text-decoration:none}.practice a.start{color:white;background:var(--theme);border-radius:9px;padding:7px 14px}.practice a:hover{text-decoration:underline}.ans{overflow-x:auto} .progbar{flex-wrap:wrap}
 </style>
 <link rel="stylesheet" href="views.css?v=family2">
-<script defer src="views.js?v=family2"></script></head>
-<body>
+<script defer src="views.js?v=family2"></script><link rel="stylesheet" href="desk.css?v=1">
+<script defer src="bank.js?v=1"></script>
+<script defer src="desk.js?v=1"></script>
+<link rel="stylesheet" href="companion.css?v=1">
+<script defer src="companion.js?v=1"></script>
+<script defer src="presence.js?v=1"></script>
+</head>
+<body data-page="board">
 <script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
 
 <main>
@@ -238,28 +244,28 @@ f_0=\frac{1}{2\pi\sqrt{L\,C}},\quad L=L_1+L_2+2M\approx L_1+L_2
 <section class="sheet" id="drill">
   <h2>④ 自测（14 题）</h2>
   <p class="lead">先自己说出理由，再点「看答案」。看过的题自动记住，进度显示在页面顶部。</p>
-<div class="q"><div class="qt"><span class="qn">01</span>用三节相同的 RC 高通移相网络 + 一个共射放大电路构成反馈环。相位条件满足吗？能振荡吗？等值 \(R,C\) 时振荡频率和起振对放大倍数的要求是什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足相位条件，增益足够时能起振。</span>共射反相 180°；三节 RC 高通在某个频率合计相移 180°，总相移 360°（即 0°）。<br>
+<div class="q" id="self-1"><div class="qt"><span class="qn">01</span>用三节相同的 RC 高通移相网络 + 一个共射放大电路构成反馈环。相位条件满足吗？能振荡吗？等值 \(R,C\) 时振荡频率和起振对放大倍数的要求是什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足相位条件，增益足够时能起振。</span>共射反相 180°；三节 RC 高通在某个频率合计相移 180°，总相移 360°（即 0°）。<br>
         \(f_0=\dfrac{1}{2\pi\sqrt{6}\,RC}\)，等值 \(RC\) 时要求起振 \(|A|>29\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">02</span>把同样的三节 RC 高通网络配一个共集电极电路（射极跟随器），能振荡吗？为什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>共集同相（0°），而三节 RC 高通在任意有限非零频率下相移都取不到 0° 或 360°（极限才趋近 0°/270°），总相移凑不出 360° 的整数倍，不满足相位条件。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">03</span>两节 RC 高通 + 共射放大，能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>单节 RC 高通的相移小于 90°，两节合计小于 180°，永远差一点，补不足共射需要的 180°。至少三节 RC。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">04</span>三节 RC 低通 + 共射放大（反相），能振荡吗？说明理由。</div><details><summary>看答案</summary><div class="ans"><span class="r">能。</span>三节 RC 低通可提供合计 180° 的滞后相移，加上共射的 180° 反相，总相移 360°，满足相位条件；幅值足够即可起振（等值 \(RC\) 时要 \(|A|>29\)，\(f_0=\dfrac{\sqrt{6}}{2\pi RC}\)）。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">05</span>文氏桥选频网络在振荡频率 \(f_0\) 处的反馈系数 \(F\) 和相移 \(\varphi_F\) 是多少？放大电路要选什么组态、增益多少？</div><details><summary>看答案</summary><div class="ans">\(F=\dfrac13\)，\(\varphi_F=0^\circ\)；放大电路必须<b>同相</b>（0°），增益 \(A=3\) 等幅振荡，起振时 \(A>3\)。<br>
+<div class="q" id="self-2"><div class="qt"><span class="qn">02</span>把同样的三节 RC 高通网络配一个共集电极电路（射极跟随器），能振荡吗？为什么？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>共集同相（0°），而三节 RC 高通在任意有限非零频率下相移都取不到 0° 或 360°（极限才趋近 0°/270°），总相移凑不出 360° 的整数倍，不满足相位条件。</div></details></div>
+<div class="q" id="self-3"><div class="qt"><span class="qn">03</span>两节 RC 高通 + 共射放大，能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>单节 RC 高通的相移小于 90°，两节合计小于 180°，永远差一点，补不足共射需要的 180°。至少三节 RC。</div></details></div>
+<div class="q" id="self-4"><div class="qt"><span class="qn">04</span>三节 RC 低通 + 共射放大（反相），能振荡吗？说明理由。</div><details><summary>看答案</summary><div class="ans"><span class="r">能。</span>三节 RC 低通可提供合计 180° 的滞后相移，加上共射的 180° 反相，总相移 360°，满足相位条件；幅值足够即可起振（等值 \(RC\) 时要 \(|A|>29\)，\(f_0=\dfrac{\sqrt{6}}{2\pi RC}\)）。</div></details></div>
+<div class="q" id="self-5"><div class="qt"><span class="qn">05</span>文氏桥选频网络在振荡频率 \(f_0\) 处的反馈系数 \(F\) 和相移 \(\varphi_F\) 是多少？放大电路要选什么组态、增益多少？</div><details><summary>看答案</summary><div class="ans">\(F=\dfrac13\)，\(\varphi_F=0^\circ\)；放大电路必须<b>同相</b>（0°），增益 \(A=3\) 等幅振荡，起振时 \(A>3\)。<br>
         同相比例：\(A=1+\dfrac{R_f}{R_g}=3\Rightarrow R_f=2R_g\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">06</span>文氏桥 \(R=10\,\mathrm{k\Omega}\)，\(C=0.01\,\mathrm{\mu F}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(f_0=\dfrac{1}{2\pi RC}=\dfrac{1}{2\pi\times 10^4\times 10^{-8}}=\dfrac{1}{2\pi\times 10^{-4}}\approx 1591.5\,\mathrm{Hz}\approx 1.59\,\mathrm{kHz}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">07</span>文氏桥电路中 \(R_f=21\,\mathrm{k\Omega}\)，\(R_g=10\,\mathrm{k\Omega}\)。能不能起振？等幅振荡时 \(R_f\) 要变成多少？</div><details><summary>看答案</summary><div class="ans">\(A=1+\dfrac{21}{10}=3.1>3\)，<span class="r">能起振</span>；等幅要求 \(A=3\)，即 \(R_f=2R_g=20\,\mathrm{k\Omega}\)。需要调节电阻或引入非线性稳幅元件，使等效增益降到 3。固定电阻不会自动改变阻值。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">08</span>如果把文氏桥的放大器换成反相放大器（相移 180°），还能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>RC 串并联选频网络在 \(f_0\) 的相移是 0°，加上反相放大的 180°，总相移 180°——是负反馈，不是正反馈，不满足相位条件。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">09</span>电容三点式中：E-B 间是电容 \(C_2\)，E-C 间是电容 \(C_1\)，B-C 间是电感 \(L\)。它满足相位条件吗？属于哪种三点式？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足</span>。与发射极相连的两条支路（E-B、E-C）都是电容——「射同」；剩下的 B-C 支路是电感——「余异」。这是<b>电容三点式（考毕兹）</b>振荡器。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">10</span>电感三点式中：E-B 间 \(L_2\)，E-C 间 \(L_1\)，B-C 间电容 \(C\)，行不行？如果把 B-C 也换成电感呢？</div><details><summary>看答案</summary><div class="ans">第一条：<span class="r">行</span>。E 连的两条支路都是电感，B-C 是电容，满足「射同余异」→ 电感三点式（哈特莱）。<br>
+<div class="q" id="self-6"><div class="qt"><span class="qn">06</span>文氏桥 \(R=10\,\mathrm{k\Omega}\)，\(C=0.01\,\mathrm{\mu F}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(f_0=\dfrac{1}{2\pi RC}=\dfrac{1}{2\pi\times 10^4\times 10^{-8}}=\dfrac{1}{2\pi\times 10^{-4}}\approx 1591.5\,\mathrm{Hz}\approx 1.59\,\mathrm{kHz}\)。</div></details></div>
+<div class="q" id="self-7"><div class="qt"><span class="qn">07</span>文氏桥电路中 \(R_f=21\,\mathrm{k\Omega}\)，\(R_g=10\,\mathrm{k\Omega}\)。能不能起振？等幅振荡时 \(R_f\) 要变成多少？</div><details><summary>看答案</summary><div class="ans">\(A=1+\dfrac{21}{10}=3.1>3\)，<span class="r">能起振</span>；等幅要求 \(A=3\)，即 \(R_f=2R_g=20\,\mathrm{k\Omega}\)。需要调节电阻或引入非线性稳幅元件，使等效增益降到 3。固定电阻不会自动改变阻值。</div></details></div>
+<div class="q" id="self-8"><div class="qt"><span class="qn">08</span>如果把文氏桥的放大器换成反相放大器（相移 180°），还能振荡吗？</div><details><summary>看答案</summary><div class="ans"><span class="r">不能。</span>RC 串并联选频网络在 \(f_0\) 的相移是 0°，加上反相放大的 180°，总相移 180°——是负反馈，不是正反馈，不满足相位条件。</div></details></div>
+<div class="q" id="self-9"><div class="qt"><span class="qn">09</span>电容三点式中：E-B 间是电容 \(C_2\)，E-C 间是电容 \(C_1\)，B-C 间是电感 \(L\)。它满足相位条件吗？属于哪种三点式？</div><details><summary>看答案</summary><div class="ans"><span class="r">满足</span>。与发射极相连的两条支路（E-B、E-C）都是电容——「射同」；剩下的 B-C 支路是电感——「余异」。这是<b>电容三点式（考毕兹）</b>振荡器。</div></details></div>
+<div class="q" id="self-10"><div class="qt"><span class="qn">10</span>电感三点式中：E-B 间 \(L_2\)，E-C 间 \(L_1\)，B-C 间电容 \(C\)，行不行？如果把 B-C 也换成电感呢？</div><details><summary>看答案</summary><div class="ans">第一条：<span class="r">行</span>。E 连的两条支路都是电感，B-C 是电容，满足「射同余异」→ 电感三点式（哈特莱）。<br>
         第二条：<span class="r">不行</span>。三条支路都是电感，不满足「余异」，不能振荡。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">11</span>电容三点式：\(C_1=C_2=100\,\mathrm{pF}\)，\(L=10\,\mathrm{\mu H}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">等效电容 \(C=\dfrac{C_1C_2}{C_1+C_2}=\dfrac{100\times 100}{200}=50\,\mathrm{pF}\)。<br>
+<div class="q" id="self-11"><div class="qt"><span class="qn">11</span>电容三点式：\(C_1=C_2=100\,\mathrm{pF}\)，\(L=10\,\mathrm{\mu H}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">等效电容 \(C=\dfrac{C_1C_2}{C_1+C_2}=\dfrac{100\times 100}{200}=50\,\mathrm{pF}\)。<br>
         <span class="r">\(f_0=\dfrac{1}{2\pi\sqrt{LC}}=\dfrac{1}{2\pi\sqrt{10\,\mu\mathrm H\times 50\,\mathrm{pF}}}\approx 7.12\,\mathrm{MHz}\)</span>。<br>
         检验：\(LC=10\times 10^{-6}\times 50\times 10^{-12}=5\times 10^{-16}\)，\(\sqrt{LC}=2.236\times 10^{-8}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">12</span>电感三点式：\(L_1=L_2=100\,\mathrm{\mu H}\)（忽略互感），\(C=250\,\mathrm{pF}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(L=L_1+L_2=200\,\mathrm{\mu H}\)。<br>
+<div class="q" id="self-12"><div class="qt"><span class="qn">12</span>电感三点式：\(L_1=L_2=100\,\mathrm{\mu H}\)（忽略互感），\(C=250\,\mathrm{pF}\)，求振荡频率 \(f_0\)。</div><details><summary>看答案</summary><div class="ans">\(L=L_1+L_2=200\,\mathrm{\mu H}\)。<br>
         <span class="r">\(f_0=\dfrac{1}{2\pi\sqrt{LC}}=\dfrac{1}{2\pi\sqrt{200\,\mu\mathrm H\times 250\,\mathrm{pF}}}\approx 711.8\,\mathrm{kHz}\)</span>。<br>
         检验：\(LC=200\times 10^{-6}\times250\times10^{-12}=5\times 10^{-14}\)，\(\sqrt{LC}=2.236\times 10^{-7}\)，\(2\pi\sqrt{LC}=1.405\times 10^{-6}\)。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">13</span>变压器反馈振荡器中，如果把次级绕组的两个接线端子对调，会怎样？应该怎么改回来？</div><details><summary>看答案</summary><div class="ans">同名端关系反了 180°，反馈由正反馈变成负反馈，<span class="r">相位条件不再满足、不能振荡</span>。<br>
+<div class="q" id="self-13"><div class="qt"><span class="qn">13</span>变压器反馈振荡器中，如果把次级绕组的两个接线端子对调，会怎样？应该怎么改回来？</div><details><summary>看答案</summary><div class="ans">同名端关系反了 180°，反馈由正反馈变成负反馈，<span class="r">相位条件不再满足、不能振荡</span>。<br>
         把<b>其中一个</b>绕组的两个接线端对调即可（只对调一个；两个都对调等于没改）。</div></details></div>
-<div class="q"><div class="qt"><span class="qn">14</span>填空：起振的幅值条件是 \(\lvert AF\rvert\) ＿＿；等幅振荡时 \(\lvert AF\rvert=\)＿＿；相位平衡条件是 \(\varphi_A+\varphi_F=\)＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(>1\)；\(1\)；\(2k\pi\)</span>（\(k\) 为整数，即总相移 0°/360° 的整数倍）。</div></details></div>
+<div class="q" id="self-14"><div class="qt"><span class="qn">14</span>填空：起振的幅值条件是 \(\lvert AF\rvert\) ＿＿；等幅振荡时 \(\lvert AF\rvert=\)＿＿；相位平衡条件是 \(\varphi_A+\varphi_F=\)＿＿。</div><details><summary>看答案</summary><div class="ans"><span class="r">\(>1\)；\(1\)；\(2k\pi\)</span>（\(k\) 为整数，即总相移 0°/360° 的整数倍）。</div></details></div>
 </section>
 <div class="practice"><strong>看图练习 · 18 题</strong><span>十图判振 · 起振条件 · RC 与 LC 调参<br>自动判分 · 逐题解析 · 错题重做</span><a href="oscillators.html">调参数</a><a class="start" href="oscillators.html#quiz">开始答题 →</a></div>
 </main>
@@ -289,9 +295,9 @@ f_0=\frac{1}{2\pi\sqrt{L\,C}},\quad L=L_1+L_2+2M\approx L_1+L_2
     var bar=document.getElementById('progbar'); if(bar) bar.style.width=(total?Math.round(n/total*100):0)+'%';
   }
   all.forEach(function(d,i){
-    if(st['q'+i]) d.open=true;
     d.addEventListener('toggle',function(){
-      st['q'+i]=d.open; save(st); refresh();
+      if(!d.open)return;
+      st=load();st['q'+i]=true; save(st); refresh();
     });
   });
   refresh();

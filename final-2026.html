@@ -50,8 +50,14 @@ dialog button{position:sticky;top:0;right:0;z-index:1}
 .answer{padding:8px 10px}.eq{font-size:14px}.eq:has(.katex-display){padding-bottom:8px}
 }
 </style>
+<link rel="stylesheet" href="desk.css?v=1">
+<script defer src="bank.js?v=1"></script>
+<script defer src="desk.js?v=1"></script>
+<link rel="stylesheet" href="companion.css?v=1">
+<script defer src="companion.js?v=1"></script>
+<script defer src="presence.js?v=1"></script>
 </head>
-<body>
+<body data-page="paper">
 <div class="wrap">
 <nav><a href="index.html">← 刷题首页</a><a href="mock.html">模拟卷专区 →</a></nav>
 <header>
@@ -284,6 +290,7 @@ function update(){
 }
 function show(i,scroll=true){
  current=i;
+ if(scroll || location.hash.startsWith('#exam-')) history.replaceState(null,'','#exam-'+(i+1));
  const entry=state[i]||{};
  const [name,start]=groups.find(g=>i<g[2]);
  const key=items[i].dataset.key;
@@ -321,6 +328,7 @@ function show(i,scroll=true){
  if(next>=0&&next!==i)$('#pager').innerHTML+='<button class="go" data-go="'+next+'">'+(i<19?'下一题 →':'继续未答题 →')+'</button>';
  else $('#pager').innerHTML+='<button id="top">回到答题卡 ↑</button>';
  update();
+ window.dispatchEvent(new CustomEvent('desk-question',{detail:'exam-'+(i+1)}));
  if(scroll) sheet.scrollIntoView();
 }
 function assess(ok,pick){
@@ -351,7 +359,13 @@ $('#zoom').onclick=e=>{if(e.target.tagName==='IMG')$('#zoom').classList.toggle('
 $('#numbers').onclick=e=>{if(e.target.dataset.go)show(+e.target.dataset.go,false)};
 $('#review').onclick=()=>{let i=findNext(false);if(i>=0)show(i)};
 $('#reset').onclick=()=>{if(confirm('清空此卷全部作答和订正记录？')){state={};save();show(0,false);window.scrollTo(0,0)}};
-show(Math.max(0,items.findIndex((_,i)=>state[i]?.ok===undefined)),false);
+function openPaperQuestion(){
+ const target=Number(location.hash.match(/^#exam-(\d+)$/)?.[1])-1;
+ if(target>=0 && target<items.length)show(target);
+ else show(Math.max(0,items.findIndex((_,i)=>state[i]?.ok===undefined)),false);
+}
+addEventListener('hashchange',openPaperQuestion);
+openPaperQuestion();
 </script>
 </body>
 </html>
