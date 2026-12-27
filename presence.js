@@ -21,7 +21,7 @@
 
   const root=document.querySelector('.room')
   if(!root)return
-  let generation=0, client=null, beats, retry, timeout, settle, tries=0
+  let generation=0, client=null, beats, retry, timeout, settle, response, tries=0
   const peers=new Map()
   let visibleState='', visibleCount=-1
   function paint(status,count=0){
@@ -32,6 +32,7 @@
   function cleanup(){
     generation++
     clearInterval(beats);clearTimeout(retry);clearTimeout(timeout);clearTimeout(settle)
+    clearTimeout(response);response=null
     peers.clear()
     if(client){
       const old=client
@@ -104,9 +105,11 @@
         }
         if(kind==='x')peers.delete(session)
         else if(peers.size<2000||peers.has(session))peers.set(session,{id:who,at:now})
-        if(kind==='j'&&now-replied>900){
-          replied=now
-          setTimeout(()=>send('h'),150+Math.random()*350)
+        if(kind==='j'&&!response){
+          // Coalesce bursts without missing a new visitor just after the last response.
+          response=setTimeout(()=>{
+            response=null;replied=Date.now();send('h')
+          },Math.max(150+Math.random()*350,850-(now-replied)))
         }
         update()
       })
@@ -137,7 +140,13 @@
     change(checkbox.checked)
   }
   addEventListener('storage',e=>{if(e.key===pauseKey)change(e.newValue!=='1')})
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cleanup();else start()})
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)cleanup()
+    else{
+      try{off=localStorage.getItem(pauseKey)==='1';checkbox.checked=!off}catch{}
+      start()
+    }
+  })
   addEventListener('pagehide',()=>{stopped=true;cleanup()})
   addEventListener('pageshow',e=>{if(e.persisted){stopped=false;start()}})
   addEventListener('offline',start)

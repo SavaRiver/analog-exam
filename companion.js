@@ -23,21 +23,43 @@
  const anchor=document.querySelector('.hero,.mhead,.topbar,nav')
  const hero=document.querySelector('.hero')
  ;(hero||document.querySelector('.mhead')||anchor).after(room)
- let state='waiting',count=0,index=0,speaker=id
+ // Original study prompts. The opening and company lines use the live room state.
+ const reminders=[
+  '前方到站「交卷」！请检查随身物品，特别是散落在草稿纸上的答案，帕！',
+  '实验记录里只写了“导通”？阳极和阴极各是多少伏，我要看证据。',
+  '等等，别翻页！咱发现了一个小细节，题目要的是电源那一端的增益吗？',
+  '漏极接哪一路，源极又接哪一路？看清棋盘，便知道这一着该往哪里走。',
+  '恒流源固定的是总电流。两支路如何分配，取决于差模输入。',
+  '把两端的截止频率标在同一条轴上吧。从下限到上限，就是这一程的带宽。',
+  '一对功率管就像两只蝴蝶呢。你算的是其中一只的损耗，还是两只一起的？',
+  '遇到浮地负载就开双坐标。输出等于上端减下端，别让默认接地这个 Bug 过关。',
+  '如果是恒定输入，我们可以先算斜率。这样画到下一次翻转，心里就有底了。',
+  '调查结果：这个电容没有瞬移的能力。翻转前后，电容电压连续。',
+  '咖啡滤纸得滤掉细渣。换成电源滤波，你想留下的是哪一部分呢？'
+ ]
+ for(const [i,role] of cast.entries())role.push(reminders[i])
+ frog.push('先别呱唧呱唧地翻页。用爪爪数一数，题目问了几件事？')
+ plain.push('把每个待求量圈起来，核对题号、单位和正负号。')
+ let state='waiting',count=0,index=0
+ const speaker=id
  const qs=s=>room.querySelector(s)
  function render(){
    const isFrog=document.body.classList.contains('frog'),isPlain=document.body.classList.contains('plain')&&!isFrog
    const role=isFrog?frog:isPlain?plain:cast[speaker]
    room.dataset.state=state
    qs('b').textContent=role[0]
-   qs('.room-line').textContent=role[index?index:state==='live'?(count?2:1):3].replace('#',String(count))
+   const line=index||(state==='live'?(count?2:1):3)
+   qs('.room-line').textContent=role[line].replace('#',String(count))
    qs('summary').textContent=state==='live'?(count?'同伴 '+count:'独自自习'):state==='off'?'已关闭':state==='offline'?'人数暂不可用':'连接中'
    const img=qs('img'),src=isFrog?'milk/00.webp':!isPlain&&speaker?'figures/'+faces[speaker]+'.png':''
    img.hidden=!src
    qs('svg').style.display=src?'none':'block'
    if(src&&img.getAttribute('src')!==src)img.src=src
  }
- function next(){index=index===0?4:index===4?3:0;render()}
+ function next(){
+   index=index===0?(state==='live'?3:4):index===5?0:index+1
+   render()
+ }
  qs('.buddy').onclick=next
  room.addEventListener('room-state',e=>{state=e.detail.status;count=e.detail.count;index=0;render()})
  new MutationObserver(render).observe(document.body,{attributeFilter:['class']})
@@ -45,14 +67,26 @@
  room.onkeydown=e=>{if(e.key==='Escape')qs('details').open=false}
  const chibi=document.getElementById('chibi')
  if(chibi){
-  let tip=0
+  let tip=0,hide
   chibi.addEventListener('click',()=>{
     const n=Number(document.querySelector('.zone:hover')?.dataset.mid.slice(1)||chibi.dataset.speaker||id||10)
     const role=cast[n]
     const msg=document.getElementById('bubtxt')
-    msg.textContent=role[3+tip++%2]
+    msg.textContent=role[3+tip++%3]
+    document.getElementById('bubble').classList.add('show')
+    clearTimeout(hide)
+    hide=setTimeout(()=>document.getElementById('bubble').classList.remove('show'),4500)
   })
-  document.querySelectorAll('.zone').forEach(z=>z.addEventListener('mouseenter',()=>chibi.dataset.speaker=z.dataset.mid.slice(1)))
+  document.querySelectorAll('.zone').forEach(z=>{
+   function select(){
+    chibi.dataset.speaker=z.dataset.mid.slice(1)
+    chibi.querySelector('img').src=z.querySelector('.avatar img').src
+    document.querySelector('#bubble .who').textContent=z.dataset.who
+    document.getElementById('bubble').classList.remove('show')
+   }
+   z.addEventListener('mouseenter',select)
+   z.addEventListener('focus',select)
+  })
  }
  render()
 })()

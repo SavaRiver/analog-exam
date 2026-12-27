@@ -355,22 +355,41 @@ function goHash(){
  target.scrollIntoView({block:'start',behavior:'instant'})
 }
 function observeReading(){
- const visible=new Set()
- const observer=new IntersectionObserver(entries=>{
-  entries.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target))
-  const first=local.find(q=>visible.has(document.getElementById(q.anchor)))
-  if(first)remember(first)
- },{rootMargin:'-15% 0px -30% 0px'})
+ // A reflow or "collapse all" must not overwrite the last intentional question.
+ let pending=0,scrolling=false
+ const beginScroll=()=>{scrolling=true}
+ const anchor=()=>{
+  if(!scrolling||document.hidden||$('dialog[open],.fb-mask.show'))return
+  const y=innerHeight*.4
+  const row=local.find(q=>{
+   const r=document.getElementById(q.anchor).getBoundingClientRect()
+   return r.top<=y&&r.bottom>=y
+  })
+  if(row)remember(row)
+ }
+ for(const type of ['wheel','touchmove'])addEventListener(type,beginScroll,{passive:true})
+ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))beginScroll()})
+ addEventListener('scroll',()=>{
+  if(!scrolling)return
+  clearTimeout(pending)
+  pending=setTimeout(()=>{anchor();scrolling=false},150)
+ },{passive:true})
+ addEventListener('pointerdown',e=>{
+  scrolling=false
+  const card=e.target.closest('article,.q')
+  if(card)remember(local.find(q=>q.anchor===card.id))
+ })
+ addEventListener('pagehide',anchor)
  for(const q of local){
   const card=document.getElementById(q.anchor)
   install(card,q,'append')
-  observer.observe(card)
-  card.addEventListener('pointerdown',()=>remember(q))
+  card.addEventListener('focusin',()=>remember(q))
   $('details',card).addEventListener('toggle',e=>{
    if(!e.target.open)return
    if(q.m){
     const p=read(viewKey),key='M'+q.m
     const seenIds=new Set((Array.isArray(p[key])?p[key]:[]).map(String))
+    if(seenIds.has(q.id))return
     seenIds.add(q.id)
     p[key]=Array.from(seenIds)
     write(viewKey,p)

@@ -147,10 +147,10 @@ body.plain .qnum,body.plain .znum{letter-spacing:.04em}
 </style><link rel="stylesheet" href="views.css?v=family2">
 <script defer src="views.js?v=desk1"></script><link rel="stylesheet" href="desk.css?v=1">
 <script defer src="bank.js?v=1"></script>
-<script defer src="desk.js?v=1"></script>
+<script defer src="desk.js?v=2"></script>
 <link rel="stylesheet" href="companion.css?v=1">
-<script defer src="companion.js?v=1"></script>
-<script defer src="presence.js?v=1"></script>
+<script defer src="companion.js?v=2"></script>
+<script defer src="presence.js?v=2"></script>
 </head><body data-page="station" style="--ink:#12303f;--accent:#2b7fa8;--accent2:#9fd8f0;--bg1:#eef8fd;--bg2:#d4ecf7;--card:#ffffff;--line:#bfe0ef;--pat:url(figures/de149b824ab2abbb.svg);">
 <script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
 
@@ -336,10 +336,6 @@ body.plain .qnum,body.plain .znum{letter-spacing:.04em}
 <script src="katex/katex.min.js"></script>
 <script src="katex/auto-render.min.js"></script>
 <script>
-var KEY='sr_me_progress_v2';
-function loadProg(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
-function saveProg(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
-
 /* ==== extrasite：视图切换 / 访问计数（仅站长可见） / 评分反馈 ==== */
 
 var VISIT_BASE='https://abacus.jasoncameron.dev';
@@ -441,27 +437,8 @@ function initVisit(){
 
 (function(){ function go(){ try{initVisit();}catch(e){} } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
 
-var MID='M9', ALL=22;
-var QUOTES=["「振荡相位条件，拍张照记下来！」", "「RC 串并联、LC 三点式——这次别搞混~」", "「这一站，继续开拓！」", "「相位平衡：φA + φF = 2nπ。」", "「虚短不成立？那是比较器！」", "「滞回比较器，找两个阈值。」", "「画波形别忘标幅值。」", "「这一题，有点意思。」"];
-
-
-
-
-function duang(){
-  var c=document.getElementById('chibi'); if(!c) return;
-  c.classList.remove('talk'); void c.offsetWidth; c.classList.add('talk');
-  clearTimeout(window._dt); window._dt=setTimeout(function(){c.classList.remove('talk')}, 700);
-}
-function say(t, withDuang){
-  var b=document.getElementById('bubble'); document.getElementById('bubtxt').textContent=t;
-  b.classList.add('show');
-  if(withDuang!==false) duang();
-  clearTimeout(window._bt); window._bt=setTimeout(function(){b.classList.remove('show')},3600);
-}
 document.addEventListener('DOMContentLoaded', function(){
   if (window.renderMathInElement) renderMathInElement(document.body, {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false, strict:"ignore"});
-  document.getElementById('chibi').addEventListener('click', function(){
-    say(QUOTES[Math.floor(Math.random()*QUOTES.length)]);
-  });
+
 });
 </script></body></html>
