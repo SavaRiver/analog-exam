@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仪器电子学 1 · 2026–27 期末真题 A 卷</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="practice26.css">
+<link rel="stylesheet" href="views.css?v=family2">
+<script defer src="views.js?v=family2"></script>
+<style>
+.wrap{max-width:976px}
+header{margin:22px 0 14px}
+.files{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.files a{background:white;border:1px solid var(--rule);border-radius:10px;padding:7px 14px;font-size:15px}
+.files a:first-child{color:white;background:var(--brand)}
+.files span{font-size:13px;align-self:center;color:var(--sub)}
+.group{display:grid;grid-template-columns:66px 1fr}.group small{width:auto!important;display:block!important}
+.numbers{margin:0;gap:7px}.numbers button{min-width:36px}
+#sheet{scroll-margin:15px}
+#sheet h2{font-size:19px;margin-top:12px}
+#sheet .question{font-size:17px;font-weight:500}
+#sheet ol{padding-left:1.65em}
+#sheet li{padding:3px}
+.answer{overflow-wrap:break-word}
+.answer p,.answer li,.eq,.question{overflow-x:auto;padding:4px 0}
+.answer h3{margin-top:15px;color:var(--green)}
+.important{font-weight:600}
+.plot{margin:10px auto;max-width:680px}
+.eq .katex-display{width:max-content;margin:6px auto}
+textarea{display:block;font:inherit;color:inherit;width:100%;border-radius:10px;border:1px solid var(--rule);padding:10px;background:var(--soft);resize:vertical}
+.pic{max-width:660px;margin:15px auto 0;overflow:hidden}
+.pic img{width:auto;max-width:100%;filter:grayscale(1) contrast(155%) brightness(1.32)}
+.zoomnote{text-align:center;margin:4px 0 12px}
+dialog img{width:auto;max-width:100%;margin:8px auto}
+dialog:has(.scan) img{filter:grayscale(1) contrast(155%) brightness(1.32)}
+dialog img,.plot{cursor:zoom-in}
+dialog.big{max-width:98vw;width:98vw;overflow:auto}
+dialog.big img{min-width:900px;max-height:none;cursor:zoom-out}
+dialog button{position:sticky;top:0;right:0;z-index:1}
+#result{margin:14px 0}
+@media(max-width:680px){
+.wrap{padding:12px}
+.files{gap:6px}.files a{font-size:14px;padding:6px 10px}.files span{width:100%}
+.group{grid-template-columns:42px 1fr;align-items:start;margin:10px 0}
+.group small{font-size:13px;padding-top:5px}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.numbers button{padding:4px;min-width:0}
+#sheet h2{font-size:17px}
+.answer{padding:8px 10px}.eq{font-size:14px}.eq:has(.katex-display){padding-bottom:8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="index.html">← 刷题首页</a><a href="mock.html">模拟卷专区 →</a></nav>
+<header>
+<div><small>天津大学　/　2026–2027 学年第一学期</small>
+<h1>仪器电子学 1 · 期末 A 卷</h1>
+<p>2026 年 12 月 27 日　·　20 题　·　100 分</p></div>
+<div id="progress" aria-live="polite"></div>
+</header>
+<div class="files">
+<a href="papers/2026-27-a.pdf" target="_blank" rel="noopener">原卷 PDF ↗</a>
+<a href="papers/2026-27-a-key.pdf" target="_blank" rel="noopener">参考答案 PDF ↗</a>
+<span>扫描件共 5 页，含全部题目和答题纸。解析为非官方参考。</span></div>
+<aside aria-label="答题卡">
+<div id="numbers"></div>
+<div class="row"><span class="sub" id="storage">绿色为已掌握，红色为待订正。进度保存在本机。</span><button id="review">复习错题</button></div>
+</aside>
+<main id="sheet"></main>
+<footer><a href="index.html">返回首页</a><button id="reset">清空本卷进度</button></footer>
+</div>
+<dialog id="zoom"><button>关闭</button><img alt=""></dialog>
+<template data-key="C">
+<div class="question">PN 结外加反向电压，使内电场____，有利于增强____。</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>增强，扩散运动</span></button><button data-opt="B"><i>B</i><span>削弱，漂移运动</span></button><button data-opt="C"><i>C</i><span>增强，漂移运动</span></button><button data-opt="D"><i>D</i><span>削弱，扩散运动</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>反向偏置使势垒升高、内电场增强，有利于少数载流子漂移。</p></div>
+</template>
+<template data-key="A">
+<div class="question">P 型半导体和 N 型半导体中的多数载流子依次为____、____。</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>空穴，电子</span></button><button data-opt="B"><i>B</i><span>电子，空穴</span></button><button data-opt="C"><i>C</i><span>空穴，空穴</span></button><button data-opt="D"><i>D</i><span>电子，电子</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>P 型以空穴为多数载流子，N 型以电子为多数载流子。</p></div>
+</template>
+<template data-key="C">
+<div class="question">下图哪个符号表示 P 沟道增强型 MOSFET？</div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q3.jpg" alt="原卷第 3 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<div class="opts"><button data-opt="A"><i>A</i><span>图 A</span></button><button data-opt="B"><i>B</i><span>图 B</span></button><button data-opt="C"><i>C</i><span>图 C</span></button><button data-opt="D"><i>D</i><span>图 D</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>增强型的沟道线分段。P 沟道管的箭头从沟道指向衬底 B，图中向右。</p></div>
+</template>
+<template data-key="A">
+<div class="question">图 (a) 为共射极三极管放大电路，图 (b) 为输出波形。判断削波位置与失真类型。</div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q4.jpg" alt="原卷第 4 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<div class="opts"><button data-opt="A"><i>A</i><span>削底失真，饱和失真</span></button><button data-opt="B"><i>B</i><span>削顶失真，饱和失真</span></button><button data-opt="C"><i>C</i><span>削底失真，截止失真</span></button><button data-opt="D"><i>D</i><span>削顶失真，截止失真</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>输出负半周底部被削平。集电极电位降到下限，三极管进入饱和区。</p></div>
+</template>
+<template data-key="B">
+<div class="question">乙类、甲乙类功率放大电路中单管的导通角分别为多少？</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>360°，180°</span></button><button data-opt="B"><i>B</i><span>180°，大于 180° 小于 360°</span></button><button data-opt="C"><i>C</i><span>180°，大于 0° 小于 180°</span></button><button data-opt="D"><i>D</i><span>360°，大于 180° 小于 360°</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>乙类单管导通 180°，甲乙类的导通角大于 180° 且小于 360°。</p></div>
+</template>
+<template data-key="C">
+<div class="question">欲使放大电路的输入电阻增大，输出电阻减小，应引入哪种反馈？</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>电流串联负反馈</span></button><button data-opt="B"><i>B</i><span>电流并联负反馈</span></button><button data-opt="C"><i>C</i><span>电压串联负反馈</span></button><button data-opt="D"><i>D</i><span>电压并联负反馈</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>输入端串联使输入电阻增大，输出端取样电压使输出电阻减小。</p></div>
+</template>
+<template data-key="C">
+<div class="question">下列关于深度负反馈放大电路的描述中，错误的是哪一项？</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>闭环增益近似等于反馈系数的倒数</span></button><button data-opt="B"><i>B</i><span>增益带宽积近似为常数</span></button><button data-opt="C"><i>C</i><span>串联反馈使输入阻抗减小</span></button><button data-opt="D"><i>D</i><span>电压反馈使输出阻抗变小</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>题干要求选错误项。串联负反馈使输入阻抗增大。</p></div>
+</template>
+<template data-key="B">
+<div class="question">其他条件不变，为提高差分放大电路的共模抑制比，通常应怎样做？</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>减小尾电流源的输出电阻</span></button><button data-opt="B"><i>B</i><span>增大尾电流源的输出电阻</span></button><button data-opt="C"><i>C</i><span>增大输入共模信号</span></button><button data-opt="D"><i>D</i><span>减小差模电压增益</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>增大尾电流源的输出电阻，可减小共模增益的绝对值，提高共模抑制比。</p></div>
+</template>
+<template data-key="C">
+<div class="question">对于元件完全对称的双端输入、双端输出差分放大电路，哪一项正确？</div>
+
+<div class="opts"><button data-opt="A"><i>A</i><span>差模电压放大倍数是单管共射放大电路的 2 倍</span></button><button data-opt="B"><i>B</i><span>差模输入电阻与单管共射放大电路的输入电阻相等</span></button><button data-opt="C"><i>C</i><span>共模电压放大倍数理论上等于 0</span></button><button data-opt="D"><i>D</i><span>共模抑制比低于单端输出的差分放大电路</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>共模输入使两集电极电压变化相等，双端相减后共模输出为零。</p></div>
+</template>
+<template data-key="C">
+<div class="question">图 (a)、(b) 中运放均为理想运放。两电路分别属于哪种有源滤波电路？</div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q10.jpg" alt="原卷第 10 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<div class="opts"><button data-opt="A"><i>A</i><span>一阶低通，二阶高通</span></button><button data-opt="B"><i>B</i><span>一阶高通，一阶低通</span></button><button data-opt="C"><i>C</i><span>一阶高通，二阶低通</span></button><button data-opt="D"><i>D</i><span>二阶高通，二阶低通</span></button></div>
+<div class="answer" hidden><b class="status"></b><p>图 (a) 串联电容隔直，构成一阶高通。图 (b) 两个电容对地旁路，构成二阶低通。</p></div>
+</template>
+<template data-key="">
+<div class="question">BJT 的输出特性曲线一般分为哪三个区？要使三极管工作在放大区，发射结、集电结应分别怎样偏置？</div>
+
+<label class="sub" for="draft">作答区</label><textarea rows="2" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><b>截止区、放大区、饱和区。发射结正偏，集电结反偏。</b><p>放大区中，发射结注入载流子，集电结收集载流子。</p></div>
+</template>
+<template data-key="">
+<div class="question">场效应管属于____控制型器件。某 N 沟道增强型 MOS 管的 $V_T=2~V$，$V_{GS}=5~V$，$V_{DS}=2~V$，判断其工作区。</div>
+
+<label class="sub" for="draft">作答区</label><textarea rows="2" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><b>电压控制型。可变电阻区（线性区、三极管区）。</b><p>已满足 $V_{GS}>V_T$，且 $V_{DS}=2~V&lt;V_{GS}-V_T=3~V$，沟道尚未夹断。</p></div>
+</template>
+<template data-key="">
+<div class="question">自激振荡的幅值条件与相位条件分别是什么？</div>
+
+<label class="sub" for="draft">作答区</label><textarea rows="2" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><b>稳态振荡时 $|AF|=1$，$\varphi_A+\varphi_F=2k\pi$，$k\in\mathbb Z$。</b><p>按正反馈环路增益 $AF$ 定义。若问起振，幅值条件为 $|AF|>1$。</p></div>
+</template>
+<template data-key="">
+<div class="question">图中两管匹配，$|V_{BE}|=0.7~V$，$\beta=100$。要求 $I_O=0.2~mA$，求 $I_{\rm REF}$ 和 $R$。</div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q14.jpg" alt="原卷第 14 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="2" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><b>$I_{\rm REF}=0.204~mA$，$R\approx21.08~k\Omega$。</b><p>电阻支路还流过两管的基极电流。$I_{\rm REF}=I_O(1+2/\beta)$，$R=(5-0.7)~V/I_{\rm REF}$。</p></div>
+</template>
+<template data-key="">
+<div class="question">按相位平衡条件判断两图“可能”或“不能”产生振荡。图 (a) 中 C₁ 为旁路电容，C₂ 为隔直电容。图 (b) 忽略放大电路的附加相移。</div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q15.jpg" alt="原卷第 15 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="2" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><b>图 (a) 可能，图 (b) 不能。</b><p>(a) 基极交流接地，共基级同相。集电极和反馈到发射极的一端均为同名端，构成正反馈。<br>(b) 从第一管发射极到第二管集电极反相。两节 RC 高通网络在有限非零频率下相移小于 180°，不能补足所需相移。</p></div>
+</template>
+<template data-key="">
+<div class="question"><h2>分压偏置共射放大电路</h2><p>$V_{CC}=12~V$，$R_{b1}=15~k\Omega$，$R_{b2}=45~k\Omega$，$R_e=2.4~k\Omega$，$R_c=R_L=6~k\Omega$，$V_{BEQ}=0.6~V$，$\beta=50$，$r_{bb'}=200~\Omega$。电容均足够大，热电压取 26 mV。</p><ol><li>估算静态工作点 $Q(V_{CEQ},I_{BQ},I_{CQ})$。</li><li>画出交流小信号模型，计算电压增益、输入电阻和输出电阻。</li><li>说明电容 $C_e$ 的作用。</li></ol></div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q16.jpg" alt="原卷第 16 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="4" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><h3>（1）静态工作点</h3>
+<p>直流下电容开路，负载不参与偏置。上臂为 $R_{b2}$，下臂为 $R_{b1}$。将基极分压网络作戴维南等效。</p>
+<div class="eq">$$V_{BB}=12\times\frac{15}{45+15}=3~\mathrm V$$</div><div class="eq">$$R_B=15\parallel45=11.25~\mathrm{k\Omega}$$</div>
+<div class="eq">$$I_{BQ}=\frac{V_{BB}-V_{BEQ}}{R_B+(1+\beta)R_e}$$</div><div class="eq">$$=\frac{2.4}{11.25+51\times2.4}~\mathrm{mA}=17.96~\mu\mathrm A$$</div>
+<p>$I_{CQ}=\beta I_{BQ}=0.898~mA$，$I_{EQ}=(1+\beta)I_{BQ}=0.916~mA$。</p>
+<p class="important">$V_{CEQ}=V_{CC}-I_{CQ}R_c-I_{EQ}R_e=4.415~V$，故 $Q\approx(4.415~V,17.96~\mu A,0.898~mA)$。</p>
+<h3>（2）中频交流小信号模型</h3>
+<p>$C_1,C_2,C_e$ 视为短路，电源和发射极均为交流地。忽略晶体管输出电阻。</p>
+<img src="papers/2026/model.svg" class="plot model" alt="交流小信号等效电路">
+<div class="eq">$$r_{be}=r_{bb'}+(1+\beta)\frac{V_T}{I_{EQ}}\approx1.648~\mathrm{k\Omega}$$</div><div class="eq">$$R_c\parallel R_L=3~\mathrm{k\Omega}$$</div>
+<p class="important">$A_v=-\beta(R_c\parallel R_L)/r_{be}\approx-91.0$，$R_i=R_B\parallel r_{be}\approx1.44~k\Omega$，$R_o=R_c=6~k\Omega$。</p>
+<h3>（3）发射极旁路电容</h3>
+<p>$C_e$ 在直流时开路，保留 $R_e$ 稳定静态工作点的作用。中频时它旁路 $R_e$，减弱交流负反馈，提高电压增益的绝对值。</p></div>
+</template>
+<template data-key="">
+<div class="question"><h2>互补对称功率放大电路</h2><p>$V_{CC}=12~V$，$R_L=4~\Omega$。忽略晶体管饱和压降，输入为正弦波。</p><ol><li>说明 $D_1$ 和 $D_2$ 的作用。</li><li>求最大输出功率。</li><li>输出幅值为多少时单管管耗最大？求此时单管的最大管耗。</li></ol></div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q17.jpg" alt="原卷第 17 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="4" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><h3>（1）二极管的作用</h3>
+<p>$D_1,D_2$ 提供约两个正向结压降，使两只输出管在零输入附近微导通，减小交越失真。二极管与输出管热耦合时还能补偿温漂。</p>
+<h3>（2）最大输出功率</h3>
+<p>采用双电源，忽略饱和压降，最大不失真正弦输出峰值为 $V_{CC}=12~V$。有效值为峰值的 $1/\sqrt 2$。</p>
+<p class="important">$P_{o\max}=V_{CC}^2/(2R_L)=12^2/(2\times4)=18~W$。</p>
+<h3>（3）单管最大管耗</h3>
+<p>忽略小静态电流，按乙类近似。设输出峰值为 $V_{om}$，单管在一个完整周期内的平均耗散功率为</p>
+<div class="eq">$$P_T=\frac{V_{CC}V_{om}}{\pi R_L}-\frac{V_{om}^2}{4R_L}$$</div><div class="eq">$$\frac{\mathrm dP_T}{\mathrm dV_{om}}=\frac{V_{CC}}{\pi R_L}-\frac{V_{om}}{2R_L}=0.$$</div>
+<p class="important">$V_{om}=2V_{CC}/\pi\approx7.64~V$ 时，$P_{T\max}=V_{CC}^2/(\pi^2R_L)\approx3.65~W$。</p></div>
+</template>
+<template data-key="">
+<div class="question"><h2>恒流源差分放大电路</h2><p>$\beta=100$，尾电流源动态电阻 $r_o=100~k\Omega$，$I_O=2~mA$，$R_{c1}=R_{c2}=5~k\Omega$，$r_{bb'}=200~\Omega$，$V_T=26~mV$，$v_{i1}=20~mV$，$v_{i2}=-20~mV$，$V_{BE}=0.7~V$。</p><ol><li>求静态工作点 $I_{B1},I_{C1},V_{CE1}$。</li><li>双端输出，$c_1,c_2$ 间接入 $R_L=10~k\Omega$，求 $v_o$。</li><li>从 $v_{o2}$ 单端输出，$R_L=\infty$，求 $A_{vd2},A_{vc2},K_{CMR2}$。</li></ol></div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q18.jpg" alt="原卷第 18 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="4" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><h3>（1）静态工作点</h3>
+<p>静态时两输入端均取 0 V。电路对称，尾电流等分，$I_{E1}=I_O/2=1~mA$，$V_E=-0.7~V$。</p>
+<div class="eq">$$I_{B1}=\frac{I_{E1}}{1+\beta}=9.90~\mu\mathrm A$$</div><div class="eq">$$I_{C1}=\beta I_{B1}=0.990~\mathrm{mA}$$</div>
+<p class="important">$V_{CE1}=10-I_{C1}R_{c1}-(-0.7)\approx5.75~V$。若近似取 $I_C\approx I_E$，则为 $5.70~V$。</p>
+<h3>（2）跨接负载，双端输出</h3>
+<p>取 $v_{id}=v_{i1}-v_{i2}=40~mV$，$v_{ic}=(v_{i1}+v_{i2})/2=0$。按题给参数作小信号线性估算。</p>
+<div class="eq">$$r_{be}=200~\Omega+101\times\frac{26~\mathrm{mV}}{1~\mathrm{mA}}=2.826~\mathrm{k\Omega}$$</div>
+<p>纯差模下，负载中点为交流虚地。每侧等效负载为 $R_c\parallel(R_L/2)=2.5~k\Omega$。</p>
+<div class="eq">$$A_{vd}=-\frac{\beta (R_c\parallel R_L/2)}{r_{be}}\approx-88.46$$</div>
+<p class="important">按图中左正右负，$v_o=v_{o1}-v_{o2}=A_{vd}v_{id}\approx-3.54~V$。</p>
+<h3>（3）右侧单端输出，负载开路</h3>
+<p>第二管的差模输入为 $-v_{id}/2$，共射级再反相，故右侧差模增益为正。共模下两管电流同向变化，半电路的发射极等效电阻为 $2r_o$。</p>
+<div class="eq">$$A_{vd2}=\frac{\beta R_c}{2r_{be}}\approx+88.46$$</div><div class="eq">$$A_{vc2}=-\frac{\beta R_c}{r_{be}+2(1+\beta)r_o}\approx-0.02475$$</div>
+<p class="important">$K_{CMR2}=|A_{vd2}/A_{vc2}|\approx3.57\times10^3$，折合 $20\log_{10}K_{CMR2}\approx71.1~dB$。</p></div>
+</template>
+<template data-key="">
+<div class="question"><h2>负反馈组态与闭环增益</h2><p>两图均为理想运放，满足深度负反馈条件。图 (a) 中 $R_1=10~k\Omega$，$R_f=40~k\Omega$，$R=R_L=10~k\Omega$，$R_2$ 为偏置补偿电阻。图 (b) 中 $R_1=10~k\Omega$，$R_f=30~k\Omega$，$R_L=10~k\Omega$。</p><ol><li>判断各图的负反馈组态及其对输入、输出电阻的影响。</li><li>分别求闭环电压增益，图 (a) 的输出取负载两端电压。</li></ol></div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q19.jpg" alt="原卷第 19 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="4" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><h3>（1）反馈组态和电阻变化</h3>
+<p><b>图 (a)　电流并联负反馈。</b>在节点 $a$ 汇合输入和反馈电流，由负载下端 $b$ 取样负载电流。输入电阻减小，输出电阻增大。</p>
+<p><b>图 (b)　电压串联负反馈。</b>输出电压经分压后送回反相端，与同相端的信号作差。输入电阻增大，输出电阻减小。</p>
+<h3>（2）闭环电压增益</h3>
+<p>图 (a) 中 $v_a=0$，$R_f$ 右端接 $b$。由节点 $a$ 的电流关系，$U_i/R_1=-v_b/R_f$，得 $v_b=-4U_i$。在节点 $b$，按图示向下为 $I_o$ 的正方向。</p>
+<div class="eq">$$I_o=\frac{v_b}{R}+\frac{v_b-v_a}{R_f}$$</div><div class="eq">$$U_o=I_oR_L$$</div>
+<p class="important">图 (a)　$A_{vf}=U_o/U_i=-\dfrac{R_L}{R_1}(1+R_f/R)=-5$。</p>
+<p>运放输出端对地电压为 $v_b+U_o=-9U_i$。题图的 $U_o$ 只跨接在 $R_L$ 两端。</p>
+<p class="important">图 (b)　$v_s=v_f=v_oR_1/(R_1+R_f)$，故 $A_{vf}=v_o/v_s=1+R_f/R_1=4$。</p></div>
+</template>
+<template data-key="">
+<div class="question"><h2>反相滞回比较器</h2><p>理想运放，$V_{\rm REF}=+3~V$，$R_1=20~k\Omega$，$R_2=R_3=10~k\Omega$，$R_4=5~k\Omega$。双向稳压管的稳定电压为 $\pm6~V$，运放输出足以使其稳压，忽略稳压管动态电阻。</p><ol><li>判断比较器类型及输入方式。</li><li>计算输出高低电平、上、下门限电压及回差电压。</li><li>画出电压传输特性，标明关键坐标和跃变方向。</li><li>已知 $v_I(t)=5\sin(\omega t)+1$（V），初始输出为高电平。在同一时间轴上对齐画出两个周期的输入与输出波形。</li></ol></div>
+<button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q20.jpg" alt="原卷第 20 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
+<label class="sub" for="draft">作答区</label><textarea rows="4" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
+<div class="answer" hidden><b class="status"></b><h3>（1）比较器类型</h3>
+<p>信号经 $R_3$ 送入反相端，输出经 $R_2$ 正反馈到同相端，构成<b>反相输入滞回比较器</b>。</p>
+<h3>（2）输出电平和门限</h3>
+<p>稳压管把 $v_O$ 限制在 $V_{OH}=+6~V$ 和 $V_{OL}=-6~V$。运放输入电流为零，$v_-=v_I$。同相端满足</p>
+<div class="eq">$$v_+=\frac{R_2V_{\rm REF}+R_1v_O}{R_1+R_2}=1~\mathrm V+\frac{2}{3}v_O.$$</div>
+<p>输出为高时，输入上升到 $1+2\times6/3=5~V$ 后向下翻转。输出为低时，输入下降到 $1-2\times6/3=-3~V$ 后向上翻转。</p>
+<p class="important">$V_{T+}=+5~V$，$V_{T-}=-3~V$，回差电压 $\Delta V_T=V_{T+}-V_{T-}=8~V$。</p>
+<h3>（3）电压传输特性</h3>
+<img src="papers/2026/loop.svg" class="plot loop" alt="电压传输特性">
+<h3>（4）两个周期的输入与输出</h3>
+<p>令 $\theta=\omega t$，$\alpha=\arcsin(4/5)\approx0.9273~rad$。初始输入为 1 V，输出按题意为高电平。每周期中，输入上升穿过 5 V 时输出变低，随后下降穿过 −3 V 时输出恢复为高。</p>
+<p class="important">在 $0\le\theta\le4\pi$ 内，$\alpha+2k\pi<\theta<\pi+\alpha+2k\pi$ 时输出为 $-6~V$（$k=0,1$），其余时段为 $+6~V$。边界处发生跃变。</p>
+<img src="papers/2026/waves.svg" class="plot waves" alt="两周期输入与输出波形">
+<p>四次翻转对应的 $\omega t$ 依次约为 0.927、4.069、7.210、10.352 rad。</p></div>
+</template>
+<script src="katex/katex.min.js"></script><script src="katex/auto-render.min.js"></script>
+<script>function formulas(el){ renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:true,strict:false});}</script>
+<script>
+'use strict';
+const storageKey='sr_final_2026_a_v1';
+const $=s=>document.querySelector(s);
+const items=Array.from(document.querySelectorAll('template'));
+const groups=[['选择',0,10],['填空',10,15],['综合',15,20]];
+const points=[14,9,13,11,13];
+let state={}, current=0, revealed=false;
+function noStore(){ $('#storage').textContent='本地存储不可用，请在关闭页面前保存作答。' }
+try{state=JSON.parse(localStorage.getItem(storageKey))||{}}catch{noStore()}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{noStore()}}
+function findNext(mark){
+ for(let d=1;d<=items.length;d++){
+  const i=(current+d)%items.length;
+  if(state[i]?.ok===mark)return i;
+ }
+ return -1;
+}
+function update(){
+ let done=0,wrong=0;
+ $('#numbers').innerHTML=groups.map(([name,start,end])=>{
+  let buttons='';
+  for(let i=start;i<end;i++){
+   const mark=state[i]?.ok;
+   if(mark!==undefined)done++;
+   if(mark===false)wrong++;
+   buttons+='<button data-go="'+i+'" aria-label="'+name+'题 '+(i-start+1)+(mark===true?' 已掌握':mark===false?' 待订正':'')+'" class="'+(current===i?'current ':'')+(mark===true?'right':mark===false?'wrong':'')+'">'+(i-start+1)+'</button>';
+  }
+  return '<div class="group"><small>'+name+'</small><div class="numbers">'+buttons+'</div></div>';
+ }).join('');
+ $('#progress').innerHTML='已核对 '+done+' / 20　待订正 '+wrong+'<progress aria-label="核对进度" value="'+done+'" max="20"></progress>';
+ $('#review').disabled=!wrong;
+}
+function show(i,scroll=true){
+ current=i;
+ const entry=state[i]||{};
+ const [name,start]=groups.find(g=>i<g[2]);
+ const key=items[i].dataset.key;
+ const score=i<10?2:i<15?4:points[i-15];
+ const sheet=$('#sheet');
+ sheet.innerHTML='<section><div class="row"><small>'+name+'题 '+(i-start+1)+'　/　'+score+' 分</small><span class="sub">'+(key?'选择后自动判题':'对照解析自评')+'</span></div><div id="question"></div><div id="result" class="row"></div><div class="row" id="pager"></div></section>';
+ $('#question').append(items[i].content.cloneNode(true));
+ formulas($('#question'));
+ sheet.querySelectorAll('.eq').forEach(el=>{
+   el.tabIndex=0;
+   el.title='长公式可左右滑动';
+ });
+ const result=$('#result'), panel=$('.answer');
+ revealed=entry.ok!==undefined;
+ panel.hidden=!revealed;
+ if(key){
+  if(revealed){
+   document.querySelectorAll('[data-opt]').forEach(btn=>{
+    btn.disabled=true;
+    if(btn.dataset.opt===key)btn.classList.add('yes');
+    else if(btn.dataset.opt===entry.pick)btn.classList.add('no');
+   });
+   panel.classList.toggle('miss',!entry.ok);
+   $('.status').textContent=entry.ok?'答对了 · '+key:'你选了 '+entry.pick+'，正确答案为 '+key;
+  }
+ }else{
+  $('#draft').value=entry.text||'';
+  $('#draft').oninput=e=>{state[i]={...state[i],text:e.target.value};save()};
+  if(!revealed)result.innerHTML='<button class="go" id="reveal">查看参考解析</button>';
+  else $('.status').textContent=entry.ok?'已掌握':'待订正';
+ }
+ if(revealed)result.innerHTML='<button id="retry">重新作答</button>';
+ $('#pager').innerHTML='<button data-go="'+(i-1)+'" '+(i===0?'disabled':'')+'>上一题</button>';
+ const next=i<19?i+1:findNext(undefined);
+ if(next>=0&&next!==i)$('#pager').innerHTML+='<button class="go" data-go="'+next+'">'+(i<19?'下一题 →':'继续未答题 →')+'</button>';
+ else $('#pager').innerHTML+='<button id="top">回到答题卡 ↑</button>';
+ update();
+ if(scroll) sheet.scrollIntoView();
+}
+function assess(ok,pick){
+ state[current]={...state[current],ok,pick};
+ save();show(current,false);
+ $('.answer').scrollIntoView({block:'nearest'});
+}
+$('#sheet').addEventListener('click',e=>{
+ const img=e.target.closest('.pic,.plot');
+ if(img){
+  const original=img.querySelector('img')||img;
+  const copy=$('#zoom img');
+  copy.src=original.src;copy.alt=original.alt;copy.className=original.className;
+  $('#zoom').classList.remove('big');$('#zoom').showModal();return;
+ }
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.opt)assess(b.dataset.opt===items[current].dataset.key,b.dataset.opt);
+ else if(b.id==='reveal'){
+  $('.answer').hidden=false;
+  $('#result').innerHTML='<button data-ok="0">还需订正</button><button data-ok="1" class="go">已掌握</button>';
+  $('.answer').scrollIntoView({block:'start'});
+ }else if(b.dataset.ok)assess(b.dataset.ok==='1');
+ else if(b.id==='retry'){delete state[current];save();show(current)}
+ else if(b.id==='top')$('aside').scrollIntoView();
+ else if(b.dataset.go)show(+b.dataset.go);
+});
+$('#zoom').onclick=e=>{if(e.target.tagName==='IMG')$('#zoom').classList.toggle('big');else $('#zoom').close()};
+$('#numbers').onclick=e=>{if(e.target.dataset.go)show(+e.target.dataset.go,false)};
+$('#review').onclick=()=>{let i=findNext(false);if(i>=0)show(i)};
+$('#reset').onclick=()=>{if(confirm('清空此卷全部作答和订正记录？')){state={};save();show(0,false);window.scrollTo(0,0)}};
+show(Math.max(0,items.findIndex((_,i)=>state[i]?.ok===undefined)),false);
+</script>
+</body>
+</html>

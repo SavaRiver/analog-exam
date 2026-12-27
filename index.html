@@ -159,7 +159,15 @@ body.plain .mock-link{background:var(--accent);border-radius:9px}
 @media(max-width:720px){.wave-link{display:grid;grid-template-columns:auto 1fr auto;gap:4px 7px;padding:10px 12px}.wave-link strong{font-size:15px}.wave-link b{font-size:13px}.wave-link svg{width:24px}.wave-link span{grid-column:1/-1;font-size:12.5px}}
 @media(max-width:600px){.mock-link{display:grid;grid-template-columns:1fr auto;gap:1px;padding:10px 15px}.mock-link span{grid-area:2/1/3/3;font-size:13px}.mock-link b{grid-area:1/2}}
 </style><link rel="stylesheet" href="views.css?v=family2">
-<script defer src="views.js?v=family2"></script></head><body style="--ink:#2e1c18;--accent:#b5562e;--accent2:#f3c27a;--bg1:#fdf3ea;--bg2:#f7e0cc;--card:#fffdf9;--line:#ecd2b8;--pat:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2NCcgaGVpZ2h0PSczMic+PHBhdGggZD0nTTAgOGg2NE0wIDI0aDY0JyBzdHJva2U9JyNiNTU2MmUnIHN0cm9rZS13aWR0aD0nMS4zJyBvcGFjaXR5PScuMycvPjxwYXRoIGQ9J004IDB2MzJNMjQgMHYzMk00MCAwdjMyTTU2IDB2MzInIHN0cm9rZT0nI2I1NTYyZScgc3Ryb2tlLXdpZHRoPScxJyBvcGFjaXR5PScuMjInLz48Y2lyY2xlIGN4PSczMicgY3k9JzE2JyByPScyLjYnIGZpbGw9JyNmM2MyN2EnIG9wYWNpdHk9Jy41Jy8+PC9zdmc+");">
+<script defer src="views.js?v=family2"></script><style>
+.final-link{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:8px 0 12px;padding:13px 20px;border-radius:14px;background:var(--accent);color:white;font-family:"Microsoft YaHei",sans-serif}
+.final-link strong{font-size:20px}
+.final-link span{flex:1 1 270px;font-size:14px}
+.final-link b{font-size:14px}
+.final-link:hover,.final-link:focus-visible{filter:brightness(1.12)}
+@media(max-width:600px){.final-link{padding:10px 15px;justify-content:space-between;gap:2px}.final-link span{order:3;flex-basis:100%;font-size:13px}}
+</style>
+</head><body style="--ink:#2e1c18;--accent:#b5562e;--accent2:#f3c27a;--bg1:#fdf3ea;--bg2:#f7e0cc;--card:#fffdf9;--line:#ecd2b8;--pat:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc2NCcgaGVpZ2h0PSczMic+PHBhdGggZD0nTTAgOGg2NE0wIDI0aDY0JyBzdHJva2U9JyNiNTU2MmUnIHN0cm9rZS13aWR0aD0nMS4zJyBvcGFjaXR5PScuMycvPjxwYXRoIGQ9J004IDB2MzJNMjQgMHYzMk00MCAwdjMyTTU2IDB2MzInIHN0cm9rZT0nI2I1NTYyZScgc3Ryb2tlLXdpZHRoPScxJyBvcGFjaXR5PScuMjInLz48Y2lyY2xlIGN4PSczMicgY3k9JzE2JyByPScyLjYnIGZpbGw9JyNmM2MyN2EnIG9wYWNpdHk9Jy41Jy8+PC9zdmc+");">
 <script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
 
 <button class="fb-open" id="fbOpen" type="button" title="给刷题站打分与反馈">★ 评分 · 反馈</button>
@@ -187,6 +195,11 @@ body.plain .mock-link{background:var(--accent);border-radius:9px}
 
 <div class="wrap">
   <div class="topbar"><span class="brand">✦ 星穹刷题列车 · 仪器电子学 1</span></div>
+  <a class="final-link" href="final-2026.html">
+    <strong>2026–27 期末真题</strong>
+    <span>仪器电子学 1 · A 卷 · 20 题 · 100 分</span>
+    <b>逐题练习与 PDF →</b>
+  </a>
   <a class="mock-link" href="mock.html">
     <strong>模拟卷</strong>
     <span>A–M 共 13 套 · 整卷 PDF 与参考答案</span>
