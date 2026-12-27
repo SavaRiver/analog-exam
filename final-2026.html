@@ -166,19 +166,20 @@ dialog button{position:sticky;top:0;right:0;z-index:1}
 <div class="question"><h2>分压偏置共射放大电路</h2><p>$V_{CC}=12~V$，$R_{b1}=15~k\Omega$，$R_{b2}=45~k\Omega$，$R_e=2.4~k\Omega$，$R_c=R_L=6~k\Omega$，$V_{BEQ}=0.6~V$，$\beta=50$，$r_{bb'}=200~\Omega$。电容均足够大，热电压取 26 mV。</p><ol><li>估算静态工作点 $Q(V_{CEQ},I_{BQ},I_{CQ})$。</li><li>画出交流小信号模型，计算电压增益、输入电阻和输出电阻。</li><li>说明电容 $C_e$ 的作用。</li></ol></div>
 <button class="pic" aria-label="放大原卷题图"><img class="scan" src="papers/2026/q16.jpg" alt="原卷第 16 道题配图"></button><p class="sub zoomnote">点击题图放大</p>
 <label class="sub" for="draft">作答区</label><textarea rows="4" id="draft" placeholder="可在这里记录答案，也可在纸上作答。"></textarea>
-<div class="answer" hidden><b class="status"></b><h3>（1）静态工作点</h3>
-<p>直流下电容开路，负载不参与偏置。上臂为 $R_{b2}$，下臂为 $R_{b1}$。将基极分压网络作戴维南等效。</p>
-<div class="eq">$$V_{BB}=12\times\frac{15}{45+15}=3~\mathrm V$$</div><div class="eq">$$R_B=15\parallel45=11.25~\mathrm{k\Omega}$$</div>
-<div class="eq">$$I_{BQ}=\frac{V_{BB}-V_{BEQ}}{R_B+(1+\beta)R_e}$$</div><div class="eq">$$=\frac{2.4}{11.25+51\times2.4}~\mathrm{mA}=17.96~\mu\mathrm A$$</div>
-<p>$I_{CQ}=\beta I_{BQ}=0.898~mA$，$I_{EQ}=(1+\beta)I_{BQ}=0.916~mA$。</p>
-<p class="important">$V_{CEQ}=V_{CC}-I_{CQ}R_c-I_{EQ}R_e=4.415~V$，故 $Q\approx(4.415~V,17.96~\mu A,0.898~mA)$。</p>
+<div class="answer" hidden><b class="status"></b><h3>（1）静态工作点（按分压法估算）</h3>
+<p>直流时电容开路。忽略基极电流对分压的影响，上臂为 $R_{b2}$，下臂为 $R_{b1}$。</p>
+<div class="eq">$$U_B\approx12\times\frac{15}{45+15}=3~\mathrm V$$</div><div class="eq">$$U_E=U_B-U_{BEQ}=3-0.6=2.4~\mathrm V$$</div>
+<div class="eq">$$I_{EQ}=\frac{U_E}{R_e}=\frac{2.4~\mathrm V}{2.4~\mathrm{k\Omega}}=1~\mathrm{mA}$$</div><div class="eq">$$I_{BQ}=\frac{I_{EQ}}{1+\beta}=\frac{1~\mathrm{mA}}{51}\approx19.6~\mu\mathrm A$$</div>
+<p>取 $I_{CQ}\approx I_{EQ}=1~mA$，则 $V_{CEQ}=V_{CC}-I_{CQ}R_c-U_E\approx12-6-2.4=3.6~V$。</p>
+<p class="important">$Q(V_{CEQ},I_{BQ},I_{CQ})\approx(3.6~V,19.6~\mu A,1~mA)$。</p>
+<p>若考虑基极分流，$U_B$ 降至约 $2.80~V$，此时 $I_{EQ}\approx0.916~mA$。下文沿用分压估算值。</p>
 <h3>（2）中频交流小信号模型</h3>
-<p>$C_1,C_2,C_e$ 视为短路，电源和发射极均为交流地。忽略晶体管输出电阻。</p>
+<p>电容视为短路，发射极交流接地。$R_B=R_{b1}\parallel R_{b2}=11.25~k\Omega$，忽略晶体管输出电阻。</p>
 <img src="papers/2026/model.svg" class="plot model" alt="交流小信号等效电路">
-<div class="eq">$$r_{be}=r_{bb'}+(1+\beta)\frac{V_T}{I_{EQ}}\approx1.648~\mathrm{k\Omega}$$</div><div class="eq">$$R_c\parallel R_L=3~\mathrm{k\Omega}$$</div>
-<p class="important">$A_v=-\beta(R_c\parallel R_L)/r_{be}\approx-91.0$，$R_i=R_B\parallel r_{be}\approx1.44~k\Omega$，$R_o=R_c=6~k\Omega$。</p>
+<div class="eq">$$r_{be}=r_{bb'}+(1+\beta)\frac{V_T}{I_{EQ}}=1.526~\mathrm{k\Omega}$$</div><div class="eq">$$R_c\parallel R_L=3~\mathrm{k\Omega}$$</div>
+<p class="important">$A_v=-\beta(R_c\parallel R_L)/r_{be}\approx-98.3$，$R_i=R_B\parallel r_{be}\approx1.34~k\Omega$，$R_o=R_c=6~k\Omega$。</p>
 <h3>（3）发射极旁路电容</h3>
-<p>$C_e$ 在直流时开路，保留 $R_e$ 稳定静态工作点的作用。中频时它旁路 $R_e$，减弱交流负反馈，提高电压增益的绝对值。</p></div>
+<p>$C_e$ 直流开路，保留 $R_e$ 的稳偏作用。中频时旁路 $R_e$，减弱交流负反馈，提高增益的绝对值。</p></div>
 </template>
 <template data-key="">
 <div class="question"><h2>互补对称功率放大电路</h2><p>$V_{CC}=12~V$，$R_L=4~\Omega$。忽略晶体管饱和压降，输入为正弦波。</p><ol><li>说明 $D_1$ 和 $D_2$ 的作用。</li><li>求最大输出功率。</li><li>输出幅值为多少时单管管耗最大？求此时单管的最大管耗。</li></ol></div>
