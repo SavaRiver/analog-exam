@@ -172,6 +172,8 @@ body.plain .mock-link{background:var(--accent);border-radius:9px}
 <script defer src="desk.js?v=2"></script>
 <link rel="stylesheet" href="companion.css?v=1">
 <script defer src="companion.js?v=2"></script>
+<link rel="stylesheet" href="motion.css?v=1">
+<script defer src="motion.js?v=1"></script>
 <script defer src="presence.js?v=2"></script>
 </head><body data-page="home" style="--ink:#2e1c18;--accent:#b5562e;--accent2:#f3c27a;--bg1:#fdf3ea;--bg2:#f7e0cc;--card:#fffdf9;--line:#ecd2b8;--pat:url(figures/c1af1772b3a7d47c.svg);">
 <script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
@@ -202,7 +204,78 @@ body.plain .mock-link{background:var(--accent);border-radius:9px}
 <div class="wrap">
   <div class="topbar"><a class="desk-brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 1L22 14 35 18 22 22 18 35 14 22 1 18 14 14Z"/><circle cx="29" cy="7" r="3"/></svg>模电刷题站</a></div>
   <section class="hero">
-    <div class="orbit" aria-hidden="true"></div>
+    <div class="orbit" aria-hidden="true">
+      <svg class="night-ride" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" fill="none">
+        <defs>
+          <radialGradient id="rail-haze"><stop stop-color="#c384df" stop-opacity=".54"/><stop offset="1" stop-color="#665be6" stop-opacity="0"/></radialGradient>
+          <radialGradient id="rail-glow"><stop stop-color="#fff" stop-opacity=".96"/><stop offset=".2" stop-color="#ffdf80" stop-opacity=".76"/><stop offset="1" stop-color="#ffae56" stop-opacity="0"/></radialGradient>
+          <linearGradient id="rail-sky" x2=".8" y2="1"><stop stop-color="#162039"/><stop offset=".6" stop-color="#393966"/><stop offset="1" stop-color="#615283"/></linearGradient>
+          <linearGradient id="rail-saturn" x1=".3" y1="0" x2=".7" y2="1"><stop stop-color="#ffedc5"/><stop offset=".35" stop-color="#ffa883"/><stop offset=".7" stop-color="#d56889"/><stop offset="1" stop-color="#704786"/></linearGradient>
+          <linearGradient id="rail-tail"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#ffe7ad"/></linearGradient>
+          <linearGradient id="rail-front"><stop stop-color="#ffdb94" stop-opacity=".85"/><stop offset="1" stop-color="#ffe1ae" stop-opacity="0"/></linearGradient>
+          <pattern id="rail-field" width="213" height="149" patternUnits="userSpaceOnUse"><path d="M15 9h.1m37 79h.1m110-45h.1M89 132h1m60-20h.1m-48-90h.1M19 120h.5M97 57h.1M208 93h.5" stroke="#e2e9ff" stroke-opacity=".76" stroke-linecap="round" stroke-width="1.8"/><path d="M16 26h.5m123 64h1m48 41h1M76 40h1M113 107h1M163 4h.5M42 79h1" stroke="#ffecdb" stroke-opacity=".5"/></pattern>
+          <path id="rail-star" d="M0-9 1.9-2 7 0 1.9 2 0 9-1.9 2-7 0-1.9-2Z" fill="#ffedbf"/>
+          <clipPath id="rail-disk"><circle r="70"/></clipPath>
+          <g id="rail-coach"><path d="M-43 0v-19h41V0Z" fill="#ffdfb4"/><path d="M-43-16H-2v9h-41zm0 12H-2v2h-41z" fill="#bd5753"/><path d="M-39-12h7m3 0h6m3 0h6m3 0h5" stroke="#2d3356" stroke-width="6"/><path d="M-29-12h6m12 0h5" stroke="#ffdb82" stroke-width="5"/></g>
+        </defs>
+        <rect width="760" height="276" fill="url(#rail-sky)"/>
+        <ellipse cx="535" cy="148" rx="350" ry="246" fill="url(#rail-haze)"/>
+        <g class="sky-depth">
+          <path fill="url(#rail-field)" d="M0 0h760v276H0z"/>
+          <g stroke="#fce8de" opacity=".42">
+            <path d="M143 264Q276 13 765 20M210 275C302 128 633 24 781 94" stroke-dasharray="2 6"/>
+            <path d="M325 0 190 77M268 70 379 8m297 59 58-35"/>
+          </g>
+          <g class="spark-group"><use href="#rail-star" x="360" y="83"/><use href="#rail-star" x="677" y="48"/><use href="#rail-star" x="395" y="178"/><use href="#rail-star" x="202" y="73"/></g>
+          <g class="spark-group secondary"><use href="#rail-star" x="282" y="170"/><use href="#rail-star" x="426" y="38"/><use href="#rail-star" x="738" y="116"/></g>
+          <g><path d="M-138 0H0" stroke="url(#rail-tail)" stroke-width="1.6"/><circle r="2" fill="#fff"/><animateMotion path="M528 -75L-220 300" rotate="auto" dur="5.8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.33;1" calcMode="linear" begin="-.6s"/></g>
+          <g><path d="M-96 0H0" stroke="url(#rail-tail)" stroke-width="1.6"/><circle r="2.2" fill="#fff5df"/><animateMotion path="M909 -58L176 306" rotate="auto" dur="7.8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.32;1" calcMode="linear" begin="-4s"/></g>
+        </g>
+        <g class="sky-near">
+          <g transform="translate(530 110) rotate(-18)">
+            <ellipse rx="137" ry="18" stroke="#e89686" stroke-width="4"/>
+            <ellipse rx="150" ry="24" stroke="#ffc695" opacity=".8" stroke-width="1.4"/>
+            <circle r="70" fill="url(#rail-saturn)"/>
+            <g clip-path="url(#rail-disk)" stroke-linecap="round">
+              <path d="M-70-40Q-10-23 75-47M-70-55Q-15-39 60-62" stroke="#fff6c9" opacity=".28" stroke-width="7"/>
+              <path d="M-70 26Q-5 43 75 24" stroke="#ffbc9c" opacity=".28" stroke-width="12"/>
+              <path d="M-62 41Q0 65 74 38" stroke="#995782" opacity=".55" stroke-width="7"/>
+              <path d="M-90 19Q15 31 90 16" stroke="#623967" opacity=".26" stroke-width="3"/>
+            </g>
+            <path d="M-137 0A137 18 0 0 0 137 0" stroke="#ffe0b3" stroke-width="5"/>
+            <path d="M-150 0A150 24 0 0 0 150 0" stroke="#ffc695" stroke-width="1.4"/>
+            <g><circle r="15" fill="url(#rail-glow)"/><circle r="3.3" fill="#fff"/><animateMotion path="M-150 0A150 24 0 0 0 150 0A150 24 0 0 0-150 0" dur="9s" repeatCount="indefinite" begin="-2.4s"/><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.61;.64;.86;.89;1" dur="9s" repeatCount="indefinite" begin="-2.4s"/></g>
+            <circle cx="-102" cy="-37" r="8" fill="#ffe3b3"/>
+            <animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 5;0 0" dur="7s" repeatCount="indefinite"/>
+          </g>
+        </g>
+        <path d="M155 276 330 213 370 222 455 190 515 203 620 172 677 191 760 138V276" fill="#39325e"/>
+        <path d="M270 276 448 223 517 235 696 172 760 180V276" fill="#242644"/>
+        <path d="M100 284Q520 264 940 106" stroke="url(#rail-tail)" stroke-width="2.3"/>
+        <path d="M100 293Q520 273 940 115" stroke="url(#rail-tail)" opacity=".65"/>
+        <g>
+          <path d="M-80-5 10-9 10-3-80-2" fill="url(#rail-tail)" opacity=".84"/>
+          <use href="#rail-coach"/>
+          <animateMotion path="M100 284Q520 264 940 106" rotate="auto" dur="11s" begin="-5.36s" repeatCount="indefinite"/>
+        </g>
+        <g><use href="#rail-coach"/><animateMotion path="M100 284Q520 264 940 106" rotate="auto" dur="11s" begin="-5.92s" repeatCount="indefinite"/></g>
+        <g>
+          <path d="M-46 0v-19h25q16 0 21 19z" fill="#ffeed2"/>
+          <path d="M-46-16h28l10 8h-38zm0 12H-2v2h-44z" fill="#db6c50"/>
+          <path d="M-43-12h6m3 0h6m4 0h10" stroke="#2f3150" stroke-width="6"/>
+          <path d="M-43-12h6m3 0h6" stroke="#ffd672" stroke-width="5"/>
+          <path d="M-3-6 97-19 98-5-3-3Z" fill="url(#rail-front)" opacity=".65"/>
+          <circle cx="-3" cy="-5" r="14" fill="url(#rail-glow)"/><circle cx="-3" cy="-5" r="2.4" fill="white"/>
+          <animateMotion path="M100 284Q520 264 940 106" rotate="auto" dur="11s" begin="-6.48s" repeatCount="indefinite"/>
+        </g>
+      </svg>
+      <svg class="scope-ride" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 220" fill="none">
+        <path d="M0 160H59V72H176V160H293V72H410V160H470" stroke="#ffffff75" stroke-width="2"/>
+        <path d="M0 110q58.75-144 117.5 0t117.5 0 117.5 0 117.5 0" stroke="#8ce5ff" stroke-width="3"/>
+        <g class="sweep"><rect width="48" height="220" fill="#bcf8ff" opacity=".09"/><path d="M48 0V220" stroke="#aaf6ff"/><circle cx="48" cy="110" r="4" fill="#fff"/></g>
+      </svg>
+    </div>
+    <button class="sky-toggle" type="button" aria-label="暂停背景动画" title="暂停背景动画" hidden><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/><path d="M5 3v14l11-7z"/></svg></button>
     <div class="eyebrow">天津大学　/　仪器电子学 1</div>
     <h1>模电真题 <em>星穹航线</em></h1>
     <p class="lead">接着上次练，随时复习错题。</p>

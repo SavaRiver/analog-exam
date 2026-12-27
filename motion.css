@@ -1,0 +1,96 @@
+/* Home illustration. Keep the reading column and all click targets stationary. */
+body[data-page=home] .hero .orbit:has(.night-ride){
+ background:transparent;pointer-events:none;display:block;
+ mask-image:linear-gradient(90deg,transparent 17%,#000 58%)
+}
+.hero .night-ride,.hero .scope-ride{position:absolute;height:100%;width:auto;right:0;top:0;display:block}
+.hero .night-ride{mask-image:linear-gradient(90deg,transparent,#000 27%)}
+.hero .scope-ride,body.plain .night-ride,.hero .sky-toggle[hidden],body.frog .hero .sky-toggle,body.frog .hero .orbit:has(.night-ride){display:none}
+body.plain:not(.frog) .hero .scope-ride{display:block;width:50%}
+body.plain:not(.frog) .hero .orbit:has(.night-ride){
+ background:repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 28px)
+}
+body.plain:not(.frog) .hero .orbit:has(.night-ride)::after{display:none}
+.hero .sky-toggle{position:absolute;right:12px;bottom:11px;background:#161e3b77;
+ display:grid;place-items:center;color:#fffc;border:1px solid #ffffff50;
+ width:32px;height:32px;border-radius:50%;padding:0;cursor:pointer}
+.hero .sky-toggle:hover,.hero .sky-toggle:focus-visible{background:#151e41;color:white;border-color:#fff}
+.hero .sky-toggle:not(.paused) path+path,.hero .sky-toggle.paused path:first-child{display:none}
+.hero .sky-depth,.hero .sky-near{transition:transform .6s cubic-bezier(.17,.7,.18,1)}
+.hero .sky-near{transform:translate(var(--orbit-x,0px),var(--orbit-y,0px))}
+.hero .sky-depth{transform:translate(calc(-.48 * var(--orbit-x,0px)),calc(-.48 * var(--orbit-y,0px)))}
+@media(max-width:1000px){.hero .night-ride{right:-68px}}
+@media(max-width:780px){
+ body[data-page=home] .hero .orbit:has(.night-ride){mask-image:linear-gradient(90deg,transparent 23%,#000 72%)}
+ .hero .night-ride{height:90%;right:-82px;mask-image:linear-gradient(0deg,transparent,#000 9%)}
+}
+@media(max-width:630px){
+ .hero .night-ride{height:82%;right:-56px;top:-2px}
+ body[data-page=home] .hero .orbit:has(.night-ride){mask-image:linear-gradient(90deg,transparent 31%,#0004 51%,#000 76%)}
+ body.plain:not(.frog) .hero .scope-ride{top:-10%;width:42%;right:-5%}
+ .hero .sky-toggle{bottom:7px;right:8px}
+}
+@media(max-width:370px){.hero .night-ride{right:-72px}}
+@media (prefers-reduced-motion:no-preference){
+ .hero .orbit .spark-group{animation:star-wink 3.2s ease-in-out infinite alternate}
+ .hero .orbit .secondary{animation-delay:-2.3s;animation-duration:2.5s}
+ .hero .orbit .sweep{animation:scope-scan 4.5s linear infinite}
+ .hero .orbit .sweep circle{animation:scope-dot 2.25s cubic-bezier(.37,0,.63,1) infinite}
+ .hero .orbit.resting *{animation-play-state:paused!important}
+ .hero :is(.eyebrow,h1,.lead,.hero-cta),.gate>a,.mhead h1{animation:station-arrive .52s cubic-bezier(.2,.8,.24,1) backwards}
+ .hero h1{animation-delay:45ms}.hero .lead{animation-delay:90ms}.hero .hero-cta{animation-delay:130ms}
+ .gate>a{animation-delay:calc(var(--order,0) * 42ms + 95ms)}
+ .hero-cta a{position:relative;overflow:hidden;transition:transform .24s ease,box-shadow .24s ease}
+ .hero-cta a:before{content:"";position:absolute;inset:-40% auto -40% 0;width:50%;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#fff6,transparent);transform:translateX(-160%) skew(-20deg)}
+ .hero-cta a:hover:before,.hero-cta a:focus-visible:before{animation:glass-pass .74s ease-out}
+ .hero-cta a:hover{box-shadow:0 5px 20px #ffdfaf44}
+ body[data-page=home] .gate a,body[data-page=home] .zone{transition:transform .26s cubic-bezier(.19,.77,.32,1.24),border-color .18s,box-shadow .24s}
+ body[data-page=home] .gate a:after{transition:transform .28s ease}
+ .gate a:is(:hover,:focus-visible):after{transform:translate(2px,-2px)}
+ .gate a:is(:hover,:focus-visible) svg path{stroke-dasharray:125;animation:trace-signal .8s ease-out}
+ .desk-brand:hover svg{animation:brand-spin .68s cubic-bezier(.17,.78,.28,1)}
+ .zone .tint{transform-origin:left;transition:scale .3s}
+ .zone:is(:hover,:focus-visible) .tint{scale:1 1.7}
+ .zone .zbar i,.track .bar i{transition:width .55s cubic-bezier(.18,.82,.26,1)}
+ .room .buddy{transition:box-shadow .16s}
+ .room .buddy:focus-visible,#chibi:focus-visible{outline:3px solid #4598b6;outline-offset:4px}
+ .room .buddy:is(:active,:hover){box-shadow:0 0 0 3px #ffb45e9c,0 4px 15px #fdba5644}
+ body.frog .zone:hover .avatar{animation:frog-bop .52s ease-out}
+ .shelves button,.desk-flags button,.find-filters button,.search-launch,.opts button,.modes button,.desk-nav button,.go{transition:scale .16s ease,border-color .18s,box-shadow .2s}
+ :is(.shelves button,.desk-flags button,.find-filters button,.search-launch,.opts button,.modes button,.desk-nav button,.go):active:not(:disabled){scale:.966}
+ .desk-modal[open],dialog#zoom[open],.room details[open] .room-help{animation:panel-in .25s cubic-bezier(.16,.82,.28,1)}
+ .desk-modal[open]::backdrop,dialog#zoom[open]::backdrop{animation:mist-in .18s ease-out}
+ .desk-memo[open] .memo-area,details.ans[open] .ansbody,.q details[open] .ans,
+ #work .explain,#question .answer:not([hidden]),#main .opts+div .answer,#summary:not([hidden]){animation:ink-in .32s cubic-bezier(.2,.72,.27,1)}
+ .desk-checks input:checked{animation:check-in .34s ease-out}
+ @media(hover:hover) and (pointer:fine){
+  body[data-page=home]:not(.frog) :is(.gate a,.zone):hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 25px -12px color-mix(in srgb,var(--accent,#96562a) 38%,transparent);
+    border-color:color-mix(in srgb,var(--accent,#96562a) 56%,white)
+  }
+  .gate a,.zone{overflow:hidden}
+  .pointer-light{position:absolute;left:0;top:0;width:300px;height:300px;opacity:0;border-radius:50%;pointer-events:none;
+   background:radial-gradient(closest-side,color-mix(in srgb,var(--accent,#b3793c) 13%,transparent),transparent);
+   transition:opacity .24s}
+  :is(.gate a,.zone):hover .pointer-light{opacity:1}
+ }
+}
+@keyframes star-wink{0%{opacity:.32}50%{opacity:1}100%{opacity:.56}}
+@keyframes scope-scan{from{transform:translateX(-48px)}to{transform:translateX(422px)}}
+@keyframes scope-dot{0%,50%,100%{transform:translateY(0)}25%{transform:translateY(-72px)}75%{transform:translateY(72px)}}
+@keyframes station-arrive{from{opacity:.1;translate:0 10px}}
+@keyframes glass-pass{to{transform:translateX(260%) skew(-20deg)}}
+@keyframes trace-signal{from{stroke-dashoffset:125}to{stroke-dashoffset:0}}
+@keyframes brand-spin{to{transform:rotate(360deg)}}
+@keyframes panel-in{from{opacity:0;translate:0 9px;scale:.985}}
+@keyframes mist-in{from{opacity:0}}
+@keyframes ink-in{from{opacity:.25;translate:0 -5px}}
+@keyframes check-in{40%{scale:1.24}75%{scale:.93}}
+@keyframes frog-bop{32%{scale:1.1 .88}55%{translate:0 -6px;scale:.93 1.1}80%{scale:1.03 .96}}
+.study-spark{position:fixed;pointer-events:none;z-index:95;left:0;top:0;background:currentColor;
+ clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%)}
+.study-spark.dot{clip-path:circle(42%)}
+@media(prefers-reduced-motion:reduce){.hero .sky-toggle,.study-spark{display:none!important}.zone:hover .chibi-img,.avatar:active{animation:none!important}}
+@media print{.hero .sky-toggle,.study-spark,.pointer-light{display:none!important}}
