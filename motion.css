@@ -56,6 +56,7 @@ body.plain:not(.frog) .hero .orbit:has(.night-ride)::after{display:none}
  .room .buddy{transition:box-shadow .16s}
  .room .buddy:focus-visible,#chibi:focus-visible{outline:3px solid #4598b6;outline-offset:4px}
  .room .buddy:is(:active,:hover){box-shadow:0 0 0 3px #ffb45e9c,0 4px 15px #fdba5644}
+ body.frog .zone:hover .avatar{animation:frog-bop .52s ease-out}
  .shelves button,.desk-flags button,.find-filters button,.search-launch,.opts button,.modes button,.desk-nav button,.go{transition:scale .16s ease,border-color .18s,box-shadow .2s}
  :is(.shelves button,.desk-flags button,.find-filters button,.search-launch,.opts button,.modes button,.desk-nav button,.go):active:not(:disabled){scale:.966}
  .desk-modal[open],dialog#zoom[open],.room details[open] .room-help{animation:panel-in .25s cubic-bezier(.16,.82,.28,1)}
@@ -87,6 +88,7 @@ body.plain:not(.frog) .hero .orbit:has(.night-ride)::after{display:none}
 @keyframes mist-in{from{opacity:0}}
 @keyframes ink-in{from{opacity:.25;translate:0 -5px}}
 @keyframes check-in{40%{scale:1.24}75%{scale:.93}}
+@keyframes frog-bop{32%{scale:1.1 .88}55%{translate:0 -6px;scale:.93 1.1}80%{scale:1.03 .96}}
 .study-spark{position:fixed;pointer-events:none;z-index:95;left:0;top:0;background:currentColor;
  clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%)}
 .study-spark.dot{clip-path:circle(42%)}

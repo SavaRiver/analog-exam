@@ -352,7 +352,10 @@ window.StudySession=(()=>{
    if($('.room .switch'))$('.room .switch').textContent=frog()?'换奶蛙':'换搭子'
    say(2)
   }
-  function acknowledge(el){
+  function bounce(el){
+   if(!el?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   el.getAnimations().forEach(a=>a.cancel())
+   el.animate([{transform:'scale(1)'},{transform:'translateY(4px) scale(1.12,.84)'},{transform:'translateY(-9px) scale(.93,1.11) rotate(-5deg)'},{transform:'translateY(1px) scale(1.04,.97)'},{transform:'scale(1)'}],{duration:530,easing:'ease-out'})
    if(course==='prob')window.studySparkle?.(el)
   }
   function choose(){
@@ -374,7 +377,7 @@ window.StudySession=(()=>{
     const message=talk?.chat(c[0],course,[c[2],c[5],c[6]])||c[[6,5,2][tip++%3]]
     if(b.closest('article'))b.nextElementSibling.textContent=message
     else say(5,message)
-    acknowledge(b.querySelector('img'))
+    bounce(b.querySelector('img'))
    }
    if(b.dataset.person===undefined||!picker.contains(b))return
    const v=Number(b.dataset.person)
@@ -384,10 +387,10 @@ window.StudySession=(()=>{
    try{localStorage.setItem(frog()?'sr_frog_buddy_v1':'sr_study_buddy_v1',String(v))}catch{}
    if(changed)window.dispatchEvent(new Event('study:buddy'))
    picker.close();dress()
-   acknowledge($('.hero-face img')||$('.talk img'))
+   bounce($('.hero-face img')||$('.talk img'))
   })
   bindBuddy(()=>{index=read();dress()},picker)
-  return {dress,say,face,reactionText,acknowledge,isFrog:frog,activeCast:cast,activeIdx:indexNow}
+  return {dress,say,face,reactionText,bounce,acknowledge:bounce,isFrog:frog,activeCast:cast,activeIdx:indexNow}
  }
  return {open,companions,search,jump,report,next,sheet,copyIcon,quick,maskDraft,markDraft}
 })()

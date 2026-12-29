@@ -13,7 +13,7 @@ const quick=StudySession.quick('mayuan',eligible)
 const letters='ABCDEFG', pad=n=>String(n).padStart(2,'0')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const book=StudySession.open('sr_mayuan_tju_v1',true),{state}=book
-const {dress,say,face,reactionText,isFrog,activeCast,activeIdx}=StudySession.companions(()=>cast,picker,'mayuan')
+const {dress,say,face,reactionText,bounce,isFrog,activeCast,activeIdx}=StudySession.companions(()=>cast,picker,'mayuan')
 const entry=q=>state[q.id]||{}
 const count=(list,mark)=>list.filter(q=>entry(q).mark===mark).length
 const done=list=>list.length-count(list,undefined)
@@ -255,6 +255,7 @@ app.addEventListener('click',e=>{
  }else if('grade'in d)grade(q,Number(d.grade))
  else return
  changed(q)
+ if(reveals.has(q.id))bounce(el.querySelector('.reaction img'))
 })
 book.onSync(ids=>{
  if(!active.length){if($('#shelf')&&view!=='search')home();return}

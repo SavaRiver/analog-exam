@@ -50,13 +50,31 @@
     }
   }
 
-  // Keep portraits stationary. Only the dialogue and short-lived sparks respond.
+  // The mascot already defines its original 'duang' keyframes on all station pages.
+  // Restart on each click, including Enter/Space routed through desk.js.
   const chibi=choose('#chibi')
-  chibi?.addEventListener('click',()=>scatter(chibi,true))
+  if(chibi){
+    chibi.addEventListener('animationend', e=>{
+      if(e.target===chibi && e.animationName==='duang')chibi.classList.remove('talk')
+    })
+    chibi.addEventListener('click',()=>{
+      chibi.classList.remove('talk')
+      if(!canMove())return
+      void chibi.offsetWidth
+      chibi.classList.add('talk')
+      scatter(chibi,true)
+    })
+  }
   const buddy=choose('.room .buddy')
   buddy?.addEventListener('click',()=>{
     scatter(buddy,true)
-    animate(choose('.room-talk'),[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],185)
+    animate(buddy,[
+      {transform:'none'},{transform:'translateY(4px) scale(1.19,.78) rotate(-6deg)',offset:.18},
+      {transform:'translateY(-11px) scale(.88,1.18) rotate(6deg)',offset:.41},
+      {transform:'translateY(2px) scale(1.09,.91)',offset:.62},
+      {transform:'translateY(-3px) scale(.97,1.04)',offset:.79},{transform:'none'}
+    ],620)
+    animate(choose('.room-talk'),[{opacity:.4,translate:'0 4px'},{opacity:1,translate:'0 0'}],245)
   })
 
   if (home) {

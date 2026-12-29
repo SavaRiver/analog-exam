@@ -114,10 +114,3 @@ body.frog .zone:hover,body.frog .wave-link:hover {border-color:#46793e;box-shado
   body.frog .mock-link b {grid-area:1/3}
   body.frog .mock-link span {grid-area:2/2/3/4}
 }
-
-/* Fade the captured viewport on small screens instead of repainting a large moving clip. */
-@media (max-width:840px) and (prefers-reduced-motion:no-preference){
- ::view-transition-group(root){animation-duration:180ms}
- ::view-transition-new(root){animation:theme-in 180ms ease-out both}
- @keyframes theme-in{from{opacity:0}to{opacity:1}}
-}
