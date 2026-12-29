@@ -131,3 +131,14 @@ body .room details summary{position:static;white-space:nowrap}
  .studying .room details{grid-row:1;grid-column:3}
  .studying .speech strong{display:block}
 }
+/* 马原正常版与奶蛙版专属适配 */
+body[data-course=mayuan].plain:not(.frog) .focus{background:#fff;border:1px solid #1f5f8b66;color:#1f2328}
+body[data-course=mayuan].plain:not(.frog) .focus .stamp{border-color:#1f5f8b;color:#1f5f8b;box-shadow:none}
+body[data-course=mayuan].plain:not(.frog) .focus small{color:#556372}
+body[data-course=mayuan].plain:not(.frog) .rail>*{background:#fff;border-color:#d9dde3;color:#1f2328}
+body[data-course=mayuan].plain:not(.frog) .rail b,body[data-course=mayuan].plain:not(.frog) .rail button{color:#1f5f8b}
+body[data-course=mayuan].plain.frog .focus{background:linear-gradient(108deg,#2a5934,#437846);border:2px solid #383225;box-shadow:0 3px #383225;color:#fffef4}
+body[data-course=mayuan].plain.frog .focus .stamp{border-color:#ffe58c;box-shadow:inset 0 0 0 2px #2a5934,inset 0 0 0 3px #ffe58c}
+body[data-course=mayuan].plain.frog .focus small{color:#e7f2d6}
+body[data-course=mayuan].plain.frog .rail>*{background:#fffef8;border:2px solid #383225;box-shadow:0 3px #383225;color:#2e3e28}
+body[data-course=mayuan].plain.frog .rail b,body[data-course=mayuan].plain.frog .rail button{color:#31623a}

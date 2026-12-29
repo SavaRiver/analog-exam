@@ -158,3 +158,98 @@ header{height:55px}.subjects a{font-size:14px;line-height:36px}.logo{font-size:1
 }
 @media(max-width:360px){.console h3{font-size:12px}.goto{font-size:12px}body:not(.studying) .room:before{content:"点击角色头像听台词"}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.prob-spark{display:none!important}}
+
+/* 主题切换栏集成在三科顶部 */
+body[data-course] .view-picker{position:static;margin:0;box-shadow:none;background:#101d34e6;border-color:#ffd88b44}
+body[data-course] .view-picker button{color:#d5e2f5;height:30px;padding:0 11px;font-size:12.5px}
+body[data-course] .view-picker button:hover{background:#ffffff16}
+body[data-course] .view-picker [aria-pressed=true]{background:#eabd74;color:#261b0e}
+body[data-course]:has(.view-picker) nav{padding-right:0}
+@media(max-width:680px){
+ body[data-course] header{height:auto;flex-wrap:wrap;padding:10px 0;gap:8px}
+ body[data-course] .view-picker{order:3;width:100%;justify-content:center}
+}
+
+/* 正常版（朴素学术风）—— 概率论与马原共用 */
+body[data-course].plain:not(.frog){color-scheme:light;background:#f7f8fa!important;color:#1f2328;--gold:#1f5f8b;--faint:#5a6675;--edge:#d9dde3;--mint:#166546}
+body[data-course].plain:not(.frog):before{display:none}
+body[data-course].plain:not(.frog) .view-picker{background:#fff;border-color:#d9dde3}
+body[data-course].plain:not(.frog) .view-picker button{color:#4a5565}
+body[data-course].plain:not(.frog) .view-picker button:hover{background:#eef3f8}
+body[data-course].plain:not(.frog) .view-picker [data-mode=plain][aria-pressed=true]{background:#1f5f8b;color:#fff}
+body[data-course].plain:not(.frog) header a,body[data-course].plain:not(.frog) header button:not([data-mode]){color:#1f5f8b}
+body[data-course].plain:not(.frog) .subjects{background:#fff;border:1px solid #d9dde3}
+body[data-course].plain:not(.frog) .subjects a{color:#455365}
+body[data-course].plain:not(.frog) .subjects a:hover{background:#eef3f8}
+body[data-course].plain:not(.frog) .subjects a[aria-current],body[data-course].plain:not(.frog) .primary{background:#1f5f8b;color:#fff}
+body[data-course].plain:not(.frog) .banner{background:#fff!important;border:1px solid #d9dde3;color:#1f2328;padding:28px 32px}
+body[data-course].plain:not(.frog) .banner:after{display:none}
+body[data-course].plain:not(.frog) .banner h1{color:#1f2328;text-shadow:none}
+body[data-course].plain:not(.frog) .banner p{color:#4f5d6c}
+body[data-course].plain:not(.frog) .ticket,body[data-course].plain:not(.frog) [data-clear-preview],body[data-course].plain:not(.frog) .reaction{display:none!important}
+body[data-course].plain:not(.frog) .soft,body[data-course].plain:not(.frog) .back,body[data-course].plain:not(.frog) .goto{background:#f2f5f9;border-color:#cfd7e2;color:#1f3d56}
+body[data-course].plain:not(.frog) .card,body[data-course].plain:not(.frog) .console,body[data-course].plain:not(.frog) .strip{background:#fff!important;border:1px solid #d9dde3;color:#1f2328;box-shadow:none}
+body[data-course].plain:not(.frog) .card:hover{transform:none;border-color:#1f5f8b;box-shadow:0 3px 10px rgba(31,95,139,.08)}
+body[data-course].plain:not(.frog) .card .tiny{color:#5c6877}
+body[data-course].plain:not(.frog) .bar{background:#e5eaf0}
+body[data-course].plain:not(.frog) .bar i{background:#1f5f8b}
+body[data-course].plain:not(.frog) .numbers button{background:#f2f5f9;border-color:#d9dde3;color:#2b3645}
+body[data-course].plain:not(.frog) .numbers .good{background:#e0f4eb;color:#14644b;border-color:#93d1b8}
+body[data-course].plain:not(.frog) .numbers .bad{background:#ffedea;color:#a33934;border-color:#e2a29c}
+body[data-course].plain:not(.frog) .q{border:1px solid #d9dde3;box-shadow:none;background:#fff}
+body[data-course].plain:not(.frog) .room{background:#fff!important;border:1px solid #d9dde3!important;color:#1f2328!important}
+body[data-course].plain:not(.frog) .room .talk,body[data-course].plain:not(.frog) .room .switch{display:none!important}
+body[data-course].plain:not(.frog):not(.studying) .room:before{content:"自习室";color:#1f5f8b}
+body[data-course].plain:not(.frog) .speech strong{color:#1f5f8b}
+
+/* 奶蛙版（暖黄草绿 · 奶蛙自习室）—— 概率论与马原共用 */
+body[data-course].plain.frog{color-scheme:light;color:#2e3e28;--gold:#31623a;--faint:#5b6950;--edge:#d6d8b3;--mint:#276b3b}
+body[data-course].plain.frog:before{display:none}
+body[data-course].plain.frog .view-picker{background:#fffef6;border-color:#c8cea6}
+body[data-course].plain.frog .view-picker button{color:#4a583f}
+body[data-course].plain.frog .view-picker button:hover{background:#f2f5de}
+body[data-course].plain.frog .view-picker [data-mode=frog][aria-pressed=true]{background:#315b37;color:#fff}
+body[data-course].plain.frog header a,body[data-course].plain.frog header button:not([data-mode]){color:#31623a}
+body[data-course].plain.frog .subjects{background:#fffef6;border:2px solid #383225;box-shadow:0 3px #383225}
+body[data-course].plain.frog .subjects a{color:#3c4d35}
+body[data-course].plain.frog .subjects a:hover{background:#edf4da}
+body[data-course].plain.frog .subjects a[aria-current],body[data-course].plain.frog .primary{background:linear-gradient(108deg,#3c7443,#2d5b34);color:#fffef4}
+body[data-course].plain.frog .banner{background:linear-gradient(110deg,#fffef6,#f4f8df)!important;border:2px solid #383225;box-shadow:0 4px #383225;color:#2e3e28}
+body[data-course].plain.frog .banner:after{border-color:#8eb06144}
+body[data-course].plain.frog .banner h1{color:#2c4d2b;text-shadow:none}
+body[data-course].plain.frog .banner p{color:#4e5e46}
+body[data-course].plain.frog [data-clear-preview]{display:none!important}
+body[data-course].plain.frog .soft,body[data-course].plain.frog .back,body[data-course].plain.frog .goto{background:#fffef4;border:1.5px solid #b5c38e;color:#2e4f2d}
+body[data-course].plain.frog .ticket{background:#fff9dc;border:2px solid #383225;box-shadow:0 3px #383225;color:#2e3e28;padding:12px 14px;border-radius:14px}
+body[data-course].plain.frog .ticket strong{color:#31623a}
+body[data-course].plain.frog #line{color:#495941}
+body[data-course].plain.frog .hero-face{background:url(milk/00.webp) center/contain no-repeat;filter:drop-shadow(0 5px 10px rgba(49,98,58,.22))}
+body[data-course].plain.frog .hero-face img{opacity:0}
+body[data-course].plain.frog .pick{color:#31623a;border-top-color:#d6d8b3}
+body[data-course].plain.frog .card,body[data-course].plain.frog .console,body[data-course].plain.frog .strip{background:#fffef9!important;border:2px solid #383225;box-shadow:0 3px #383225;color:#2e3e28}
+body[data-course].plain.frog .card{padding-right:84px}
+body[data-course].plain.frog .card:after{content:"";position:absolute;right:14px;top:16px;width:58px;height:58px;background:url(milk/01.webp) center/contain no-repeat;pointer-events:none}
+body[data-course].plain.frog .card:nth-child(2n):after{background-image:url(milk/02.webp)}
+body[data-course].plain.frog .card:nth-child(3n):after{background-image:url(milk/03.webp)}
+body[data-course].plain.frog .card:nth-child(4n):after{background-image:url(milk/04.webp)}
+body[data-course].plain.frog .card:nth-child(5n):after{background-image:url(milk/05.webp)}
+body[data-course].plain.frog .card:nth-child(6n):after{background-image:url(milk/06.webp)}
+body[data-course].plain.frog .card:nth-child(7n):after{background-image:url(milk/07.webp)}
+body[data-course].plain.frog .card:nth-child(8n):after{background-image:url(milk/08.webp)}
+body[data-course].plain.frog .card:nth-child(9n):after{background-image:url(milk/09.webp)}
+body[data-course].plain.frog .card:hover{border-color:#46793e;box-shadow:0 4px #46793e}
+body[data-course].plain.frog .card .tiny{color:#56664c}
+body[data-course].plain.frog .bar{background:#e4eccb}
+body[data-course].plain.frog .bar i{background:linear-gradient(90deg,#417745,#91ae46,#ecab25)}
+body[data-course].plain.frog .numbers button{background:#f4f7e2;border-color:#cfd9ab;color:#2e3e28}
+body[data-course].plain.frog .numbers .good{background:#ddf3df;color:#1f6132;border-color:#7ebe8d}
+body[data-course].plain.frog .numbers .bad{background:#ffe9e1;color:#a53c2e;border-color:#e09a8a}
+body[data-course].plain.frog .q{background:#fffef9;border:2px solid #383225;box-shadow:0 3px #383225}
+body[data-course].plain.frog .q .solution{background:#fff9e5}
+body[data-course].plain.frog .room{background:#fffef6!important;border:2px solid #383225!important;color:#2e3e28!important}
+body[data-course].plain.frog:not(.studying) .room:before{content:"奶蛙自习室　/　呱！一起刷题吧";color:#31623a}
+body[data-course].plain.frog .speech strong{color:#31623a}
+body[data-course].plain.frog .room .talk,body[data-course].plain.frog .reaction .mine{background:url(milk/00.webp) center/contain no-repeat}
+body[data-course].plain.frog .room .talk img,body[data-course].plain.frog .reaction .mine img{opacity:0}
+body[data-course].plain.frog .room .switch{color:#31623a}
+body[data-course].plain.frog .reaction{color:#495a40;border-top-color:#dedab8}

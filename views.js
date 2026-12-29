@@ -51,6 +51,13 @@ function applyView(mode){
     const hero=document.querySelector('.hero h1 em')
     if(hero) hero.textContent='奶蛙自习室'
   }
+  const logo=document.querySelector('body[data-course] header .logo')
+  if(logo){
+    if(!logo.dataset.starHtml) logo.dataset.starHtml=logo.innerHTML
+    if(mode==='frog') logo.innerHTML='<img src="milk/00.webp" alt="" style="width:28px;height:28px;object-fit:contain">奶蛙自习室'
+    else if(plain) logo.textContent='天津大学 · 复习题库'
+    else logo.innerHTML=logo.dataset.starHtml
+  }
   document.title=(plain ? root.dataset.titlePlain : root.dataset.titleStar) || initialTitle
   if(mode==='frog') document.title+=' · 奶蛙版'
   picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===mode)))
@@ -70,7 +77,9 @@ for(const [mode,label] of Object.entries(modes)){
   button.addEventListener('click',()=>choose(mode,button))
   picker.append(button)
 }
-document.body.prepend(picker)
+const ch=document.querySelector('body[data-course] header')
+if(ch) ch.insertBefore(picker, ch.lastElementChild)
+else document.body.prepend(picker)
 let current, transition, revision=0
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 function readMode(){
