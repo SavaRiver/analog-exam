@@ -107,7 +107,7 @@
   const isFrog=document.body.classList.contains('frog'),isPlain=document.body.classList.contains('plain')&&!isFrog
   if(!isFrog&&!isPlain&&picked>=0&&buddies[picked]){
    chibi.classList.add('custom-buddy')
-   const src='study-stickers/'+(picked+1)+'.svg?v=2'
+   const src='study-stickers/'+(picked+1)+'.svg?v=3'
    if(chibiImg.getAttribute('src')!==src)chibiImg.src=src
    chibiImg.alt=buddies[picked][0]
    if(bubbleWho)bubbleWho.textContent=buddies[picked][0]
@@ -130,7 +130,7 @@
     const b=buddies[picked]
     name=b[0]
     lines=[b[0],b[2],b[3],b[4],b[5],b[6]]
-    src='study-stickers/'+(picked+1)+'.svg?v=2'
+    src='study-stickers/'+(picked+1)+'.svg?v=3'
    }else{
     const role=isFrog?frog:isPlain?plain:cast[speaker]
     name=role[0]
@@ -188,7 +188,7 @@
    const stationImg=speaker?'<img src="figures/'+faces[speaker]+'.png" alt="'+stationName+'">':'<span class="bp-pam" aria-hidden="true">🚂</span>'
    d.querySelector('.bp-grid').innerHTML=
     '<button type="button" data-pick="-1" aria-pressed="'+(picked<0)+'">'+stationImg+'<b>本页默认</b><small>'+stationName+'</small></button>'+
-    buddies.map(([name,job],i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(picked===i)+'"><img src="study-stickers/'+(i+1)+'.svg?v=2" alt="'+name+'"><b>'+name+'</b><small>'+job+'</small></button>').join('')
+    buddies.map(([name,job],i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(picked===i)+'"><img src="study-stickers/'+(i+1)+'.svg?v=3" alt="'+name+'"><b>'+name+'</b><small>'+job+'</small></button>').join('')
    d.showModal()
    d.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'})
   }
