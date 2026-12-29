@@ -304,7 +304,7 @@ function renderModal(cometR=0){
   body.innerHTML=`<div class="warp-banner">
    <div class="wb-kicker">✦ 模拟考场 · 复习限定跃迁</div>
    <h3>星穹复习卡池 · 考场护身光锥</h3>
-   <p>25 抽必出 5★ 金光光锥，10 抽必出 4★ 复习奇物；31 位刷题搭子保持全免费自由切换，不进卡池。</p>
+   <p>25 抽必出 5★ 金光光锥，10 抽必出 4★ 复习奇物；41 位刷题搭子保持全免费自由切换，不进卡池。</p>
    <div class="warp-pity"><span>距 5★ 保底：<b>${25-store.pity5}</b> 抽</span><span>距 4★ 保底：<b>${10-store.pity4}</b> 抽</span><span>已收集图鉴：<b>${ownedAll}/${POOL.length}</b>（5★ ${owned5}/${byRarity[5].length}）</span><span>累计跃迁：<b>${store.pulls}</b> 次</span></div>
    <div class="warp-actions">
     <button type="button" class="warp-btn soft" data-pull="1" ${store.jades<160||animating?'disabled':''}>跃迁 1 次 <small>✦ 160</small></button>

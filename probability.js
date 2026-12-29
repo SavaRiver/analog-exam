@@ -86,7 +86,7 @@ function dress(){
 function choose(){
  const c=activeCast(),idx=activeIdx()
  $('#pickhead').textContent=isFrog()?'选择奶蛙搭子':'选择刷题搭子'
- picker.querySelector('p').textContent=isFrog()?'奶蛙家族共 17 位成员，呱！切换后三门课奶蛙版同步。':'共 31 位刷题搭子，台词为概率论与数理统计复习原创编写。'
+ picker.querySelector('p').textContent=isFrog()?'奶蛙家族共 17 位成员，呱！切换后三门课奶蛙版同步。':'共 41 位刷题搭子，台词为概率论与数理统计复习原创编写。'
  $('#lineup').innerHTML=c.map(([name,job],i)=>`<button data-person="${i}" aria-pressed="${i===idx}">${face(i)}<b>${name}</b><small>${job}</small></button>`).join('')
  picker.showModal()
  $('#lineup [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
