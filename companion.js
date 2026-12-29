@@ -229,4 +229,148 @@
   })
  }
  render()
+
+ // 翁法罗斯主线任务通关幕（星铁金色任务完成页，居中渐显并保持 3 秒自动关闭）
+ const CLEAR_KEY='sr_mission_cleared_v1'
+ const MISSION_CATALOG={
+  // 模电十站 + 专项
+  'analog:M1':['门扉之启，王座之终','门扉啊，叩声仍激荡梦中','模拟电子技术 · 01 半导体器件与二极管'],
+  'analog:M2':['英雄未死之前','初日啊，逐退群星与残月','模拟电子技术 · 02 基本放大电路'],
+  'analog:M3':['走过安眠地的花丛','纺锤啊，难纴岁月的经纬','模拟电子技术 · 03 场效应管放大电路'],
+  'analog:M4':['门扉之启，王座之终','纷争啊，伐清湮途的悼惧','模拟电子技术 · 04 差分与多级放大'],
+  'analog:M5':['走过安眠地的花丛','公民啊，倾听那汹涌潮声','模拟电子技术 · 05 频率响应'],
+  'analog:M6':['因为太阳将要毁伤','英雄啊，点燃那最初的骄阳','模拟电子技术 · 06 功率放大电路'],
+  'analog:M7':['走过安眠地的花丛','归程啊，莫向来时路回首','模拟电子技术 · 07 反馈放大电路'],
+  'analog:M8':['走过安眠地的花丛','学者啊，于真理门前再会','模拟电子技术 · 08 信号运算与处理'],
+  'analog:M9':['在黎明升起时坠落','黎明啊，执耀于全世之终','模拟电子技术 · 09 波形产生与变换'],
+  'analog:M10':['成为昨日的明天','故事啊，完篇于初遇之时','模拟电子技术 · 10 直流电源与综合'],
+  'analog:sprint':['英雄未死之前','归风啊，席卷旧尘登云天','模拟电子技术 · 五题快练'],
+  'analog:final':['因为太阳将要毁伤','英雄啊，将创世的凯歌奏响','模拟电子技术 · 期末真题卷'],
+  'analog:amplifiers':['成为昨日的明天','星路长驰，穹宇远征','模拟电子技术 · 放大电路组态'],
+  'analog:oscillators':['于长夜重返大地','烈阳啊，为迷途照明前路','模拟电子技术 · 振荡电路判振'],
+  // 概率论 8 专题 + 9 套真题
+  'prob:unit0':['门扉之启，王座之终','来路啊，请再度显映往履','概率论 · 事件与概率'],
+  'prob:unit1':['走过安眠地的花丛','断梦啊，从夙世捎来启迪','概率论 · 一维随机变量'],
+  'prob:unit2':['走过安眠地的花丛','纺锤啊，难纴岁月的经纬','概率论 · 二维随机变量'],
+  'prob:unit3':['在黎明升起时坠落','星空啊，为纷乱千念濯洗','概率论 · 数字特征'],
+  'prob:unit4':['成为昨日的明天','晨曦啊，再抚映遥远地平','概率论 · 大数定律与中心极限定理'],
+  'prob:unit5':['在黎明升起时坠落','识院啊，悠扬间评定今昔','概率论 · 抽样分布'],
+  'prob:unit6':['英雄未死之前','游子啊，审谛蜡板的印痕','概率论 · 参数估计'],
+  'prob:unit7':['走过安眠地的花丛','争辩啊，代长矛分庭抗礼','概率论 · 假设检验'],
+  'prob:paper0':['成为昨日的明天','纸页啊，镌留记忆的涟漪','概率论 · 2025–26 第一学期 A 卷'],
+  'prob:paper1':['于长夜重返大地','烈阳啊，为迷途照明前路','概率论 · 2024–25 第二学期 B 卷'],
+  'prob:paper2':['因为太阳将要毁伤','英雄啊，兑现那染血的冀望','概率论 · 2024–25 第一学期 A 卷'],
+  'prob:paper3':['于长夜重返大地','重逢啊，笑泪相拥的约定','概率论 · 2023–24 第二学期 B 卷'],
+  'prob:paper4':['成为昨日的明天','星路长驰，穹宇远征','概率论 · 2023–24 第一学期 B 卷'],
+  'prob:paper5':['于长夜重返大地','诸神啊，奏响创世的凯歌','概率论 · 2022–23 第二学期期末卷'],
+  'prob:paper6':['在黎明升起时坠落','书卷啊，可曾令锋刃回眸','概率论 · 2022–23 第一学期期末卷'],
+  'prob:paper7':['成为昨日的明天','魔女的孤诣课题','概率论 · 2021–22 第二学期期末卷'],
+  'prob:paper8':['成为昨日的明天','落英啊，残芳纷飞留归躅','概率论 · 2021–22 第一学期期末卷'],
+  // 马原 8 章节 + 专项 + 5 套卷
+  'mayuan:u0':['成为昨日的明天','晨曦啊，再抚映遥远地平','马原 · 导论'],
+  'mayuan:u1':['门扉之启，王座之终','门扉啊，叩声仍激荡梦中','马原 · 第一章 世界的物质性及发展规律'],
+  'mayuan:u2':['走过安眠地的花丛','学者啊，于真理门前再会','马原 · 第二章 实践与认识'],
+  'mayuan:u3':['于长夜重返大地','大地啊，承载万物的苦难','马原 · 第三章 人类社会及其发展规律'],
+  'mayuan:u4':['英雄未死之前','囚人啊，踏过日影见沧溟','马原 · 第四章 资本主义的本质及规律'],
+  'mayuan:u5':['在黎明升起时坠落','金丝啊，请喻救世者谶语','马原 · 第五章 资本主义的发展及其趋势'],
+  'mayuan:u6':['成为昨日的明天','星路长驰，穹宇远征','马原 · 第六章 社会主义的发展及其规律'],
+  'mayuan:u7':['成为昨日的明天','故事啊，完篇于初遇之时','马原 · 第七章 共产主义与人类解放'],
+  'mayuan:focus':['成为昨日的明天','纸页啊，镌留记忆的涟漪','马原 · 重点背诵 4.2.2 与 4.2.3'],
+  'mayuan:balance':['于长夜重返大地','忆者啊，命途长河上溯洄','马原 · 均衡练习 20 题'],
+  'mayuan:y25':['因为太阳将要毁伤','英雄啊，且握住那枚火种','马原 · 2025–26 期末卷'],
+  'mayuan:y23':['因为太阳将要毁伤','英雄啊，点燃那最初的骄阳','马原 · 2023–24 期末卷'],
+  'mayuan:y21':['因为太阳将要毁伤','英雄啊，将创世的凯歌奏响','马原 · 2021–22 期末卷'],
+  'mayuan:y20':['于长夜重返大地','重逢啊，笑泪相拥的约定','马原 · 2020–21 期末卷'],
+  'mayuan:y20b':['成为昨日的明天','落英啊，残芳纷飞留归躅','马原 · 2020 期末卷']
+ }
+ const CREST_SVG=`<svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+  <defs>
+   <linearGradient id="hsrG" x1="18" y1="10" x2="102" y2="112" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#fff8d8"/><stop offset="45%" stop-color="#f5d178"/><stop offset="100%" stop-color="#c38d38"/>
+   </linearGradient>
+   <linearGradient id="hsrG2" x1="60" y1="8" x2="60" y2="112" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#fffbe8"/><stop offset="100%" stop-color="#dfa94e"/>
+   </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="46" stroke="url(#hsrG)" stroke-width="2.2" stroke-dasharray="198 18 54 18" opacity=".88"/>
+  <circle cx="60" cy="60" r="39" stroke="url(#hsrG)" stroke-width="1.2" opacity=".62"/>
+  <path d="M60 11L66 24L60 30L54 24Z" fill="url(#hsrG2)"/>
+  <path d="M60 109L65 98L60 93L55 98Z" fill="url(#hsrG)"/>
+  <path d="M12 60L25 54L30 60L25 66Z" fill="url(#hsrG)" opacity=".92"/>
+  <path d="M108 60L95 54L90 60L95 66Z" fill="url(#hsrG)" opacity=".92"/>
+  <path d="M28 45C35 28 54 21 71 25C58 29 48 39 45 53C38 50 32 48 28 45Z" fill="url(#hsrG2)" opacity=".92"/>
+  <path d="M27 72C34 89 55 98 76 92C88 89 95 79 97 68C88 78 75 84 60 83C46 82 35 77 27 72Z" fill="url(#hsrG)"/>
+  <path d="M93 44C87 34 78 27 67 24C79 31 85 43 84 56C89 52 92 48 93 44Z" fill="url(#hsrG)" opacity=".88"/>
+  <path d="M60 33L66 54L87 60L66 66L60 87L54 66L33 60L54 54Z" fill="url(#hsrG2)"/>
+  <circle cx="60" cy="60" r="9.5" fill="#1b1610" stroke="url(#hsrG2)" stroke-width="2.2"/>
+  <circle cx="60" cy="60" r="4" fill="#fff7d6"/>
+  <path d="M40 94L60 105L80 94L60 98Z" fill="url(#hsrG)" opacity=".9"/>
+ </svg>`
+ let activeOverlay=null,holdTimer=0,removeTimer=0
+ function clearOverlay(){
+  clearTimeout(holdTimer);clearTimeout(removeTimer)
+  if(activeOverlay){activeOverlay.remove();activeOverlay=null}
+ }
+ function hasCleared(k){
+  try{return !!(JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}')[k])}catch{return false}
+ }
+ function markCleared(k){
+  try{
+   const m=JSON.parse(localStorage.getItem(CLEAR_KEY)||'{}')
+   m[k]=1;localStorage.setItem(CLEAR_KEY,JSON.stringify(m))
+  }catch{}
+ }
+ function showMissionClear(opts){
+  const spec=typeof opts==='string'?{id:opts}:(opts||{})
+  const preset=spec.id&&MISSION_CATALOG[spec.id]
+  const act=spec.act||(preset?preset[0]:'成为昨日的明天')
+  const title=spec.title||(preset?preset[1]:'故事啊，完篇于初遇之时')
+  const sub=spec.sub!==undefined?spec.sub:(preset?preset[2]:'')
+  if(!spec.force){
+   if(document.body.classList.contains('plain'))return false
+   if(spec.id&&hasCleared(spec.id))return false
+  }
+  if(spec.id)markCleared(spec.id)
+  clearOverlay()
+  const el=document.createElement('div')
+  el.className='hsr-clear'
+  el.setAttribute('role','status')
+  el.setAttribute('aria-live','polite')
+  const motes=Array.from({length:14},(_,i)=>{
+   const x=18+((i*37)%64),y=12+((i*53)%76),sz=i%4===0?6:2.5+(i%3)*1.3
+   const dx=((i%2?1:-1)*(6+(i*5)%14))+'px',dy=(-16-((i*7)%24))+'px'
+   const del=(0.15+(i%7)*0.22).toFixed(2)+'s',dur=(3.0+(i%5)*0.35).toFixed(2)+'s'
+   return `<i class="hsr-mote${i%4===0?' star':''}" style="left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;--dx:${dx};--dy:${dy};--del:${del};--dur:${dur}"></i>`
+  }).join('')
+  el.innerHTML=`<div class="hsr-clear-stage">
+   <div class="hsr-clear-glow" aria-hidden="true"></div>
+   <div class="hsr-motes" aria-hidden="true">${motes}</div>
+   <div class="hsr-clear-crest">${CREST_SVG}</div>
+   <div class="hsr-clear-line" aria-hidden="true"><span class="hsr-clear-tip l"></span><span class="hsr-clear-node"></span><span class="hsr-clear-tip r"></span></div>
+   <div class="hsr-clear-act"></div>
+   <div class="hsr-clear-title"></div>
+   <div class="hsr-clear-done">完成</div>
+   ${sub?'<div class="hsr-clear-sub"></div>':''}
+  </div>`
+  el.querySelector('.hsr-clear-act').textContent=act
+  el.querySelector('.hsr-clear-title').textContent=title
+  if(sub)el.querySelector('.hsr-clear-sub').textContent=sub
+  document.body.append(el)
+  activeOverlay=el
+  function dismiss(){
+   if(activeOverlay!==el)return
+   clearTimeout(holdTimer);clearTimeout(removeTimer)
+   el.classList.add('out')
+   removeTimer=setTimeout(()=>{if(activeOverlay===el){el.remove();activeOverlay=null}},760)
+  }
+  el.addEventListener('click',dismiss)
+  const onKey=e=>{if(e.key==='Escape'){dismiss();document.removeEventListener('keydown',onKey)}}
+  document.addEventListener('keydown',onKey)
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')))
+  // 约 1.1s 渐显完成 + 保持 3 秒 = 4.1s 后自动淡出关闭
+  holdTimer=setTimeout(()=>{document.removeEventListener('keydown',onKey);dismiss()},4100)
+  return true
+ }
+ window.missionCatalog=MISSION_CATALOG
+ window.showMissionClear=showMissionClear
 })()

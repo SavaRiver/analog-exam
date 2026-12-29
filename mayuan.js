@@ -20,7 +20,7 @@ const done=list=>list.length-count(list,undefined)
 const total=(list,field)=>list.reduce((n,q)=>n+(field?entry(q).score||0:q.pt),0)
 const progress=list=>`<span class="bar"><i style="width:${100*done(list)/(list.length||1)}%"></i></span>`
 function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{$('#warn').hidden=false}}
-let active=[],route='',view='papers',tip=0,person=cast[data.person]?data.person:0
+let active=[],route='',view='papers',tip=0,person=cast[data.person]?data.person:0,prevMiss=-1,previewIdx=0
 const portrait=i=>'study-stickers/'+(i+1)+'.svg'
 const face=(i=person)=>`<img src="${portrait(i)}" alt="${cast[i][0]}">`
 const room=$('.room')
@@ -73,7 +73,7 @@ function home(){
  const resume=first.p?first.p.id:'focus'
  app.innerHTML=`<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　期末复习</div><h1>马克思主义基本原理</h1>
  <p>${papers.length} 份试卷　·　${all.length} 道真题　·　已评 ${done(all)} 题</p>
- <div class="tools"><a class="primary" href="#${resume}/${first.id}">${previous?'继续刷题':'从最新卷开始'} →</a><a class="soft" href="#balance">均衡练习 20 题</a></div></div>
+ <div class="tools"><a class="primary" href="#${resume}/${first.id}">${previous?'继续刷题':'从最新卷开始'} →</a><a class="soft" href="#balance">均衡练习 20 题</a><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>
  <div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">${face()}</button><div><strong data-role>${cast[person][0]}　/　${cast[person][1]}</strong><div id="line">${cast[person][2]}</div><button data-cast class="pick">挑选搭子　${cast.length} 款 ↗</button></div></div></section>
  <a class="focus" href="#focus"><span class="stamp">重点<br>背诵</span><span><strong>劳动力商品与剩余价值</strong><small>4.2.2　/　4.2.3　 ·　已掌握 ${count(cards,'good')} / ${cards.length} 张</small></span><span class="go">→</span></a>
  <div class="rail"><a href="#wrong">错题本 <b>${count(library,'bad')}</b></a><a href="#stars">收藏 <b>${library.filter(q=>entry(q).star).length}</b></a><a href="#todo">未做真题 <b>${all.length-done(all)}</b></a><button data-range>范围说明 ↗</button></div>
@@ -185,6 +185,13 @@ function paint(q){
 }
 function panel(){
  const n=done(active),miss=active.length-n,bad=count(active,'bad')
+ const clearId=window.missionCatalog?.['mayuan:'+route]?'mayuan:'+route:''
+ if(clearId&&active.length){
+  if(miss===0&&prevMiss>0)window.showMissionClear?.(clearId)
+  prevMiss=miss
+  const rp=$('[data-clear-replay]')
+  if(rp)rp.hidden=miss>0
+ }
  const aside=$('.console')
  if(!aside)return
  const before=aside.querySelector('.numbers')
@@ -219,8 +226,10 @@ function render(){
  if(!set){active=[];home();scrollTo(0,0);return}
  const [list,title,note]=set
  active=list
+ prevMiss=active.length-done(active)
+ const hasClear=!!window.missionCatalog?.['mayuan:'+route]
  if(r==='wrong')retry=new Set(list.map(q=>q.id))
- app.innerHTML=`<section class="strip"><div><div class="kicker">马原　/　${active.length} ${r==='focus'?'张':'题'}</div><h2>${esc(title)}</h2></div><a class="back" href="#">← 马原首页</a><div class="tiny">${esc(note)}</div></section>
+ app.innerHTML=`<section class="strip"><div><div class="kicker">马原　/　${active.length} ${r==='focus'?'张':'题'}</div><h2>${esc(title)}</h2></div><div class="row">${hasClear?`<button type="button" class="hsr-preview-btn" data-clear-replay ${prevMiss?'hidden':''}>✦ 重温通关幕</button>`:''}<a class="back" href="#">← 马原首页</a></div><div class="tiny">${esc(note)}</div></section>
  ${active.length?`<div class="layout"><aside class="console"></aside><div id="list">${list.map(article).join('')}<div class="row"><a class="back" href="#">返回马原首页</a><button class="primary" data-next>检查漏题 ↑</button></div></div></div>`:'<div class="empty">'+(r==='find'?'没找到匹配项，换个短词试试。':r==='todo'?'真题都已自评。':'这里暂时没有题目。')+'<br><a href="#">返回马原首页 →</a></div>'}`
  if(active.length){active.forEach(paint);panel();say(r==='focus'?5:r==='wrong'?6:2)}
  scrollTo(0,0)
@@ -253,6 +262,15 @@ app.addEventListener('click',e=>{
  if(!b)return
  const d=b.dataset
  if('range'in d){scope.showModal();return}
+ if('clearPreview'in d){
+  const keys=['mayuan:u2','mayuan:focus','mayuan:y25','mayuan:u7','mayuan:y21','mayuan:u3']
+  window.showMissionClear?.({id:keys[previewIdx++%keys.length],force:true})
+  return
+ }
+ if('clearReplay'in d){
+  window.showMissionClear?.({id:'mayuan:'+route,force:true})
+  return
+ }
  if(d.tab){view=d.tab;shelves();return}
  if(d.jump){jump(d.jump);return}
  if('next'in d){

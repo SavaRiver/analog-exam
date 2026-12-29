@@ -47,10 +47,13 @@ function parse(v){
  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)?Number(s):NaN
 }
 const near=(n,v)=>Math.abs(n-v)<=.00500001
+let prevDone=run.rows.filter(q=>q.ok!==undefined).length
 function render(){
  const {rows,pos}=run,x=rows[pos]
  const [title,text,unit,v,math,why,link]=examples[x.id](x.a,x.b)
  const done=rows.filter(q=>q.ok!==undefined).length, right=rows.filter(q=>q.ok).length
+ if(done===5&&prevDone<5)window.showMissionClear?.({id:'analog:sprint',force:true})
+ prevDone=done
  const ready=x.ok!==undefined
  $('#score').textContent=`答对 ${right} · 待订正 ${done-right} · 未答 ${5-done}`
  $('#steps').innerHTML=rows.map((q,i)=>`<button aria-current="${i===pos}" aria-label="第 ${i+1} 题，${q.ok?'已答对':q.ok===false?'待订正':'未答'}" class="${q.ok?'right':q.ok===false?'wrong':''}" data-index="${i}">${i+1}</button>`).join('')

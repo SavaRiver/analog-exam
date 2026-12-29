@@ -6,7 +6,7 @@ const cast=probCast
 const all=probPapers.flatMap((paper,p)=>paper.qs.map(q=>({...q,p})))
 const $=s=>document.querySelector(s),app=$('#app'),picker=$('#picker')
 const key='sr_prob_tju_v1',BUDDY_KEY='sr_prob_buddy_v1',SHARED_KEY='sr_study_buddy_v1'
-let state={},active=[],route='',tab='papers',last='',tip=0
+let state={},active=[],route='',tab='papers',last='',tip=0,prevMissing=-1,previewIdx=0
 try{state=JSON.parse(localStorage.getItem(key))||{};last=localStorage.getItem(key+'_last')||''}catch{$('#warn').hidden=false}
 function readBuddy(){
  try{
@@ -119,7 +119,7 @@ function home(){
  let resume=all.find(q=>q.id===last),next=resume&&!status(resume)?resume:all.slice(all.indexOf(resume)+1).find(q=>!status(q))||all.find(q=>!status(q))
  const wrong=count(all,'bad'),left=all.length-done(all),pct=Math.round(100*done(all)/(all.length||1))
  app.innerHTML='<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　2021–2026 历年期末真题</div><h1>概率论与数理统计</h1><p>'+probPapers.length+' 套真题　·　'+units.length+' 个专题　·　已自评 '+done(all)+' / '+all.length+' 题（'+pct+'%）</p><div class="tools">'+
- '<a class="primary" href="#paper'+(next?.p||0)+'/'+(next?.id||all[0].id)+'">'+(last&&left?'继续刷题':left?'开始刷题':'重温真题')+'　→</a><a class="soft" href="#wrong">错题本　'+wrong+'</a><a class="soft" href="#todo">未做　'+left+'</a></div></div>'+
+ '<a class="primary" href="#paper'+(next?.p||0)+'/'+(next?.id||all[0].id)+'">'+(last&&left?'继续刷题':left?'开始刷题':'重温真题')+'　→</a><a class="soft" href="#wrong">错题本　'+wrong+'</a><a class="soft" href="#todo">未做　'+left+'</a><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>'+
  '<div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">'+face()+'</button><div><strong data-role>'+cast[person][0]+'　/　'+cast[person][1]+'</strong><div id="line">'+esc(cast[person][2])+'</div><button data-cast class="pick">挑选搭子　'+cast.length+' 款 ↗</button></div></div></section>'+
  '<div class="tabs"><button data-tab="papers">按试卷</button><button data-tab="units">按考点</button><button data-tab="search">搜题</button></div><div id="shelf"></div>'
  cards()
@@ -170,6 +170,12 @@ function paint(q){
 }
 function panel(){
  const points=active.reduce((v,q)=>v+(status(q)==='good'?q.pt:0),0),maxPts=active.reduce((v,q)=>v+q.pt,0),n=done(active),missing=active.length-n,wrong=count(active,'bad')
+ if(active.length&&/^(paper|unit)\d+$/.test(route)){
+  if(missing===0&&prevMissing>0)window.showMissionClear?.('prob:'+route)
+  prevMissing=missing
+  const rp=$('[data-clear-replay]')
+  if(rp)rp.hidden=missing>0
+ }
  $('.console').innerHTML='<h3 aria-live="polite">已评 '+n+'/'+active.length+'　错 '+wrong+'　漏 '+missing+'</h3>'+bar(active)+(route.startsWith('paper')?'<div class="tiny">自评得分　'+points+' / '+maxPts+'</div>':'')+'<div class="numbers">'+active.map((q,i)=>'<button class="'+(status(q)||'')+'" data-jump="'+q.id+'" aria-label="第 '+(i+1)+' 题，'+({good:'正确',bad:'错题'}[status(q)]||'未自评')+'">'+(i+1)+'</button>').join('')+'</div><div class="legend tiny">绿色已做对，橙色为错题。<br>仅写草稿仍算未做。</div><button class="goto" data-next '+(missing?'':'disabled')+'>'+(missing?'定位未做 ↓':'全部已评 ✓')+'</button>'
 }
 function jump(id){
@@ -199,7 +205,9 @@ function render(){
   active=[];document.body.classList.remove('studying');home();scrollTo(0,0);return
  }
  document.body.classList.add('studying')
- app.innerHTML='<section class="strip"><div><div class="kicker">概率论与数理统计　 /　'+active.length+' 题</div><h2>'+esc(title)+'</h2></div><a href="#" class="back">← 题库首页</a></section>'+
+ prevMissing=active.length-done(active)
+ const canClear=/^(paper|unit)\d+$/.test(route)
+ app.innerHTML='<section class="strip"><div><div class="kicker">概率论与数理统计　 /　'+active.length+' 题</div><h2>'+esc(title)+'</h2></div><div class="row">'+(canClear?'<button type="button" class="hsr-preview-btn" data-clear-replay '+(prevMissing?'hidden':'')+'>✦ 重温通关幕</button>':'')+'<a href="#" class="back">← 题库首页</a></div></section>'+
  (active.length?'<div class="layout"><aside class="console"></aside><div id="list">'+active.map(article).join('')+'<div class="row"><a class="back" href="#">返回题库</a><button class="primary" data-next>检查漏题 ↑</button></div></div></div>':'<div class="empty">'+(r==='wrong'?'还没有错题。':r==='find'?'没找到匹配题目，换个关键词试试。':'所有题都已自评。')+'<br><a href="#">返回试卷列表 →</a></div>')
  if(active.length){
   active.forEach(q=>{const t=$('#'+q.id+' textarea');if(t)t.value=state[q.id]?.draft||'';paint(q)})
@@ -220,6 +228,15 @@ app.addEventListener('click',e=>{
  if(!b)return
  const d=b.dataset
  if(d.tab){tab=d.tab;cards();return}
+ if('clearPreview' in d){
+  const keys=['prob:paper0','prob:unit3','prob:paper2','prob:unit7','prob:paper8','prob:unit2']
+  window.showMissionClear?.({id:keys[previewIdx++%keys.length],force:true})
+  return
+ }
+ if('clearReplay' in d){
+  window.showMissionClear?.({id:'prob:'+route,force:true})
+  return
+ }
  if(d.jump){jump(d.jump);return}
  if('next' in d){let q=active.find(q=>!status(q));if(q)jump(q.id);else scrollTo(0,0);return}
  const el=b.closest('article')

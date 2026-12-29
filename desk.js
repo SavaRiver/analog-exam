@@ -81,6 +81,8 @@ function remember(q){
  write(lastKey,snapshot[lastKey])
 }
 const main=bank.filter(q=>q.m)
+let prevStationDone=page==='station'?local.filter(seen).length:0
+let bulkOpening=false
 function refresh(){
  if(page==='home'){
   const done=main.filter(seen).length
@@ -109,6 +111,12 @@ function refresh(){
   const count=local.filter(seen).length
   $('#zdone').textContent=count
   $('#zbar').style.width=100*count/local.length+'%'
+  if(!bulkOpening&&local.length&&count===local.length&&prevStationDone<local.length){
+   window.showMissionClear?.('analog:M'+local[0].m)
+  }
+  prevStationDone=count
+  const replay=$('[data-clear-station]')
+  if(replay)replay.hidden=count<local.length
   for(const q of local){
    const card=document.getElementById(q.anchor)
    card.classList.toggle('done',seen(q))
@@ -440,6 +448,15 @@ if(page==='home'||page==='station'){
 }
 if(page==='home'){
  $('[data-backup]').onclick=backup
+ const cta=$('.hero-cta')
+ if(cta){
+  let pIdx=0
+  const keys=['analog:M1','analog:M2','analog:M4','analog:M6','analog:M7','analog:M8','analog:M9','analog:M10']
+  const btn=make('button','hsr-preview-btn hsr-hero-btn','✦ 通关幕')
+  btn.type='button';btn.title='预览章节通关动画'
+  btn.onclick=()=>window.showMissionClear?.({id:keys[pIdx++%keys.length],force:true})
+  cta.append(btn)
+ }
 }else{
  const nav=make('div','desk-nav',`<button data-find="all">${menu} 全站搜题</button><button data-find="review">错题本</button><button data-find="star">收藏</button>`)
  if(page==='station'){
@@ -451,14 +468,32 @@ if(page==='home'){
    }
   })
   nav.prepend(map)
+  if(local.length){
+   const replay=make('button','hsr-preview-btn','✦ 重温通关幕')
+   replay.type='button';replay.dataset.clearStation='1'
+   replay.hidden=local.filter(seen).length<local.length
+   replay.onclick=()=>window.showMissionClear?.({id:'analog:M'+local[0].m,force:true})
+   nav.append(replay)
+  }
   $('.track').after(nav)
   const rows=$$('details.ans')
-  $('#openAll').onclick=()=>rows.forEach(d=>d.open=true)
+  $('#openAll').onclick=()=>{bulkOpening=true;rows.forEach(d=>d.open=true);bulkOpening=false;sync();prevStationDone=local.filter(seen).length;refresh()}
   $('#closeAll').onclick=()=>rows.forEach(d=>d.open=false)
   setupZoom()
  }else{
   const target=$('nav')||$('header')||$('h1')
   target?.after(nav)
+  const missionMap={'final-2026.html':'analog:final','amplifiers.html':'analog:amplifiers','oscillators.html':'analog:oscillators'}
+  const mid=missionMap[here]
+  if(mid&&local.length){
+   let prevLocal=local.filter(seen).length
+   document.addEventListener('click',()=>setTimeout(()=>{
+    sync()
+    const now=local.filter(seen).length
+    if(now===local.length&&prevLocal<local.length)window.showMissionClear?.(mid)
+    prevLocal=now
+   },60),true)
+  }
  }
  if(page==='station'||page==='board')observeReading()
  else{
