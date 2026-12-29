@@ -5,7 +5,7 @@ const maps=['penacony','luofu','okhema','belobog','snow','sanctum','amphoreus','
 const cast=probCast
 const all=probPapers.flatMap((paper,p)=>paper.qs.map(q=>({...q,p})))
 const $=s=>document.querySelector(s),app=$('#app'),picker=$('#picker')
-const key='sr_prob_tju_v1',BUDDY_KEY='sr_prob_buddy_v1',SHARED_KEY='sr_study_buddy_v1'
+const key='sr_prob_tju_v1',BUDDY_KEY='sr_prob_buddy_v1',SHARED_KEY='sr_study_buddy_v1',FROG_KEY='sr_frog_buddy_v1'
 let state={},active=[],route='',tab='papers',last='',tip=0,prevMissing=-1,previewIdx=0
 try{state=JSON.parse(localStorage.getItem(key))||{};last=localStorage.getItem(key+'_last')||''}catch{$('#warn').hidden=false}
 function readBuddy(){
@@ -19,9 +19,16 @@ function readBuddy(){
  }catch{}
  return 0
 }
-let person=readBuddy()
-const portrait=i=>'study-stickers/'+(i+1)+'.svg?v=3'
-const face=(i=person)=>`<img src="${portrait(i)}" alt="${cast[i][0]}">`
+function readFrog(){
+ try{const v=localStorage.getItem(FROG_KEY);if(v!==null&&/^\d+$/.test(v)&&window.frogCast?.[+v])return +v}catch{}
+ return 0
+}
+let person=readBuddy(),frogPerson=readFrog()
+const isFrog=()=>document.body.classList.contains('frog')&&Array.isArray(window.frogCast)
+const activeCast=()=>isFrog()?window.frogCast:cast
+const activeIdx=()=>isFrog()?frogPerson:person
+const portrait=i=>isFrog()?'milk/'+String(i).padStart(2,'0')+'.webp':'study-stickers/'+(i+1)+'.svg?v=3'
+const face=(i=activeIdx())=>`<img src="${portrait(i)}" alt="${activeCast()[i][0]}">`
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let sparks=[]
 function scatter(el){
@@ -56,7 +63,8 @@ if(room){
  room.querySelector('details').insertAdjacentHTML('beforebegin',`<button class="talk" data-speak aria-label="点击换一句台词"></button><div class="speech" aria-live="polite"><strong></strong><span></span></div><button class="switch" data-cast>换搭子</button>`)
 }
 function say(i){
- const name=cast[person][0],line=cast[person][i]
+ const c=activeCast(),idx=activeIdx()
+ const name=c[idx][0],line=c[idx][i]
  const st=$('.speech strong'),sp=$('.speech span')
  if(st)st.textContent=name
  if(sp)sp.textContent=line
@@ -64,15 +72,22 @@ function say(i){
  if(bubble)bubble.textContent=line
 }
 function dress(){
+ const c=activeCast(),idx=activeIdx()
  const talk=$('.talk')
  if(talk)talk.innerHTML=face()
  document.querySelectorAll('.mine').forEach(el=>el.innerHTML=face())
- document.querySelectorAll('[data-role]').forEach(el=>el.textContent=cast[person][0]+'　/　'+cast[person][1])
- document.querySelectorAll('[data-react]').forEach(el=>el.textContent=cast[person][+el.dataset.react])
+ document.querySelectorAll('[data-role]').forEach(el=>el.textContent=c[idx][0]+'　/　'+c[idx][1])
+ document.querySelectorAll('[data-react]').forEach(el=>el.textContent=c[idx][+el.dataset.react])
+ const pk=$('.pick'),sw=$('.room .switch')
+ if(pk)pk.textContent=(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗'
+ if(sw)sw.textContent=isFrog()?'换奶蛙':'换搭子'
  say(2)
 }
 function choose(){
- $('#lineup').innerHTML=cast.map(([name,job],i)=>`<button data-person="${i}" aria-pressed="${i===person}">${face(i)}<b>${name}</b><small>${job}</small></button>`).join('')
+ const c=activeCast(),idx=activeIdx()
+ $('#pickhead').textContent=isFrog()?'选择奶蛙搭子':'选择刷题搭子'
+ picker.querySelector('p').textContent=isFrog()?'奶蛙家族共 17 位成员，呱！切换后三门课奶蛙版同步。':'共 31 位刷题搭子，台词为概率论与数理统计复习原创编写。'
+ $('#lineup').innerHTML=c.map(([name,job],i)=>`<button data-person="${i}" aria-pressed="${i===idx}">${face(i)}<b>${name}</b><small>${job}</small></button>`).join('')
  picker.showModal()
  $('#lineup [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
 }
@@ -82,21 +97,29 @@ document.addEventListener('click',e=>{
  if(!b)return
  if(b.hasAttribute('data-cast'))choose()
  if(b.hasAttribute('data-speak')){
+  const c=activeCast(),idx=activeIdx()
   if(b.closest('article')){
    const line=b.nextElementSibling
-   line.textContent=cast[person][line.textContent===cast[person][6]?5:6]
+   line.textContent=c[idx][line.textContent===c[idx][6]?5:6]
   }else{
    say([6,5,2][tip++%3])
   }
   bounce(b.querySelector('img'))
  }
  if(b.dataset.person!==undefined){
-  person=Number(b.dataset.person);tip=0
-  try{localStorage.setItem(BUDDY_KEY,String(person));localStorage.setItem(SHARED_KEY,String(person))}catch{}
+  const v=Number(b.dataset.person);tip=0
+  if(isFrog()){
+   frogPerson=v
+   try{localStorage.setItem(FROG_KEY,String(v))}catch{}
+  }else{
+   person=v
+   try{localStorage.setItem(BUDDY_KEY,String(v));localStorage.setItem(SHARED_KEY,String(v))}catch{}
+  }
   picker.close();dress()
   bounce($('.hero-face img')||$('.talk img'))
  }
 })
+new MutationObserver(()=>{frogPerson=readFrog();dress()}).observe(document.body,{attributeFilter:['class']})
 
 const status=q=>state[q.id]?.mark
 const count=(qs,mark)=>qs.filter(q=>status(q)===mark).length
@@ -113,14 +136,16 @@ function math(s){
  return s.split('$').map((v,i)=>i%2?katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false}):v.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('')
 }
 function react(n){
- return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(cast[person][n])}</span></div>`
+ const c=activeCast(),idx=activeIdx()
+ return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(c[idx][n])}</span></div>`
 }
 function home(){
+ const c=activeCast(),idx=activeIdx()
  let resume=all.find(q=>q.id===last),next=resume&&!status(resume)?resume:all.slice(all.indexOf(resume)+1).find(q=>!status(q))||all.find(q=>!status(q))
  const wrong=count(all,'bad'),left=all.length-done(all),pct=Math.round(100*done(all)/(all.length||1))
  app.innerHTML='<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　2021–2026 历年期末真题</div><h1>概率论与数理统计</h1><p>'+probPapers.length+' 套真题　·　'+units.length+' 个专题　·　已自评 '+done(all)+' / '+all.length+' 题（'+pct+'%）</p><div class="tools">'+
  '<a class="primary" href="#paper'+(next?.p||0)+'/'+(next?.id||all[0].id)+'">'+(last&&left?'继续刷题':left?'开始刷题':'重温真题')+'　→</a><a class="soft" href="#wrong">错题本　'+wrong+'</a><a class="soft" href="#todo">未做　'+left+'</a><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>'+
- '<div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">'+face()+'</button><div><strong data-role>'+cast[person][0]+'　/　'+cast[person][1]+'</strong><div id="line">'+esc(cast[person][2])+'</div><button data-cast class="pick">挑选搭子　'+cast.length+' 款 ↗</button></div></div></section>'+
+ '<div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">'+face()+'</button><div><strong data-role>'+c[idx][0]+'　/　'+c[idx][1]+'</strong><div id="line">'+esc(c[idx][2])+'</div><button data-cast class="pick">'+(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗</button></div></div></section>'+
  '<div class="tabs"><button data-tab="papers">按试卷</button><button data-tab="units">按考点</button><button data-tab="search">搜题</button></div><div id="shelf"></div>'
  cards()
 }
@@ -165,7 +190,7 @@ function paint(q){
  if(open&&reactSpan){
   const code=s.mark==='good'?3:s.mark==='bad'?4:5
   reactSpan.dataset.react=String(code)
-  reactSpan.textContent=cast[person][code]
+  reactSpan.textContent=activeCast()[activeIdx()][code]
  }
 }
 function panel(){

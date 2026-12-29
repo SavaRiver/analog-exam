@@ -14,7 +14,16 @@ body.frog .room{background:#fffef6;border-color:#c8cea6}
 .room .buddy-pick:active{transform:scale(.97)}
 body:is([data-page=station],[data-page=home]):not(.plain) .room .buddy-pick{background:#23324d;border-color:#ffdd9e66;color:#ffdd9e}
 body:is([data-page=station],[data-page=home]):not(.plain) .room .buddy-pick:hover{background:#2e4163;border-color:#ffdd9e}
-body:is(.plain,.frog) .room .buddy-pick{display:none}
+body.plain:not(.frog) .room .buddy-pick{display:none}
+body.frog .room .buddy-pick{background:#edf4da;border-color:#9bb677;color:#2b5530}
+body.frog .room .buddy-pick:hover{background:#e0ecc5;border-color:#46793e}
+dialog.buddy-picker.frog-mode{background:#fffef6;color:#2e3e28;border:2px solid #383225}
+dialog.buddy-picker.frog-mode form{background:#fffef6}
+dialog.buddy-picker.frog-mode h2{color:#31623a}
+dialog.buddy-picker.frog-mode form button{background:#e8efd2;color:#2e3e28}
+dialog.buddy-picker.frog-mode .bp-grid button{background:#fff9dc;border-color:#d6d8b3;color:#2e3e28}
+dialog.buddy-picker.frog-mode .bp-grid button:is(:hover,[aria-pressed=true]){border-color:#31623a;background:#e4f0d2}
+dialog.buddy-picker.frog-mode .bp-grid small,dialog.buddy-picker.frog-mode .bp-note{color:#56664c}
 .mascot .chibi-wrap.custom-buddy,body[data-page] .mascot .chibi-wrap.custom-buddy{width:104px;height:104px;border-radius:0;overflow:visible;background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.36))}
 .mascot .chibi-wrap.custom-buddy .chibi-img{width:100%;height:100%;object-fit:contain;border-radius:0}
 .room details{display:block;position:static;padding:0;margin:0;box-shadow:none;background:none;border:0}

@@ -223,9 +223,16 @@ body[data-course].plain.frog .soft,body[data-course].plain.frog .back,body[data-
 body[data-course].plain.frog .ticket{background:#fff9dc;border:2px solid #383225;box-shadow:0 3px #383225;color:#2e3e28;padding:12px 14px;border-radius:14px}
 body[data-course].plain.frog .ticket strong{color:#31623a}
 body[data-course].plain.frog #line{color:#495941}
-body[data-course].plain.frog .hero-face{background:url(milk/00.webp) center/contain no-repeat;filter:drop-shadow(0 5px 10px rgba(49,98,58,.22))}
-body[data-course].plain.frog .hero-face img{opacity:0}
+body[data-course].plain.frog .hero-face{filter:drop-shadow(0 5px 10px rgba(49,98,58,.24))}
 body[data-course].plain.frog .pick{color:#31623a;border-top-color:#d6d8b3}
+body[data-course].plain.frog dialog#picker{background:#fffef6;color:#2e3e28;border:2px solid #383225}
+body[data-course].plain.frog dialog#picker form{background:#fffef6}
+body[data-course].plain.frog dialog#picker h2{color:#31623a}
+body[data-course].plain.frog dialog#picker form button{background:#e8efd2;color:#2e3e28}
+body[data-course].plain.frog dialog#picker p{color:#56664c}
+body[data-course].plain.frog #lineup button{background:#fff9dc;border-color:#d6d8b3;color:#2e3e28}
+body[data-course].plain.frog #lineup button:is(:hover,[aria-pressed=true]){border-color:#31623a;background:#e4f0d2}
+body[data-course].plain.frog #lineup small{color:#56664c}
 body[data-course].plain.frog .card,body[data-course].plain.frog .console,body[data-course].plain.frog .strip{background:#fffef9!important;border:2px solid #383225;box-shadow:0 3px #383225;color:#2e3e28}
 body[data-course].plain.frog .card{padding-right:84px}
 body[data-course].plain.frog .card:after{content:"";position:absolute;right:14px;top:16px;width:58px;height:58px;background:url(milk/01.webp) center/contain no-repeat;pointer-events:none}
@@ -249,7 +256,5 @@ body[data-course].plain.frog .q .solution{background:#fff9e5}
 body[data-course].plain.frog .room{background:#fffef6!important;border:2px solid #383225!important;color:#2e3e28!important}
 body[data-course].plain.frog:not(.studying) .room:before{content:"奶蛙自习室　/　呱！一起刷题吧";color:#31623a}
 body[data-course].plain.frog .speech strong{color:#31623a}
-body[data-course].plain.frog .room .talk,body[data-course].plain.frog .reaction .mine{background:url(milk/00.webp) center/contain no-repeat}
-body[data-course].plain.frog .room .talk img,body[data-course].plain.frog .reaction .mine img{opacity:0}
 body[data-course].plain.frog .room .switch{color:#31623a}
 body[data-course].plain.frog .reaction{color:#495a40;border-top-color:#dedab8}

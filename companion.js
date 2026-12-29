@@ -71,7 +71,36 @@
  const file=location.pathname.split('/').pop()
  const customPage=file==='mayuan.html'||file==='probability.html'
  const id=Number(file.match(/module-M(\d+)/)?.[1]||({'amplifiers.html':2,'topology.html':4,'oscillators.html':9,'oscillation.html':9,'triangle-wave.html':9,'square-wave.html':9,'mock.html':10,'final-2026.html':10,'sprint.html':7}[file]||0))
- const ANALOG_KEY='sr_analog_buddy_v1',SHARED_KEY='sr_study_buddy_v1'
+ const ANALOG_KEY='sr_analog_buddy_v1',SHARED_KEY='sr_study_buddy_v1',FROG_KEY='sr_frog_buddy_v1'
+ // 17 位奶蛙家族刷题搭子（仅奶蛙版使用，跨三科共用）
+ const frogCast=[
+  ['奶蛙','池塘自习室长','池塘里风平浪静，呱把草稿纸摊好了，陪你慢慢算！','呱！这一题算得真稳，池塘给你鼓掌！','别急别急，呱把错题记在小荷叶上了，咱们再算一遍。','先别急着翻解析，用爪爪把关键公式写一遍吧，呱！','写完拍一拍口袋：单位、正负号和最后一小问都带齐了吗，呱？'],
+  ['小奶蛙','课前预习员','小奶蛙举手报道！今天先从小小的题开始热身吧，呱～','好耶！小奶蛙蹦得比荷叶还高啦！','没关系呀，小奶蛙刚才也算错了一步，一起改过来！','盖住答案，试着把第一步讲给小奶蛙听吧！','题目里藏着“不”“错误”这种词，小奶蛙帮你圈出来哦！'],
+  ['奶蛋','圆滚滚计时员','咕噜咕噜～在奶蛋滚完这圈之前，咱们搞定这一题！','满分像奶蛋一样圆润！','磕到一点小坑没关系，滚起来继续往前！','先把思路整理成蛋壳里稳稳的三步吧。','做完一套卷记得巡检未做清单，别留白蛋哦！'],
+  ['奶鼠','细节探测员','吱吱！奶鼠闻到了题干里藏着的隐藏条件！','细节全抓住了，这一分稳进粮仓！','哎呀漏了个小前提，奶鼠带你回去扒出来！','先圈出所有已知数字和单位，再下笔。','遇到“此时”和“最大”差两个字，奶鼠提醒你先看清！'],
+  ['奶粉','能量补给员','刷题辛苦啦！先干了这杯热乎乎的复习能量！','元气满满，答得漂亮！','能量掉了一格，看懂解析立刻满血复活！','一步步来，把长推导拆成几小口慢慢消化。','熬夜刷题记得多喝水，大脑清醒才不丢分哦！'],
+  ['奶狗','忠实陪读汪','汪汪！只要你坐在书桌前，奶狗就一直蹲在旁边陪你！','好厉害！奶狗摇尾巴转圈圈！','不气馁不气馁，奶狗陪你把这道错题啃下来！','先自己试着写写思路，写完咱们再对答案！','交卷前像奶狗巡逻一样把每一小问检查一遍！'],
+  ['奶豆','碎片记忆豆','一颗小奶豆装一个知识点，今天能攒几颗呢？','叮咚！又一颗知识点稳稳入袋！','这颗豆子有点滑，放进错题罐里多盘两遍！','把大段结论压缩成三个关键词，像豆子一样好记。','易混概念成对放进罐子里对比，考场一眼分清！'],
+  ['奶屎','反套路大师','嘿嘿，别被出题人的障眼法熏晕了，看清陷阱！','漂亮！所有坑都被你绕过去了！','踩坑啦！没事，踩过一次下次闭眼都能躲开！','选择题先排除一眼荒谬的，剩下的仔细验算。','算完看看数量级合不合理，离谱答案一眼识破！'],
+  ['豆奶','温润稳心员','不慌不忙，像喝温豆奶一样保持平静的节奏吧。','顺滑通关，思路很清爽呢。','稍微卡了一下，深呼吸，从定义重新推一遍。','先理顺前因后果，答案自然水到渠成。','大题写清每一步公式，步骤分也能稳稳拿满。'],
+  ['奶鸡','早起打鸣官','喔喔喔！新的一轮刷题开始啦，打起精神！','准点命中！精神百倍！','打个盹漏看条件啦？抖抖羽毛再看一遍！','先定个小目标：搞定眼前这三题再休息！','看到“分别求”记得一个都别落下，喔！'],
+  ['奶格玛','求和硬核派','西格玛之力启动！把分散的知识点全部累加起来！','Σ 求和完毕，结果精准无误！','少加了一项或漏了系数？核对一下上下限！','画个小草图或列个表，复杂关系立刻清晰。','方差、平方和、自由度，每一项都别漏算！'],
+  ['奶猫','高冷监考官','喵。本猫就趴在草稿纸旁边看着你写，别想偷懒。','勉强算你过关，本猫批准下一题。喵。','写歪了。用爪子按住这一行，重新算。','先合上答案，自己能推出来才算真会。','字迹和等号对齐一点，阅卷老师看着也舒服。喵。'],
+  ['奶鱼','顺流演算员','咕噜噜～顺着已知条件游过去，答案就在前面！','一跃过龙门，这题拿下！','游偏了一点点，回到分叉口重新选方向！','顺着信号流或条件链一步步写，别跳步。','算完检查一下边界条件，别游出定义域啦！'],
+  ['大耳奶兜','听题小能手','大耳朵竖起来啦！把题目要求仔细听清楚再动笔！','听得真准，问啥答啥一分不漏！','刚才是不是漏听了半句话？大耳朵再帮你读一遍！','把题干里的每个问号都标上序号，逐个击破！','别答非所问：问什么求什么，最后写清结论！'],
+  ['奶神','考场欧气神','诚心刷题者，奶神赐你一眼看穿压轴题的灵光！','神迹显现！这道题已被你彻底征服！','小小磨炼而已，收进错题本便是成神之路！','扎实推导就是最强的玄学，继续保持！','考场心态稳如泰山，会的题一分都不丢！'],
+  ['奶天使','温柔守护者','别给自己太大压力呀，每弄懂一题都是实打实的进步。','真棒！送你一枚闪闪发光的小光环～','错题不是坏事，它是在帮你提前排雷呢。','累了就伸个懒腰，再接着看下一道吧。','相信这几天认真刷过的每一题，明天都会帮到你！'],
+  ['奶跳蛙','冲刺小飞蛙','蹦！五题冲刺准备就绪，一起跳到终点吧！','起飞！这一题干脆利落！','落地稍微晃了一下，调整姿势再跳一次！','先求准再求快，节奏稳了速度自然上来！','最后冲刺阶段，抓牢基础和中档题最划算，蹦！']
+ ]
+ window.frogCast=frogCast
+ function readFrogBuddy(){
+  try{
+   const v=localStorage.getItem(FROG_KEY)
+   if(v!==null&&/^\d+$/.test(v)&&frogCast[+v])return +v
+  }catch{}
+  return 0
+ }
+ let frogPicked=readFrogBuddy()
  function readInitialBuddy(){
   try{
    const own=localStorage.getItem(ANALOG_KEY)
@@ -126,7 +155,12 @@
    const isFrog=document.body.classList.contains('frog'),isPlain=document.body.classList.contains('plain')&&!isFrog
    const useBuddy=!customPage&&!isFrog&&!isPlain&&picked>=0&&buddies[picked]
    let name,lines,src
-   if(useBuddy){
+   if(isFrog&&!customPage){
+    const fb=frogCast[frogPicked]||frogCast[0]
+    name=fb[0]
+    lines=[fb[0],fb[2],'还有 # 位同学在池塘一起刷题！'+fb[2],fb[6],fb[5],fb[3]]
+    src='milk/'+String(frogPicked).padStart(2,'0')+'.webp'
+   }else if(useBuddy){
     const b=buddies[picked]
     name=b[0]
     lines=[b[0],b[2],b[3],b[4],b[5],b[6]]
@@ -138,7 +172,7 @@
     src=isFrog?'milk/00.webp':!isPlain&&speaker?'figures/'+faces[speaker]+'.png':''
    }
    room.dataset.state=state
-   room.classList.toggle('has-sticker',!!useBuddy)
+   room.classList.toggle('has-sticker',!!useBuddy||isFrog)
    qs('b').textContent=name
    const line=index||(state==='live'?(count?2:1):3)
    qs('.room-line').textContent=lines[line].replace('#',String(count))
@@ -148,6 +182,8 @@
    qs('svg').style.display=src?'none':'block'
    if(src&&img.getAttribute('src')!==src)img.src=src
    img.alt=name
+   const pb=qs('.buddy-pick')
+   if(pb)pb.textContent=isFrog?'换奶蛙':'换搭子'
    syncChibi()
  }
  function next(){
@@ -170,12 +206,18 @@
     const b=e.target.closest('button[data-pick]')
     if(!b)return
     const v=Number(b.dataset.pick)
-    picked=v
-    index=0
-    try{
-     localStorage.setItem(ANALOG_KEY,v<0?'default':String(v))
-     if(v>=0)localStorage.setItem(SHARED_KEY,String(v))
-    }catch{}
+    if(document.body.classList.contains('frog')){
+     frogPicked=v
+     index=0
+     try{localStorage.setItem(FROG_KEY,String(v))}catch{}
+    }else{
+     picked=v
+     index=0
+     try{
+      localStorage.setItem(ANALOG_KEY,v<0?'default':String(v))
+      if(v>=0)localStorage.setItem(SHARED_KEY,String(v))
+     }catch{}
+    }
     dialog.close()
     render()
     qs('.buddy')?.click()
@@ -184,11 +226,22 @@
   }
   function openPicker(){
    const d=ensurePicker()
-   const stationName=cast[speaker][0]
-   const stationImg=speaker?'<img src="figures/'+faces[speaker]+'.png" alt="'+stationName+'">':'<span class="bp-pam" aria-hidden="true">🚂</span>'
-   d.querySelector('.bp-grid').innerHTML=
-    '<button type="button" data-pick="-1" aria-pressed="'+(picked<0)+'">'+stationImg+'<b>本页默认</b><small>'+stationName+'</small></button>'+
-    buddies.map(([name,job],i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(picked===i)+'"><img src="study-stickers/'+(i+1)+'.svg?v=3" alt="'+name+'"><b>'+name+'</b><small>'+job+'</small></button>').join('')
+   const isFrog=document.body.classList.contains('frog')
+   d.classList.toggle('frog-mode',isFrog)
+   if(isFrog){
+    d.querySelector('#analog-pickhead').textContent='选择奶蛙搭子'
+    d.querySelector('.bp-note').textContent='奶蛙家族共 17 位成员，呱！切换后会同步到三门课的奶蛙版。'
+    d.querySelector('.bp-grid').innerHTML=
+     frogCast.map(([name,job],i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(frogPicked===i)+'"><img src="milk/'+String(i).padStart(2,'0')+'.webp" alt="'+name+'"><b>'+name+'</b><small>'+job+'</small></button>').join('')
+   }else{
+    d.querySelector('#analog-pickhead').textContent='选择刷题搭子'
+    d.querySelector('.bp-note').textContent='共 31 位刷题搭子，台词为模电复习原创编写；选「本页默认」可切回各车站原有角色。'
+    const stationName=cast[speaker][0]
+    const stationImg=speaker?'<img src="figures/'+faces[speaker]+'.png" alt="'+stationName+'">':'<span class="bp-pam" aria-hidden="true">🚂</span>'
+    d.querySelector('.bp-grid').innerHTML=
+     '<button type="button" data-pick="-1" aria-pressed="'+(picked<0)+'">'+stationImg+'<b>本页默认</b><small>'+stationName+'</small></button>'+
+     buddies.map(([name,job],i)=>'<button type="button" data-pick="'+i+'" aria-pressed="'+(picked===i)+'"><img src="study-stickers/'+(i+1)+'.svg?v=3" alt="'+name+'"><b>'+name+'</b><small>'+job+'</small></button>').join('')
+   }
    d.showModal()
    d.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'})
   }
