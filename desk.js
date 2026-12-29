@@ -85,8 +85,9 @@ function remember(q){
  write(lastKey,snapshot[lastKey])
 }
 const main=bank.filter(q=>q.m)
+const byId=new Map(bank.map(q=>[q.id,q]))
 let prevStationDone=local.filter(seen).length
-function refresh(){
+function refresh(repaint=true){
  if(page==='home'){
   const done=main.filter(seen).length
   $('#totalDone').textContent=done
@@ -135,7 +136,7 @@ function refresh(){
   const replay=$('[data-clear-station]')
   if(replay)replay.hidden=count<local.length
  }
- for(const bar of $$('.desk-tools'))paint(bar,bank.find(q=>q.id===bar.dataset.id))
+ if(repaint)for(const bar of $$('.desk-tools'))paint(bar,byId.get(bar.dataset.id))
 }
 const statusText=q=>result(q)==='review'?'待订正':result(q)==='done'?'已掌握':seen(q)?'看过':''
 
@@ -174,7 +175,7 @@ function install(container,q,where='prepend'){
    const flag=b.dataset.flag
    remember(q)
    saveEntry(q,flag==='star'?{star:!info(q).star}:{mark:result(q)===flag?'':flag})
-   refresh()
+   paint(bar,q);refresh(false)
   }
  }
  $('.copy-link',bar).onclick=async()=>{
@@ -184,8 +185,11 @@ function install(container,q,where='prepend'){
  }
  bar.addEventListener('input',ev=>{
   remember(q)
-  if(ev.target.matches('textarea'))saveEntry(q,{note:ev.target.value})
-  else saveEntry(q,{bits:$$('input',bar).reduce((sum,c,i)=>sum+(c.checked?1<<i:0),0)})
+  if(ev.target.matches('textarea')){
+   const hadNote=!!info(q).note
+   saveEntry(q,{note:ev.target.value})
+   if(hadNote===!!ev.target.value)return
+  }else saveEntry(q,{bits:$$('input',bar).reduce((sum,c,i)=>sum+(c.checked?1<<i:0),0)})
   paint(bar,q)
  })
  container[where](bar)
@@ -331,7 +335,7 @@ function observeReading(){
     p[key]=Array.from(seenIds)
     write(viewKey,p)
    }
-   sync();refresh()
+   sync();refresh(false)
   }
   details.addEventListener('toggle',trackRead)
   if(details.open)trackRead()
@@ -413,7 +417,8 @@ if(page==='home'){
    const p=read(viewKey)
    p['M'+local[0].m]=local.map(q=>q.id)
    write(viewKey,p)
-   sync();refresh()
+   snapshot[viewKey]=p
+   refresh(false)
   }
   $('#openAll').onclick=()=>{
    rows.forEach(d=>d.open=true)

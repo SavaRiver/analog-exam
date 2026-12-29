@@ -288,3 +288,7 @@ body[data-page] .desk-zoom{width:min(1140px,96vw);height:90vh;height:90dvh;backg
  body.frog[data-page=home] .frog-player{width:73px;height:98px;right:1px;top:8px}
  body[data-page=home] .gate .final-link strong{font-size:14px}
 }
+
+@media screen{
+ body[data-page=station] details.ans[open]>.ansbody{content-visibility:auto;contain-intrinsic-block-size:auto 430px}
+}

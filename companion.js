@@ -431,7 +431,8 @@
   el.className='hsr-clear'
   el.setAttribute('role','status')
   el.setAttribute('aria-live','polite')
-  const motes=Array.from({length:14},(_,i)=>{
+  const count=matchMedia('(prefers-reduced-motion: reduce)').matches?0:innerWidth<=840?7:14
+  const motes=Array.from({length:count},(_,i)=>{
    const x=18+((i*37)%64),y=12+((i*53)%76),sz=i%4===0?6:2.5+(i%3)*1.3
    const dx=((i%2?1:-1)*(6+(i*5)%14))+'px',dy=(-16-((i*7)%24))+'px'
    const del=(0.15+(i%7)*0.22).toFixed(2)+'s',dur=(3.0+(i%5)*0.35).toFixed(2)+'s'

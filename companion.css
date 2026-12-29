@@ -138,3 +138,7 @@ body[data-page=home].plain .subjects a:hover:not([aria-current]){background:#edf
  body[data-page].plain:not(.frog) .room details summary{position:static}
  body[data-page].plain:not(.frog) .room:has(.buddy-pick){display:flex}
 }
+
+@media (max-width:840px),(prefers-reduced-motion:reduce){
+ .hsr-clear{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#090c184a}
+}

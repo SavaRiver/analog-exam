@@ -79,7 +79,10 @@ async function check(){
   assert.equal(await p.locator('article .opt').count(),0)
   await p.goto('/probability.html#paper0')
   assert(!await p.locator('[data-clear-replay]').isVisible())
+  const numberStrip=await p.locator('.numbers').elementHandle()
   await click('#a1 [data-pick=A]')
+  assert(await numberStrip.evaluate(el=>el===document.querySelector('.numbers')))
+  assert(await p.locator('.numbers [data-jump=a1]').evaluate(el=>el.classList.contains('started')))
   await click('#a1 .solve')
   await click('#a1 .star')
   await p.fill('#a7 textarea','保留草稿')
@@ -121,6 +124,27 @@ async function check(){
    assert.equal(new Set(ids).size,5)
    await p.reload()
    assert.deepEqual(ids,await p.locator('article').evaluateAll(els=>els.map(el=>el.id)))
+  }
+  // Long papers must still support number jumps, small-screen sticky headers and printing.
+  await p.emulateMedia({reducedMotion:'no-preference'})
+  for(const course of ['probability','mayuan']){
+   await p.goto('/'+course+'.html#todo')
+   assert(await p.locator('#list.long-paper article').count()>100)
+   for(const index of [98,10]){
+    await p.locator('.numbers button').nth(index).click()
+    await p.evaluate(()=>new Promise(resolve=>{
+     let frames=6
+     requestAnimationFrame(function step(){if(--frames)requestAnimationFrame(step);else resolve()})
+    }))
+    const item=p.locator('article.q').nth(index)
+    const pos=await item.boundingBox(),header=await p.locator('.console').boundingBox()
+    assert(pos.y>=header.y+header.height-2&&pos.y<380,course+' jump to '+(index+1)+' covered')
+    assert.equal(await item.locator('[data-tex]').count(),0)
+   }
+   if(course==='probability'){
+    await p.evaluate(()=>window.dispatchEvent(new Event('beforeprint')))
+    assert.equal(await p.locator('.math-pending,.math-raw').count(),0)
+   }
   }
   assert.deepEqual(errors,[])
   console.log('Browser smoke checks passed for all pages, themes, companions, grading, reports, backups and quick sets.')

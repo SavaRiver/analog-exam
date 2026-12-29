@@ -133,3 +133,11 @@ body[data-course] .ticket:focus-within{outline-offset:3px}
 }
 body[data-course] :is(.q,.solution) :is(textarea,select,button):focus-visible{outline-color:#12679e}
 body[data-course] .console .numbers{scroll-padding-inline:4px}
+
+/* Use the last measured height when a card leaves the viewport. Keep print complete. */
+@media screen{
+ #list.long-paper>.q{content-visibility:auto;contain-intrinsic-block-size:auto 360px}
+ @media(max-width:840px){
+  #list.long-paper>.q{contain-intrinsic-block-size:auto 450px}
+ }
+}

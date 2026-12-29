@@ -17,7 +17,7 @@
   // Short, bounded bursts. Never keep detached quiz buttons or a permanent canvas.
   let sparks = []
   function scatter(el, big=false) {
-    if (!el || !canMove() || !Element.prototype.animate) return
+    if (!el || !canMove() || !Element.prototype.animate || !el.isConnected) return
     const box = el.getBoundingClientRect()
     if (!box.width || box.top>innerHeight || box.bottom<0) return
     const x = box.left+Math.min(box.width/2, big ? 28 : 92)
@@ -26,7 +26,7 @@
       ['#ed9b2c','#56af68','#ffca31'] : ['#ffb344','#62bccc','#dd7d68','#a48aea']
     for (const old of sparks) old.cancel()
     sparks = []
-    const count = big ? 12 : 8
+    const count = fine.matches ? (big ? 12 : 8) : 5
     for (let i=0;i<count;i++) {
       const angle = (i/count+.02)*2*Math.PI
       const distance = (big?48:34)+Math.random()*22
@@ -50,31 +50,13 @@
     }
   }
 
-  // The mascot already defines its original 'duang' keyframes on all station pages.
-  // Restart on each click, including Enter/Space routed through desk.js.
+  // Keep portraits stationary. Only the dialogue and short-lived sparks respond.
   const chibi=choose('#chibi')
-  if(chibi){
-    chibi.addEventListener('animationend', e=>{
-      if(e.target===chibi && e.animationName==='duang')chibi.classList.remove('talk')
-    })
-    chibi.addEventListener('click',()=>{
-      chibi.classList.remove('talk')
-      if(!canMove())return
-      void chibi.offsetWidth
-      chibi.classList.add('talk')
-      scatter(chibi,true)
-    })
-  }
+  chibi?.addEventListener('click',()=>scatter(chibi,true))
   const buddy=choose('.room .buddy')
   buddy?.addEventListener('click',()=>{
     scatter(buddy,true)
-    animate(buddy,[
-      {transform:'none'},{transform:'translateY(4px) scale(1.19,.78) rotate(-6deg)',offset:.18},
-      {transform:'translateY(-11px) scale(.88,1.18) rotate(6deg)',offset:.41},
-      {transform:'translateY(2px) scale(1.09,.91)',offset:.62},
-      {transform:'translateY(-3px) scale(.97,1.04)',offset:.79},{transform:'none'}
-    ],620)
-    animate(choose('.room-talk'),[{opacity:.4,translate:'0 4px'},{opacity:1,translate:'0 0'}],245)
+    animate(choose('.room-talk'),[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],185)
   })
 
   if (home) {
@@ -107,16 +89,18 @@
     sync()
 
     function pointer(el,move,leave) {
-      let frame
+      let frame=0,x,y
       el.addEventListener('pointermove',e=>{
         if(!fine.matches || !canMove() || e.pointerType==='touch')return
-        cancelAnimationFrame(frame)
+        x=e.clientX;y=e.clientY
+        if(frame)return
         frame=requestAnimationFrame(()=>{
+          frame=0
           const r=el.getBoundingClientRect()
-          move(e.clientX-r.left,e.clientY-r.top,r)
+          move(x-r.left,y-r.top,r)
         })
       },{passive:true})
-      el.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);leave?.()})
+      el.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);frame=0;leave?.()})
     }
     function parallax(x,y){
       orbit.style.setProperty('--orbit-x',x+'px')

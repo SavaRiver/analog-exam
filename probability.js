@@ -9,7 +9,7 @@ const kindOf=q=>q.kind||(q.options.length?'选择':q.pt===3?'填空':'解答')
 const quick=StudySession.quick('prob',all)
 const $=s=>document.querySelector(s),app=$('#app'),picker=$('#picker')
 const book=StudySession.open('sr_prob_tju_v1'),{state}=book
-const {dress,say,face,bounce,isFrog,activeCast,activeIdx}=StudySession.companions(()=>typeof probCast==='undefined'?null:probCast,picker,'prob')
+const {dress,say,face,acknowledge,isFrog,activeCast,activeIdx}=StudySession.companions(()=>typeof probCast==='undefined'?null:probCast,picker,'prob')
 let active=[],route='',tab='papers',prevMissing=-1,previewIdx=0,retry=new Set(),searchTerm=''
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let sparks=[]
@@ -43,17 +43,50 @@ const pad=n=>String(n).padStart(2,'0')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const letters='ABCD'
 function save(q,remember=true){book.save(q.id,remember)}
-function formula(v){
- if(!window.katex)return '<span class="math-pending" data-tex="'+esc(v)+'">'+esc(v)+'</span>'
- try{return katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false})}
- catch{return '<code class="math-raw">'+esc(v)+'</code>'}
+const texCache=new Map()
+function formula(v,defer=false){
+ if(defer||!window.katex)return '<span class="math-pending" data-tex="'+esc(v)+'">'+esc(v)+'</span>'
+ if(texCache.has(v))return texCache.get(v)
+ try{
+  const html=katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false})
+  if(texCache.size>=320)texCache.delete(texCache.keys().next().value)
+  texCache.set(v,html)
+  return html
+ }catch{return '<code class="math-raw">'+esc(v)+'</code>'}
 }
-function math(s){return s.split('$').map((v,i)=>i%2?formula(v):esc(v)).join('')}
+function math(s,defer=false){return s.split('$').map((v,i)=>i%2?formula(v,defer):esc(v)).join('')}
+// Typeset nearby questions first. Leave controls, drafts and selection untouched.
+let near
+function typeset(card){
+ if(!card?.isConnected||!window.katex)return
+ near?.unobserve(card)
+ for(const el of card.querySelectorAll('[data-tex]'))el.outerHTML=formula(el.dataset.tex)
+}
+function typesetAll(){
+ if(!window.katex)return
+ near?.disconnect()
+ for(const el of app.querySelectorAll('[data-tex]'))el.outerHTML=formula(el.dataset.tex)
+}
+function loadMath(){
+ if(!window.katex||!app.querySelector('[data-tex]'))return
+ if(active.length<=24||!window.IntersectionObserver)return typesetAll()
+ near?.disconnect()
+ near=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting)typeset(entry.target)
+ },{rootMargin:'1250px 0px'})
+ for(const card of app.querySelectorAll('article.q')){
+  if(!card.querySelector('[data-tex]'))continue
+  if(card.contains(document.activeElement))typeset(card)
+  else near.observe(card)
+ }
+}
+app.addEventListener('study:jump',e=>typeset(e.target))
+addEventListener('beforeprint',typesetAll)
 window.probRelayoutMath=()=>{
  if(!window.katex)return
  const anchor=document.activeElement?.closest('article')||document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('article')
  const y=anchor?.getBoundingClientRect().top
- for(const el of document.querySelectorAll('[data-tex]'))el.outerHTML=formula(el.dataset.tex)
+ loadMath()
  if(anchor)scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'})
 }
 const mathAlert=$('#formula-warning')
@@ -103,9 +136,9 @@ function cards(){
  }).join('')+'</div>'
 }
 function article(q,i){
- const kind=kindOf(q)
- return '<article class="q" id="'+q.id+'"><div class="row"><b>'+pad(i+1)+'　'+kind+' · '+q.pt+' 分</b><span>'+(route.startsWith('paper')?'':probPapers[q.p].name+'　')+'原题 '+q.num+'</span>'+StudySession.copyIcon+'<button class="star" data-act="star" aria-label="收藏第 '+(i+1)+' 题"></button></div><p>'+math(q.body)+'</p>'+
- (q.options.length?'<div class="opts">'+q.options.map((o,j)=>'<button class="opt" data-pick="'+letters[j]+'"><b>'+letters[j]+'</b><span>'+math(o)+'</span></button>').join('')+'</div>':'<textarea maxlength="6000" aria-label="第 '+(i+1)+' 题草稿" rows="'+(kind==='填空'?2:4)+'" placeholder="写下答案或思路，也可以在纸上作答。"></textarea>')+
+ const kind=kindOf(q),defer=active.length>24&&i>=4&&!!window.IntersectionObserver
+ return '<article class="q" id="'+q.id+'"><div class="row"><b>'+pad(i+1)+'　'+kind+' · '+q.pt+' 分</b><span>'+(route.startsWith('paper')?'':probPapers[q.p].name+'　')+'原题 '+q.num+'</span>'+StudySession.copyIcon+'<button class="star" data-act="star" aria-label="收藏第 '+(i+1)+' 题"></button></div><p>'+math(q.body,defer)+'</p>'+
+ (q.options.length?'<div class="opts">'+q.options.map((o,j)=>'<button class="opt" data-pick="'+letters[j]+'"><b>'+letters[j]+'</b><span>'+math(o,defer)+'</span></button>').join('')+'</div>':'<textarea maxlength="6000" aria-label="第 '+(i+1)+' 题草稿" rows="'+(kind==='填空'?2:4)+'" placeholder="写下答案或思路，也可以在纸上作答。"></textarea>')+
  '<div class="marks"><button class="solve" data-act="show" aria-expanded="false">'+(q.options.length?'核对答案':'查看解析')+'</button><button data-act="good">做对了</button><button data-act="bad">加入错题</button><button class="reset" data-act="reset">重做</button></div><div class="solution" hidden></div></article>'
 }
 function paint(q){
@@ -159,6 +192,7 @@ function panel(){
 }
 const jump=StudySession.jump
 function render(){
+ near?.disconnect()
  const [r,param]=location.hash.slice(1).split('/')
  route=r
  let title='',pm=r.match(/^paper(\d+)$/),um=r.match(/^unit(\d+)$/)
@@ -191,6 +225,7 @@ function render(){
  if(active.length){
   active.forEach(q=>{StudySession.maskDraft(document.getElementById(q.id),q,state[q.id]||{},retry.has(q.id));paint(q)})
   panel()
+  if(active.length>24)loadMath()
   say(r==='wrong'?6:2)
  }
  scrollTo(0,0)
@@ -201,7 +236,10 @@ app.addEventListener('input',e=>{
  const q=active.find(q=>q.id===e.target.closest('article').id)
  ;(state[q.id]??={}).draft=e.target.value
  if(route==='quick'&&(retry.has(q.id)||quick.graded(q))){retry.delete(q.id);quick.update(q.id,false);panel()}
- save(q);paint(q);StudySession.markDraft(q,e.target.value)
+ save(q)
+ const el=e.target.closest('article'),s=state[q.id]
+ el.querySelector('.reset').hidden=!(s.draft||s.mark||!el.querySelector('.solution').hidden)
+ StudySession.markDraft(q,e.target.value)
 })
 app.addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -245,7 +283,8 @@ app.addEventListener('click',e=>{
    if(s.pick&&!retry.has(q.id))grade(q,s.pick===q.ans?q.pt:0)
    const rcode=retry.has(q.id)?5:s.mark==='good'?3:s.mark==='bad'?4:5
    sol.innerHTML='<div class="row"><b>'+units[q.unit]+'　/　'+math(q.title)+'</b></div><strong>参考答案　'+math(q.ans)+'</strong><ol>'+q.steps.map((v,i)=>'<li '+(i?'hidden':'')+'>'+math(v)+'</li>').join('')+'</ol>'+(q.steps.length>1?'<button class="step" data-act="more">下一步 ↓</button> <button class="step" data-act="all">展开全部</button>':'')+react(rcode)
-   bounce(sol.querySelector('.reaction img'))
+   const img=sol.querySelector('.reaction img')
+   requestAnimationFrame(()=>{if(img?.isConnected)acknowledge(img)})
   }
  }
  if(d.act==='more'||d.act==='all'){

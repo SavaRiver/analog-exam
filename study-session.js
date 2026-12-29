@@ -51,33 +51,48 @@ window.StudySession=(()=>{
 
  // Keep the current number visible without moving the page or resetting the answer sheet.
  let config,current='',pending=false
+ const compact=matchMedia('(max-width:840px)')
  function follow(id,center=false){
-  const b=document.querySelector('.numbers [data-jump="'+id+'"]')
-  if(!b)return
-  const old=$('.numbers [aria-current]')
-  if(old===b&&!center)return
-  old?.removeAttribute('aria-current')
+  const b=config?.buttons.get(id)
+  if(!b||!center&&current===id&&b.hasAttribute('aria-current'))return
+  const a=b.parentElement,r=b.getBoundingClientRect(),v=a.getBoundingClientRect()
+  const left=a.scrollLeft+(r.left+r.width/2-(v.left+v.right)/2)
+  const top=a.scrollTop+(r.top+r.height/2-(v.top+v.bottom)/2)
+  config.buttons.get(current)?.removeAttribute('aria-current')
   current=id
   b.setAttribute('aria-current','step')
-  const a=b.parentElement,r=b.getBoundingClientRect(),v=a.getBoundingClientRect()
-  if(center||r.left<v.left||r.right>v.right)a.scrollLeft+=r.left+r.width/2-(v.left+v.right)/2
-  if(center||r.top<v.top||r.bottom>v.bottom)a.scrollTop+=r.top+r.height/2-(v.top+v.bottom)/2
+  if(center||r.left<v.left||r.right>v.right)a.scrollLeft=left
+  if(center||r.top<v.top||r.bottom>v.bottom)a.scrollTop=top
  }
  function jump(id){
   const target=document.getElementById(id)
   if(!target||!target.matches('#list article'))return
+  target.dispatchEvent(new Event('study:jump',{bubbles:true}))
   target.scrollIntoView({block:'start',behavior:'instant'})
   target.tabIndex=-1
   target.focus({preventScroll:true})
   follow(id,true)
+  // Resolve an offscreen card's estimated height without fighting a new gesture.
+  if(!target.parentElement.classList.contains('long-paper'))return
+  const top=target.getBoundingClientRect().top
+  let frames=3
+  const start=interaction
+  requestAnimationFrame(function align(){
+   if(start!==interaction||target!==document.activeElement||!target.isConnected)return
+   const delta=target.getBoundingClientRect().top-top
+   if(Math.abs(delta)>1)scrollBy({top:delta,behavior:'instant'})
+   if(--frames)requestAnimationFrame(align)
+  })
  }
+ let interaction=0
+ for(const type of ['pointerdown','wheel','touchmove','keydown'])addEventListener(type,()=>interaction++,{passive:true})
  function track(){
-  if(pending||!config||!$('.console'))return
+  if(pending||!config?.panel.isConnected)return
   pending=true
   requestAnimationFrame(()=>{
    pending=false
-   if(!config||!$('.console'))return
-   const y=matchMedia('(max-width:840px)').matches?Math.max($('.console').getBoundingClientRect().bottom+32,innerHeight*.29):innerHeight*.28
+   if(!config?.panel.isConnected)return
+   const y=compact.matches?Math.max(config.panel.getBoundingClientRect().bottom+32,innerHeight*.29):innerHeight*.28
    let lo=0,hi=config.rows.length-1
    while(lo<hi){
     const mid=(lo+hi)>>1
@@ -90,29 +105,47 @@ window.StudySession=(()=>{
  }
  addEventListener('scroll',track,{passive:true})
  addEventListener('resize',track)
+ function setText(el,text){if(el.textContent!==text)el.textContent=text}
+ function numberStatus(b,status){
+  if(b.className===status&&b.title)return
+  const title=status==='good'?'已掌握':status==='bad'?'待复习':status==='started'?'已作答未评':'未作答'
+  b.className=status
+  b.title=title
+  b.setAttribute('aria-label','第 '+b.textContent+' 题，'+title)
+ }
  function sheet(rows,state,units,{score=false}={}){
   const panel=$('.console')
   if(!panel)return
-  const graded=q=>state[q.id]?.mark
-  const pts=q=>graded(q)==='good'?q.pt:graded(q)==='bad'?state[q.id].score||0:0
-  const bad=rows.filter(q=>graded(q)==='bad').length
-  const miss=rows.filter(q=>!graded(q)).length
-  const n=rows.length-miss,points=rows.reduce((s,q)=>s+pts(q),0),max=rows.reduce((s,q)=>s+q.pt,0)
-  const prev=panel.querySelector('.numbers')
-  const pos=prev?[prev.scrollLeft,prev.scrollTop]:[0,0]
-  config={rows,state,units,score,points,max}
-  const summary=score?'得分 '+points+' / '+max+'　':''
-  panel.innerHTML='<div class="progress-head"><h3 aria-live="polite">已评 '+n+'/'+rows.length+'　漏 '+miss+'</h3><button class="report-link" data-report>查漏报告</button></div>'+
-   '<div class="tiny">'+summary+'待复习 '+bad+'</div><span class="bar"><i style="width:'+100*n/rows.length+'%"></i></span>'+
-   '<div class="numbers">'+rows.map((q,i)=>{
-    const m=graded(q),a=state[q.id],started=!m&&(a?.pick||a?.draft?.trim())
-    const info=m==='good'?'已掌握':m==='bad'?'待复习':started?'已作答未评':'未作答'
-    return '<button class="'+(m==='bad'||m==='good'?m:started?'started':'')+'" data-jump="'+q.id+'" aria-label="第 '+(i+1)+' 题，'+info+'" title="'+info+'">'+(i+1)+'</button>'
-   }).join('')+'</div><div class="legend tiny">绿色已掌握，橙色待复习。<br>蓝点表示已作答，仍需核对。</div>'+
-   '<button class="goto" data-next '+(miss||bad?'':'disabled')+'>'+(miss?'定位未做 ↓':bad?'定位待复习 ↓':'全部掌握 ✓')+'</button>'
-  const list=panel.querySelector('.numbers')
-  list.scrollLeft=pos[0];list.scrollTop=pos[1]
-  if(current)follow(current)
+  // Keep the same controls and their focus/scroll positions throughout an attempt.
+  if(config?.panel!==panel||config.rows!==rows){
+   $('#list')?.classList.toggle('long-paper',rows.length>24)
+   panel.innerHTML='<div class="progress-head"><h3 aria-live="polite"></h3><button class="report-link" data-report>查漏报告</button></div>'+
+    '<div class="tiny"></div><span class="bar"><i></i></span>'+
+    '<div class="numbers">'+rows.map((q,i)=>'<button data-jump="'+q.id+'">'+(i+1)+'</button>').join('')+'</div>'+
+    '<div class="legend tiny">绿色已掌握，橙色待复习。<br>蓝点表示已作答，仍需核对。</div><button class="goto" data-next></button>'
+   const buttons=new Map(Array.from(panel.querySelectorAll('[data-jump]'),b=>[b.dataset.jump,b]))
+   current=''
+   config={panel,buttons,rows,units,score,max:rows.reduce((s,q)=>s+q.pt,0),
+     count:panel.querySelector('h3'),summary:panel.querySelector('.tiny'),bar:panel.querySelector('.bar i'),next:panel.querySelector('[data-next]')}
+  }
+  const c=config
+  c.state=state
+  let miss=0,bad=0,points=0
+  for(const q of rows){
+   const a=state[q.id],m=a?.mark
+   if(m==='good')points+=q.pt
+   else if(m==='bad'){bad++;points+=a.score||0}
+   else miss++
+   numberStatus(c.buttons.get(q.id),m==='good'||m==='bad'?m:a?.pick||a?.draft?.trim()?'started':'')
+  }
+  const n=rows.length-miss
+  setText(c.count,'已评 '+n+'/'+rows.length+'　漏 '+miss)
+  setText(c.summary,(score?'得分 '+points+' / '+c.max+'　':'')+'待复习 '+bad)
+  if(n!==c.n){c.bar.style.width=100*n/rows.length+'%';c.n=n}
+  c.points=points
+  const disabled=!miss&&!bad
+  if(c.next.disabled!==disabled)c.next.disabled=disabled
+  setText(c.next,miss?'定位未做 ↓':bad?'定位待复习 ↓':'全部掌握 ✓')
   track()
  }
  function next(){
@@ -197,7 +230,7 @@ window.StudySession=(()=>{
   addEventListener('study:room',sync)
   addEventListener('study:cast',sync)
  }
- addEventListener('hashchange',()=>{current='';document.querySelector('.paper-report[open]')?.close()})
+ addEventListener('hashchange',()=>{config=null;current='';document.querySelector('.paper-report[open]')?.close()})
  addEventListener('keydown',e=>{
   if(e.key!=='/'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.closest('textarea,input,select,[contenteditable]')||$('dialog[open]'))return
   const button=$('[data-tab=search]')
@@ -259,11 +292,8 @@ window.StudySession=(()=>{
   t.placeholder='先独立重做。输入新草稿会替换本机旧稿。'
  }
  function markDraft(q,value){
-  const n=document.querySelector('[data-jump="'+q.id+'"]')
-  if(!n||n.matches('.bad,.good'))return
-  n.classList.toggle('started',!!value.trim())
-  n.title=value.trim()?'已作答未评':'未作答'
-  n.setAttribute('aria-label','第 '+n.textContent+' 题，'+n.title)
+  const n=config?.buttons.get(q.id)
+  if(n&&!n.matches('.bad,.good'))numberStatus(n,value.trim()?'started':'')
  }
  // Optional art and dialogue can arrive after the question bank.
  function companions(getCast,picker,course){
@@ -310,10 +340,7 @@ window.StudySession=(()=>{
    if($('.room .switch'))$('.room .switch').textContent=frog()?'换奶蛙':'换搭子'
    say(2)
   }
-  function bounce(el){
-   if(!el?.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-   el.getAnimations().forEach(a=>a.cancel())
-   el.animate([{transform:'scale(1)'},{transform:'translateY(4px) scale(1.12,.84)'},{transform:'translateY(-9px) scale(.93,1.11) rotate(-5deg)'},{transform:'translateY(1px) scale(1.04,.97)'},{transform:'scale(1)'}],{duration:530,easing:'ease-out'})
+  function acknowledge(el){
    if(course==='prob')window.studySparkle?.(el)
   }
   function choose(){
@@ -336,7 +363,7 @@ window.StudySession=(()=>{
      const line=b.nextElementSibling
      line.textContent=c[line.textContent===c[6]?5:6]
     }else say([6,5,2][tip++%3])
-    bounce(b.querySelector('img'))
+    acknowledge(b.querySelector('img'))
    }
    if(b.dataset.person===undefined||!picker.contains(b))return
    const v=Number(b.dataset.person)
@@ -346,10 +373,10 @@ window.StudySession=(()=>{
    try{localStorage.setItem(frog()?'sr_frog_buddy_v1':'sr_study_buddy_v1',String(v))}catch{}
    if(changed)window.dispatchEvent(new Event('study:buddy'))
    picker.close();dress()
-   bounce($('.hero-face img')||$('.talk img'))
+   acknowledge($('.hero-face img')||$('.talk img'))
   })
   bindBuddy(()=>{index=read();dress()},picker)
-  return {dress,say,face,bounce,isFrog:frog,activeCast:cast,activeIdx:indexNow}
+  return {dress,say,face,acknowledge,isFrog:frog,activeCast:cast,activeIdx:indexNow}
  }
  return {open,companions,search,jump,report,next,sheet,copyIcon,quick,maskDraft,markDraft}
 })()
