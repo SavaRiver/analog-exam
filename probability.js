@@ -20,7 +20,7 @@ function readBuddy(){
  return 0
 }
 let person=readBuddy()
-const portrait=i=>'study-stickers/'+(i+1)+'.svg'
+const portrait=i=>'study-stickers/'+(i+1)+'.svg?v=2'
 const face=(i=person)=>`<img src="${portrait(i)}" alt="${cast[i][0]}">`
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let sparks=[]

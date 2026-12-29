@@ -21,7 +21,7 @@ const total=(list,field)=>list.reduce((n,q)=>n+(field?entry(q).score||0:q.pt),0)
 const progress=list=>`<span class="bar"><i style="width:${100*done(list)/(list.length||1)}%"></i></span>`
 function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{$('#warn').hidden=false}}
 let active=[],route='',view='papers',tip=0,person=cast[data.person]?data.person:0,prevMiss=-1,previewIdx=0
-const portrait=i=>'study-stickers/'+(i+1)+'.svg'
+const portrait=i=>'study-stickers/'+(i+1)+'.svg?v=2'
 const face=(i=person)=>`<img src="${portrait(i)}" alt="${cast[i][0]}">`
 const room=$('.room')
 room.querySelector('details').insertAdjacentHTML('beforebegin',`<button class="talk" data-speak aria-label="点击换一句台词"></button><div class="speech" aria-live="polite"><strong></strong><span></span></div><button class="switch" data-cast>换搭子</button>`)

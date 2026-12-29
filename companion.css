@@ -2,8 +2,9 @@
 body.frog .room{background:#fffef6;border-color:#c8cea6}
 .room .buddy{display:flex;align-items:center;justify-content:center;width:45px;height:45px;padding:0;flex:none;box-shadow:none;background:#fff2df;border-radius:50%;border:0;cursor:pointer;overflow:hidden}
 .room .buddy img,.room .buddy svg{width:42px;max-width:none;object-fit:contain;height:42px}
-.room.has-sticker .buddy{background:#fffcf3;border:1.5px solid #f0cf92}
-.room.has-sticker .buddy img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.room.has-sticker .buddy{width:58px;height:58px;background:transparent;border:0;border-radius:0;overflow:visible;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
+.room.has-sticker .buddy:hover{box-shadow:none;filter:drop-shadow(0 0 10px rgba(246,204,118,.75))}
+.room.has-sticker .buddy img{width:100%;height:100%;object-fit:contain;border-radius:0}
 .room .buddy [hidden]{display:none}
 .room .buddy:hover{box-shadow:0 0 0 2px #eba364}
 .room .room-talk{flex:1;min-width:0}
@@ -14,8 +15,8 @@ body.frog .room{background:#fffef6;border-color:#c8cea6}
 body:is([data-page=station],[data-page=home]):not(.plain) .room .buddy-pick{background:#23324d;border-color:#ffdd9e66;color:#ffdd9e}
 body:is([data-page=station],[data-page=home]):not(.plain) .room .buddy-pick:hover{background:#2e4163;border-color:#ffdd9e}
 body:is(.plain,.frog) .room .buddy-pick{display:none}
-.mascot .chibi-wrap.custom-buddy{width:76px;height:76px;border-radius:50%;overflow:hidden;background:#fffcf3;border:2.5px solid #f0cf92;box-shadow:0 6px 18px #18263a38;filter:none}
-.mascot .chibi-wrap.custom-buddy .chibi-img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mascot .chibi-wrap.custom-buddy,body[data-page] .mascot .chibi-wrap.custom-buddy{width:104px;height:104px;border-radius:0;overflow:visible;background:transparent;border:0;box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.36))}
+.mascot .chibi-wrap.custom-buddy .chibi-img{width:100%;height:100%;object-fit:contain;border-radius:0}
 .room details{display:block;position:static;padding:0;margin:0;box-shadow:none;background:none;border:0}
 .room details summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;font:500 12px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:0;padding:9px;color:#626470;background:#f4f4f3;border-radius:10px;box-shadow:none;border:none;white-space:nowrap}
 .room summary::-webkit-details-marker{display:none}
@@ -36,7 +37,7 @@ dialog.buddy-picker form button{font:26px/36px system-ui;width:36px;height:36px;
 dialog.buddy-picker .bp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
 dialog.buddy-picker .bp-grid button{border:1px solid #ffe4b735;border-radius:14px;display:flex;align-items:center;justify-content:flex-start;flex-direction:column;padding:10px 3px;background:#ffffff08;color:#fff9ec;cursor:pointer;font:inherit;transition:background .15s,border-color .15s}
 dialog.buddy-picker .bp-grid button:is(:hover,[aria-pressed=true]){border-color:#ffdd9e;background:#59394d}
-dialog.buddy-picker .bp-grid img,.bp-pam{width:68px;height:68px;object-fit:cover;border-radius:50%;background:#fffef9;display:grid;place-items:center;font-size:30px}
+dialog.buddy-picker .bp-grid img,.bp-pam{width:78px;height:78px;object-fit:contain;border-radius:0;background:transparent;display:grid;place-items:center;font-size:32px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 dialog.buddy-picker .bp-grid b{margin-top:5px;font-size:13.5px}
 dialog.buddy-picker .bp-grid small{color:#ebd9c8;font-size:11.5px;text-align:center}
 dialog.buddy-picker .bp-note{color:#d5d8e6;font-size:13.5px;margin:14px 0 0}
@@ -46,18 +47,20 @@ dialog.buddy-picker .bp-note{color:#d5d8e6;font-size:13.5px;margin:14px 0 0}
  .room{padding:9px 11px;gap:9px;align-items:flex-start;font-size:13px}
  .room .buddy{width:36px;height:36px}
  .room .buddy img,.room .buddy svg{width:35px;height:35px}
+ .room.has-sticker .buddy{width:46px;height:46px}
  .room.has-sticker .buddy img{width:100%;height:100%}
  .room .room-talk b{display:block;line-height:24px;margin:0 115px 4px 0}
  .room details summary{position:absolute;top:7px;right:9px;font-size:11.5px;padding:5px 8px}
- .room:has(.buddy-pick){display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 9px;align-items:start}
+ .room:has(.buddy-pick){display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 9px;align-items:center}
  .room:has(.buddy-pick) .buddy{grid-row:1/3;grid-column:1}
  .room:has(.buddy-pick) .room-talk{grid-row:1/3;grid-column:2}
  .room:has(.buddy-pick) .room-talk b{margin:0 0 2px 0;line-height:22px}
  .room:has(.buddy-pick) details{grid-row:1;grid-column:3;justify-self:end}
  .room:has(.buddy-pick) details summary{position:static}
  .room:has(.buddy-pick) .buddy-pick{grid-row:2;grid-column:3;justify-self:end;font-size:11.5px;padding:4px 9px}
+ body[data-page] .mascot .chibi-wrap.custom-buddy{width:84px;height:84px}
  dialog.buddy-picker .bp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- dialog.buddy-picker .bp-grid img,.bp-pam{width:54px;height:54px}
+ dialog.buddy-picker .bp-grid img,.bp-pam{width:62px;height:62px}
 }
 @media(max-width:520px){
  dialog.buddy-picker{padding:0 12px 14px}
