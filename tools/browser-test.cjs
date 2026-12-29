@@ -8,12 +8,13 @@ async function check(){
  try{
   const ctx=await browser.newContext({baseURL:'http://localhost/',reducedMotion:'reduce',viewport:{width:375,height:812}})
   ctx.setDefaultTimeout(6000)
-  const errors=[]
+  const errors=[],delays=new Map()
   ctx.on('weberror',e=>errors.push(e.error().message))
   await ctx.addInitScript(()=>{if(location.origin==='http://localhost')localStorage.setItem('sr_room_off_v1','1')})
-  await ctx.route('**/*',route=>{
+  await ctx.route('**/*',async route=>{
    const u=new URL(route.request().url())
    if(u.origin!=='http://localhost')return route.abort()
+   if(delays.has(u.pathname))await delays.get(u.pathname)
    const file=path.resolve(root,decodeURIComponent(u.pathname.slice(1)||'index.html'))
    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){
     errors.push('Missing '+u.pathname)
@@ -50,9 +51,25 @@ async function check(){
   await click('nav a[href*="index.html"]')
   assert.equal(await p.locator('.room-talk b').textContent(),'奶猫')
   await click('[data-mode=star]')
-  await click('.zone')
+  // Simulate opening a chapter before either its reading tools or companions are ready.
+  const desk=Promise.withResolvers(),room=Promise.withResolvers()
+  delays.set('/desk.js',desk.promise)
+  delays.set('/companion.js',room.promise)
+  await p.locator('.zone').first().click({noWaitAfter:true})
+  await p.waitForSelector('details.ans',{state:'attached'})
   await click('#openAll')
+  assert.equal(await p.locator('details.ans[open]').count(),16)
+  assert.equal(await p.locator('.desk-nav').count(),0)
+  await click('#closeAll')
+  assert.equal(await p.locator('details.ans[open]').count(),0)
+  desk.resolve()
+  await p.waitForSelector('.desk-nav')
+  assert.equal(await p.locator('#zdone').textContent(),'16')
+  assert.equal(await p.locator('details.ans[open]').count(),0)
+  room.resolve()
+  delays.clear()
   await p.waitForSelector('.hsr-clear')
+  assert.equal(await p.locator('.hsr-clear').count(),1)
   await p.keyboard.press('Escape')
   await p.goto('/probability.html')
   await click('[data-tab=kinds]')

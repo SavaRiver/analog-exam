@@ -1,4 +1,10 @@
 (() => {
+// The companion script loads after the question bank. Keep fast completions until it is ready.
+window.showMissionClear ??= function pendingClear(spec){
+  window.addEventListener('study:room',()=>{
+    if(window.showMissionClear!==pendingClear)window.showMissionClear?.(spec)
+  },{once:true})
+}
 const key = 'sr_view_mode'
 const modes = {star:'星穹版', plain:'正常版', frog:'奶蛙版'}
 const root = document.documentElement

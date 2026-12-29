@@ -50,7 +50,10 @@ function sync(){
 }
 sync()
 const info=q=>snapshot[studyKey][q.id]||{}
-const link=q=>q.file+'#'+q.anchor
+const link=q=>{
+ const target=page==='home'&&q.m?$('.zone[data-mid="M'+q.m+'"]')?.getAttribute('href'):null
+ return (target||q.file)+'#'+q.anchor
+}
 const auto=q=>q.type==='互动'||q.type==='期末A卷'
 const label=q=>q.m?(q.type==='真题'?'#'+q.id+' · ':q.type==='教材'?'':q.id+' · ')+q.label:q.label
 const checks=q=>q.check?.split('|')||[]
@@ -316,8 +319,9 @@ function observeReading(){
   const card=document.getElementById(q.anchor)
   install(card,q,'append')
   card.addEventListener('focusin',()=>remember(q))
-  $('details',card).addEventListener('toggle',e=>{
-   if(!e.target.open)return
+  const details=$('details',card)
+  const trackRead=()=>{
+   if(!details.open)return
    if(q.m){
     if(seen(q))return
     const p=read(viewKey),key='M'+q.m
@@ -328,7 +332,9 @@ function observeReading(){
     write(viewKey,p)
    }
    sync();refresh()
-  })
+  }
+  details.addEventListener('toggle',trackRead)
+  if(details.open)trackRead()
  }
  addEventListener('hashchange',goHash)
  if(location.hash)requestAnimationFrame(goHash)
@@ -402,15 +408,23 @@ if(page==='home'){
    nav.append(replay)
   }
   $('.track').after(nav)
-  const rows=$$('details.ans')
-  $('#openAll').onclick=()=>{
-   const p=read(viewKey),id='M'+local[0].m
-   p[id]=local.map(q=>q.id)
+  const rows=$$('details.ans'),early=$('.track').dataset
+  const markAll=()=>{
+   const p=read(viewKey)
+   p['M'+local[0].m]=local.map(q=>q.id)
    write(viewKey,p)
-   rows.forEach(d=>d.open=true)
    sync();refresh()
   }
+  $('#openAll').onclick=()=>{
+   rows.forEach(d=>d.open=true)
+   markAll()
+  }
   $('#closeAll').onclick=()=>rows.forEach(d=>d.open=false)
+  // The user may have expanded, collapsed or adjusted individual cards while loading.
+  if(early.expanded!==undefined){
+   if(early.expandPending==='yes')rows.slice(Number(early.expanded)).forEach(d=>d.open=true)
+   markAll()
+  }
   setupZoom()
  }else{
   const target=$('nav')||$('header')||$('h1')
