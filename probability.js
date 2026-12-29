@@ -133,8 +133,9 @@ function save(q){
  try{localStorage.setItem(key,JSON.stringify(state));localStorage.setItem(key+'_last',last)}catch{$('#warn').hidden=false}
 }
 function math(s){
- return s.split('$').map((v,i)=>i%2?katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false}):v.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('')
+ return s.split('$').map((v,i)=>i%2?(window.katex?katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false}):esc(v)):v.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('')
 }
+window.probRelayoutMath=()=>{if(active.length)render()}
 function react(n){
  const c=activeCast(),idx=activeIdx()
  return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(c[idx][n])}</span></div>`
