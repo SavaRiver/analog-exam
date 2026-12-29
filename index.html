@@ -177,7 +177,13 @@ body.plain .mock-link{background:var(--accent);border-radius:9px}
 <script defer src="presence.js?v=2"></script>
 <link rel="stylesheet" href="journey.css?v=1">
 <script defer src="journey.js?v=1"></script>
-</head><body data-page="home" style="--ink:#2e1c18;--accent:#b5562e;--accent2:#f3c27a;--bg1:#fdf3ea;--bg2:#f7e0cc;--card:#fffdf9;--line:#ecd2b8;--pat:url(figures/c1af1772b3a7d47c.svg);">
+<style>
+.subjects{display:flex;align-items:center;background:#0d192cd9;border:1px solid #ffd88b55;border-radius:13px;gap:5px;padding:4px;margin:0 0 16px}
+.subjects a{flex:1;text-align:center;font:bold 15px/40px "Microsoft YaHei",sans-serif;color:#d2e1f5;border-radius:9px}
+.subjects a:hover{background:#ffffff18}
+.subjects a[aria-current]{color:#2d251d;background:linear-gradient(108deg,#ffedbd,#eabd74)}
+@media(max-width:600px){.subjects a{font-size:14px;line-height:36px}}
+</style></head><body data-page="home" style="--ink:#2e1c18;--accent:#b5562e;--accent2:#f3c27a;--bg1:#fdf3ea;--bg2:#f7e0cc;--card:#fffdf9;--line:#ecd2b8;--pat:url(figures/c1af1772b3a7d47c.svg);">
 <script>try{const view=localStorage.getItem('sr_view_mode');if(view==='frog'||view==='plain')document.body.classList.add(view,'plain')}catch{}</script>
 
 
@@ -205,6 +211,7 @@ body.plain .mock-link{background:var(--accent);border-radius:9px}
 
 <div class="wrap">
   <div class="topbar"><a class="desk-brand" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 1L22 14 35 18 22 22 18 35 14 22 1 18 14 14Z"/><circle cx="29" cy="7" r="3"/></svg>模电刷题站</a></div>
+  <nav class="subjects" aria-label="课程"><a aria-current="page" href="index.html">模拟电子技术</a><a href="probability.html">概率论与数理统计</a></nav>
   <section class="hero">
     <div class="orbit" aria-hidden="true">
       <svg class="night-ride" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 276" fill="none">
