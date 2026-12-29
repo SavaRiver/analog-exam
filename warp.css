@@ -1,0 +1,128 @@
+/* 星穹成就与跃迁系统（纯站内复习激励玩具） */
+.warp-fab{position:fixed;left:16px;bottom:16px;z-index:68;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;border:1px solid #f2cf8488;background:linear-gradient(110deg,#1a243ef2,#10182cf5);color:#f7dca0;font:700 13px/1 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(4,8,20,.38);transition:transform .16s,border-color .16s,box-shadow .16s}
+.warp-fab.above-fb{bottom:58px}
+.warp-fab:hover{transform:translateY(-2px);border-color:#ffe5a3;box-shadow:0 8px 24px rgba(244,210,122,.24)}
+.warp-fab .wf-star{color:#ffe18c;font-size:15px}
+.warp-fab .wf-dot{width:8px;height:8px;border-radius:50%;background:#ff6b57;box-shadow:0 0 8px #ff6b57;display:none}
+.warp-fab.has-claim .wf-dot{display:inline-block}
+body.plain .warp-fab{display:none}
+
+.warp-toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-16px);z-index:9998;display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:14px;border:1px solid #f4d382aa;background:linear-gradient(105deg,#1d223bf2,#121629f5);color:#fff8e6;box-shadow:0 12px 34px rgba(0,0,0,.48),0 0 18px rgba(245,212,126,.22);font:13.5px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;opacity:0;pointer-events:none;transition:opacity .32s,transform .35s cubic-bezier(.16,.84,.28,1);max-width:min(420px,92vw)}
+.warp-toast.show{opacity:1;transform:translate(-50%,0)}
+.warp-toast .wt-ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe9a8,#c89238);color:#1f160b;font-size:17px;flex:none}
+.warp-toast b{display:block;color:#f7d882;font-size:14px}
+.warp-toast small{color:#d8e2f2;font-size:12px}
+
+dialog.warp-modal{width:min(900px,95vw);max-height:90dvh;max-width:96vw;padding:0;border-radius:20px;border:1px solid #f2cf8488;background:#0e1629;color:#f6f8fc;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;box-shadow:0 24px 70px rgba(0,0,0,.65);overflow:hidden;box-sizing:border-box}
+dialog.warp-modal::backdrop{background:rgba(4,7,15,.76);backdrop-filter:blur(6px)}
+.wm-shell{display:flex;flex-direction:column;max-height:90dvh}
+.wm-head{display:flex;align-items:center;gap:12px;padding:15px 20px;background:linear-gradient(95deg,#17233f,#111a30);border-bottom:1px solid #ffffff1c;flex-wrap:wrap}
+.wm-title{display:flex;align-items:center;gap:8px;margin-right:auto}
+.wm-title h2{margin:0;font:700 19px/1.2 Georgia,"Songti SC","SimSun",serif;color:#f7dca0;letter-spacing:.04em}
+.wm-eq{font-size:12px;padding:3px 9px;border-radius:999px;background:#f4d07a22;border:1px solid #f4d07a66;color:#ffe6a3}
+.wm-res{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wm-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff22;font-size:13px;font-weight:700;color:#fff6de}
+.wm-pill i{font-style:normal;color:#f6d47a}
+.wm-close{width:34px;height:34px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font:24px/34px system-ui;cursor:pointer;padding:0}
+.wm-close:hover{background:#ffffff28}
+
+.wm-tabs{display:flex;gap:6px;padding:10px 20px 0;background:#0f182d;border-bottom:1px solid #ffffff16;overflow-x:auto;scrollbar-width:none}
+.wm-tabs button{position:relative;padding:9px 14px;border:0;background:none;color:#a7b8d2;font:700 14px/1.4 inherit;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;flex:none}
+.wm-tabs button[aria-selected=true]{color:#f7dca0;border-bottom-color:#f7dca0}
+.wm-tabs .tab-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:#ff6b57;color:#fff;font-size:11px;line-height:1.4}
+
+.wm-body{padding:18px 20px 22px;overflow:auto;flex:1;min-height:0}
+.wm-note{margin:14px 0 0;font-size:12px;color:#9cb0cb;text-align:center}
+
+/* 跃迁页 */
+.warp-banner{position:relative;overflow:hidden;border-radius:16px;padding:24px 26px;border:1px solid #f4d17c55;background:radial-gradient(circle at 80% 30%,rgba(247,209,115,.22),transparent 48%),linear-gradient(115deg,#182442 0%,#121a33 55%,#241b35 100%)}
+.warp-banner .wb-kicker{font-size:12px;letter-spacing:.16em;color:#f6d47a;font-weight:700}
+.warp-banner h3{margin:6px 0 8px;font:700 clamp(22px,3vw,28px)/1.25 Georgia,"Songti SC",serif;color:#fff6df}
+.warp-banner p{margin:0;font-size:13.5px;color:#d6e2f4;max-width:540px;line-height:1.65}
+.warp-pity{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:#c9d6ea}
+.warp-pity b{color:#f7d983}
+.warp-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.warp-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;border:1px solid #f5d480;background:linear-gradient(108deg,#ffedbd,#e5b560);color:#261a0e;font:700 14.5px/1.2 inherit;cursor:pointer;box-shadow:0 6px 18px rgba(244,208,116,.24);transition:transform .15s,filter .15s}
+.warp-btn.soft{background:#192847;color:#ffe6a8;border-color:#f5d48077;box-shadow:none}
+.warp-btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.warp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.warp-btn small{font-weight:600;opacity:.85}
+
+/* 跃迁流星过场 */
+.warp-stage{position:relative;margin-top:16px;min-height:220px;border-radius:16px;border:1px solid #ffffff1c;background:radial-gradient(circle at 50% 50%,#1b2644,#080d1a 78%);overflow:hidden;display:grid;place-items:center;padding:18px}
+.warp-stage.r5{border-color:#f7d574aa;box-shadow:inset 0 0 60px rgba(247,209,105,.24)}
+.warp-stage.r4{border-color:#c695ff99;box-shadow:inset 0 0 50px rgba(182,126,255,.22)}
+.warp-comet{position:relative;width:100%;height:190px;display:grid;place-items:center;overflow:hidden}
+.warp-comet .beam{position:absolute;width:140%;height:5px;border-radius:99px;transform:rotate(-16deg) translateX(-120%);animation:warp-rush 1.05s cubic-bezier(.22,.82,.26,1) forwards}
+.warp-comet.r5 .beam{height:8px;background:linear-gradient(90deg,transparent,#fff8d6,#f7cf64,#fff);box-shadow:0 0 28px 8px rgba(249,210,104,.82)}
+.warp-comet.r4 .beam{height:7px;background:linear-gradient(90deg,transparent,#f2dcff,#b87cff,#fff);box-shadow:0 0 24px 7px rgba(184,124,255,.78)}
+.warp-comet.r3 .beam{background:linear-gradient(90deg,transparent,#cfe9ff,#6cb7ff,#fff);box-shadow:0 0 20px 5px rgba(108,183,255,.7)}
+.warp-comet .flare{width:110px;height:110px;border-radius:50%;opacity:0;animation:warp-flare 1.05s ease-out forwards}
+.warp-comet.r5 .flare{background:radial-gradient(circle,#fffbe6,#f7cc62 45%,transparent 74%)}
+.warp-comet.r4 .flare{background:radial-gradient(circle,#fff,#c488ff 45%,transparent 74%)}
+.warp-comet.r3 .flare{background:radial-gradient(circle,#fff,#74bdff 45%,transparent 74%)}
+.warp-comet span{position:relative;z-index:2;font:700 16px/1.4 Georgia,"Songti SC",serif;letter-spacing:.2em;color:#fff7e0;text-shadow:0 2px 12px rgba(0,0,0,.85)}
+@keyframes warp-rush{0%{transform:rotate(-16deg) translateX(-110%);opacity:0}25%{opacity:1}100%{transform:rotate(-16deg) translateX(110%);opacity:.95}}
+@keyframes warp-flare{0%{transform:scale(.2);opacity:0}55%{transform:scale(1.65);opacity:.95}100%{transform:scale(2.4);opacity:0}}
+
+.warp-results{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.warp-results.single{grid-template-columns:minmax(0,260px);justify-content:center}
+.w-card{position:relative;border-radius:13px;padding:12px 10px 10px;text-align:center;border:1px solid #ffffff26;background:#131f37;display:flex;flex-direction:column;align-items:center;gap:5px;animation:w-pop .38s cubic-bezier(.18,.84,.28,1) both;cursor:pointer;color:inherit}
+.w-card.r5{border-color:#f6d478;background:linear-gradient(160deg,#3b2d18,#1a1728);box-shadow:0 0 18px rgba(246,212,120,.26)}
+.w-card.r4{border-color:#b988ff;background:linear-gradient(160deg,#291e42,#14192e);box-shadow:0 0 14px rgba(185,136,255,.2)}
+.w-card.r3{border-color:#6caef066;background:linear-gradient(160deg,#162742,#101a2e)}
+.w-card .wc-stars{font-size:11px;letter-spacing:1px}
+.w-card.r5 .wc-stars{color:#ffd96b}.w-card.r4 .wc-stars{color:#d3a6ff}.w-card.r3 .wc-stars{color:#88c4ff}
+.w-card .wc-ico{font-size:28px;line-height:1.15;margin:2px 0}
+.w-card b{font-size:13px;line-height:1.35;color:#fff9ec}
+.w-card small{font-size:11px;color:#b8c8df;line-height:1.4}
+.w-card .wc-tag{position:absolute;top:6px;right:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#ff6b57;color:#fff}
+.w-card .wc-dup{font-size:10.5px;color:#f6d47a}
+@keyframes w-pop{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+
+/* 成就页 */
+.ach-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px 16px;border-radius:14px;background:#142038;border:1px solid #ffffff1a}
+.ach-bar span{font-size:13.5px;color:#d6e3f5}
+.ach-bar b{color:#f7d983}
+.ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ach-card{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;border:1px solid #ffffff1a;background:#131f36}
+.ach-card.ready{border-color:#f5d47b99;background:linear-gradient(105deg,#24263d,#151f36)}
+.ach-card.claimed{opacity:.72}
+.ach-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#ffffff10;flex:none}
+.ach-info{flex:1;min-width:0}
+.ach-info b{display:block;font-size:14px;color:#fff6e2}
+.ach-info small{display:block;font-size:12px;color:#b2c4de;margin-top:2px}
+.ach-prog{height:4px;background:#ffffff1c;border-radius:4px;overflow:hidden;margin-top:6px}
+.ach-prog i{display:block;height:100%;background:#f5d47b}
+.ach-act{flex:none;padding:7px 12px;border-radius:10px;border:1px solid #f5d47b88;background:linear-gradient(108deg,#ffedbd,#e5b560);color:#261a0e;font:700 12.5px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.ach-act.done{background:#18333a;color:#8ee5d0;border-color:#4fa58f55;cursor:default}
+.ach-act.lock{background:#ffffff0d;color:#93a6c2;border-color:#ffffff1c;cursor:default}
+
+/* 图鉴与星芒兑换 */
+.bag-sec{margin-bottom:18px}
+.bag-sec h4{margin:0 0 10px;font-size:14px;color:#f6d47a;display:flex;align-items:center;justify-content:space-between}
+.bag-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bag-item{border-radius:13px;padding:12px;border:1px solid #ffffff1c;background:#131f36;display:flex;flex-direction:column;gap:5px}
+.bag-item.r5{border-color:#f6d47866}.bag-item.r4{border-color:#b988ff55}
+.bag-item.locked{opacity:.58}
+.bag-top{display:flex;align-items:center;gap:8px}
+.bag-top .bi-ico{font-size:24px;line-height:1}
+.bag-top b{font-size:13.5px;color:#fff7e4}
+.bag-top .bi-cnt{margin-left:auto;font-size:11.5px;color:#b8c8df}
+.bag-item p{margin:0;font-size:12px;color:#c0cfe5;line-height:1.5;flex:1}
+.bag-foot{display:flex;gap:6px;margin-top:4px}
+.bag-foot button{flex:1;padding:6px 8px;border-radius:8px;border:1px solid #ffffff26;background:#ffffff10;color:#fff;font:600 12px/1.2 inherit;cursor:pointer}
+.bag-foot button.on{background:#f5d47b;color:#24190d;border-color:#f5d47b}
+.bag-foot button:disabled{opacity:.4;cursor:default}
+
+@media(max-width:740px){
+ .warp-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ach-grid,.bag-grid{grid-template-columns:1fr}
+ .wm-head{padding:12px 14px}
+ .wm-body{padding:14px}
+ .warp-banner{padding:18px 16px}
+ .warp-fab{left:10px;bottom:12px;height:34px;padding:0 11px;font-size:12px}
+ .warp-fab.above-fb{bottom:52px}
+}
+@media(prefers-reduced-motion:reduce){.warp-comet .beam,.warp-comet .flare,.w-card{animation:none!important}}
+@media print{.warp-fab,.warp-toast,dialog.warp-modal{display:none!important}}
