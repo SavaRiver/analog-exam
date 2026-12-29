@@ -59,7 +59,8 @@ document.addEventListener('click',e=>{
   say([6,5,2][tip++%3]);bounce(b.querySelector('img'))
  }
  if(b.dataset.person!==undefined){
-  person=data.person=Number(b.dataset.person);tip=0;save();picker.close();dress()
+  person=data.person=Number(b.dataset.person);tip=0;save();try{localStorage.setItem('sr_study_buddy_v1',String(person))}catch{}
+  picker.close();dress()
   bounce($('.hero-face img')||$('.talk img'))
  }
 })
