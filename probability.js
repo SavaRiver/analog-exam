@@ -9,7 +9,7 @@ const kindOf=q=>q.kind||(q.options.length?'选择':q.pt===3?'填空':'解答')
 const quick=StudySession.quick('prob',all)
 const $=s=>document.querySelector(s),app=$('#app'),picker=$('#picker')
 const book=StudySession.open('sr_prob_tju_v1'),{state}=book
-const {dress,say,face,acknowledge,isFrog,activeCast,activeIdx}=StudySession.companions(()=>typeof probCast==='undefined'?null:probCast,picker,'prob')
+const {dress,say,face,reactionText,acknowledge,isFrog,activeCast,activeIdx}=StudySession.companions(()=>typeof probCast==='undefined'?null:probCast,picker,'prob')
 let active=[],route='',tab='papers',prevMissing=-1,previewIdx=0,retry=new Set(),searchTerm=''
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let sparks=[]
@@ -103,8 +103,7 @@ if(mathAlert)mathAlert.querySelector('button').onclick=()=>{
  document.head.append(retry)
 }
 function react(n){
- const c=activeCast(),idx=activeIdx()
- return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(c[idx][n])}</span></div>`
+ return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(reactionText(n))}</span></div>`
 }
 function home(){
  const c=activeCast(),idx=activeIdx()
@@ -116,6 +115,7 @@ function home(){
  '<div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">'+face()+'</button><div><strong data-role>'+c[idx][0]+'　/　'+c[idx][1]+'</strong><div id="line">'+esc(c[idx][2])+'</div><button data-cast class="pick">'+(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗</button></div></div></section>'+
  '<div class="rail"><a href="#wrong">错题本 <b>'+wrong+'</b></a><a href="#stars">收藏 <b>'+all.filter(q=>state[q.id]?.star).length+'</b></a><a href="#todo">未做 <b>'+left+'</b></a><button data-backup>三科进度 ↗</button></div>'+
  '<div class="tabs"><button data-tab="papers">按试卷</button><button data-tab="units">按考点</button><button data-tab="kinds">按题型</button><button data-tab="search">搜题</button></div><div id="shelf"></div>'
+ say(2)
  cards()
 }
 function cards(){
@@ -177,7 +177,7 @@ function paint(q){
  if(open&&reactSpan){
   const code=retry.has(q.id)?5:s.mark==='good'?3:s.mark==='bad'?4:5
   reactSpan.dataset.react=String(code)
-  reactSpan.textContent=activeCast()[activeIdx()][code]
+  reactSpan.textContent=reactionText(code)
  }
 }
 function panel(){

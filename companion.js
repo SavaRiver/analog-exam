@@ -132,7 +132,8 @@
  const hero=document.querySelector('.hero')
  ;(hero||document.querySelector('.mhead')||anchor).after(room)
 
- let state='waiting',count=0,index=0
+ const talk=window.StudyTalk
+ let state='waiting',count=0,index=0,roleName='',roleTips=[]
  const speaker=id
  const qs=s=>room.querySelector(s)
  const chibi=document.getElementById('chibi')
@@ -184,9 +185,12 @@
    room.dataset.state=state
    room.classList.toggle('has-sticker',!!useBuddy||isFrog)
    qs('b').textContent=name
-   const line=index||(state==='live'?(count?2:1):3)
-   qs('.room-line').textContent=lines[line].replace('#',String(count))
-   qs('summary').textContent=state==='live'?(count?'同伴 '+count:'独自自习'):state==='off'?'已关闭':state==='offline'?'人数暂不可用':'连接中'
+   roleName=name
+   roleTips=lines.slice(3)
+   if(!customPage)talk?.mount(name)
+   const fallback=lines[state==='live'?(count?2:1):3].replace('#',String(count))
+   qs('.room-line').textContent=isPlain||customPage?fallback:talk?.greeting(name)||fallback
+   renderCount()
    const img=qs('img')
    img.hidden=!src
    qs('svg').style.display=src?'none':'block'
@@ -196,9 +200,13 @@
    if(pb)pb.textContent=isFrog?'换奶蛙':'换搭子'
    syncChibi()
  }
+ function renderCount(){
+   room.dataset.state=state
+   qs('summary').textContent=state==='live'?(count?'同伴 '+count:'独自自习'):state==='off'?'已关闭':state==='offline'?'人数暂不可用':'连接中'
+ }
  function next(){
-   index=index===0?(state==='live'?3:4):index===5?0:index+1
-   render()
+   const line=qs('.room-line')
+   line.textContent=talk?.chat(roleName,'analog',roleTips)||roleTips[index++%roleTips.length]
  }
  qs('.buddy').onclick=next
 
@@ -261,7 +269,11 @@
   qs('.buddy-pick')?.addEventListener('click',openPicker)
  }
 
- room.addEventListener('room-state',e=>{state=e.detail.status;count=e.detail.count;index=0;render()})
+ room.addEventListener('room-state',e=>{
+  state=e.detail.status;count=e.detail.count
+  // A new arrival should not erase a line the reader just requested.
+  renderCount()
+ })
  let modeName=''
  function syncAppearance(){
   const mode=document.body.classList.contains('frog')?'frog':document.body.classList.contains('plain')?'plain':'star'
@@ -289,21 +301,24 @@
 
  if(chibi){
   let tip=0,hide
-  chibi.addEventListener('click',()=>{
+  function bubble(greet){
+    if(document.body.classList.contains('plain')||document.hidden)return
+    const n=Number(document.querySelector('.zone:hover')?.dataset.mid.slice(1)||chibi.dataset.speaker||id||10)
+    const role=picked>=0?buddies[picked]:cast[n]
+    const tips=role.slice(picked>=0?4:3)
     const msg=document.getElementById('bubtxt')
-    if(document.body.classList.contains('plain'))return
-    if(!customPage&&picked>=0&&buddies[picked]&&!document.body.classList.contains('frog')&&!document.body.classList.contains('plain')){
-     msg.textContent=buddies[picked][4+(tip++%3)]
-     if(bubbleWho)bubbleWho.textContent=buddies[picked][0]
-    }else{
-     const n=Number(document.querySelector('.zone:hover')?.dataset.mid.slice(1)||chibi.dataset.speaker||id||10)
-     const role=cast[n]
-     msg.textContent=role[3+tip++%3]
-    }
+    msg.textContent=(greet?talk?.greeting(role[0],new Date(),true):talk?.chat(role[0],'analog',tips))||tips[tip++%tips.length]
+    if(bubbleWho&&picked>=0)bubbleWho.textContent=role[0]
     document.getElementById('bubble').classList.add('show')
     clearTimeout(hide)
     hide=setTimeout(()=>document.getElementById('bubble').classList.remove('show'),4500)
-  })
+  }
+  const welcome=setTimeout(()=>{
+    if(!scrollY&&!location.hash&&!document.querySelector('dialog[open],.hsr-clear,.fb-mask.show')&&
+       !document.activeElement?.matches('input,textarea,select')&&chibi.getClientRects().length)bubble(true)
+  },430)
+  chibi.addEventListener('click',()=>{clearTimeout(welcome);bubble(false)})
+  document.addEventListener('pointerdown',()=>clearTimeout(welcome),{once:true,passive:true})
   document.querySelectorAll('.zone').forEach(z=>{
    function select(){
     if(picked>=0||document.body.classList.contains('plain'))return

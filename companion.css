@@ -142,3 +142,25 @@ body[data-page=home].plain .subjects a:hover:not([aria-current]){background:#edf
 @media (max-width:840px),(prefers-reduced-motion:reduce){
  .hsr-clear{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#090c184a}
 }
+
+/* 搭子报时按钮、整点开关与悬浮提醒 */
+.buddy-clock{display:inline-flex;align-items:center;vertical-align:baseline;font:600 11.5px/1.35 ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums;padding:1px 7px;margin:0 8px 0 -4px;border-radius:999px;border:1px solid #e2c08d;background:#fff4df;color:#894727;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.buddy-clock:hover{background:#ffe9c2;border-color:#c98a3b}
+.buddy-clock:active{transform:scale(.95)}
+body[data-course]:not(.plain) .buddy-clock,body:is([data-page=station],[data-page=home]):not(.plain) .buddy-clock{background:#1b2c4b;border-color:#f0cf9266;color:#f6d896}
+body[data-course]:not(.plain) .buddy-clock:hover,body:is([data-page=station],[data-page=home]):not(.plain) .buddy-clock:hover{background:#253b63;border-color:#f6d896}
+body.frog .buddy-clock{background:#edf4da;border-color:#9bb677;color:#2b5530}
+body.frog .buddy-clock:hover{background:#dfecc2;border-color:#46793e}
+.ticket .buddy-clock{margin:2px 0 6px}
+.speech .buddy-clock{margin:0 8px 0 -2px}
+.room .room-help .hour-setting{margin-top:12px;padding-top:11px;border-top:1px solid #e4e8f0}
+.study-hour{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:920;max-width:min(92vw,480px);padding:9px 18px;border-radius:999px;background:#14213bf2;color:#fff6e2;border:1px solid #f0cf9299;box-shadow:0 10px 30px #050c1966;font:13.5px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;cursor:pointer;text-align:center}
+body.frog .study-hour{background:#fff9dc;color:#2b4a2c;border:2px solid #383225;box-shadow:0 4px #383225}
+body.plain:not(.frog) :is(.buddy-clock,.hour-setting,.study-hour){display:none!important}
+@media(max-width:740px){
+ .room .room-talk .buddy-clock{margin:0 6px 0 0}
+ .studying .speech .buddy-clock{margin:0 6px 0 0}
+ .ticket .buddy-clock{margin:4px 8px 0 0}
+ .study-hour{top:10px;border-radius:14px;padding:8px 14px;font-size:12.5px}
+}
+@media print{.buddy-clock,.hour-setting,.study-hour{display:none!important}}

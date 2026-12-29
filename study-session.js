@@ -320,11 +320,23 @@ window.StudySession=(()=>{
    const src=frog()?'milk/'+String(i).padStart(2,'0')+'.webp':'study-stickers/'+(i+1)+'.svg?v=3'
    return '<img src="'+src+'" alt="'+esc(cast()[i][0])+'">'
   }
-  function say(i){
+  const talk=window.StudyTalk
+  let lastReaction
+  function reactionText(i){
    const who=cast()[indexNow()]
+   return lastReaction?.person===who&&lastReaction.code===i?lastReaction.text:who[i]
+  }
+  function say(i,message){
+   const who=cast()[indexNow()]
+   if(i===2){
+    talk?.mount(who[0])
+    lastReaction=null
+   }
+   const text=message??(i===2?talk?.greeting(who[0]):talk?.response(who,i))??who[i]
+   if(i===3||i===4)lastReaction={person:who,code:i,text}
    if($('.speech strong'))$('.speech strong').textContent=who[0]
-   if($('.speech span'))$('.speech span').textContent=who[i]
-   if($('#line'))$('#line').textContent=who[i]
+   if($('.speech span'))$('.speech span').textContent=text
+   if($('#line'))$('#line').textContent=text
   }
   function dress(){
    const c=cast(),person=c[indexNow()]
@@ -359,10 +371,9 @@ window.StudySession=(()=>{
    if(b.hasAttribute('data-cast'))choose()
    if(b.hasAttribute('data-speak')){
     const c=cast()[indexNow()]
-    if(b.closest('article')){
-     const line=b.nextElementSibling
-     line.textContent=c[line.textContent===c[6]?5:6]
-    }else say([6,5,2][tip++%3])
+    const message=talk?.chat(c[0],course,[c[2],c[5],c[6]])||c[[6,5,2][tip++%3]]
+    if(b.closest('article'))b.nextElementSibling.textContent=message
+    else say(5,message)
     acknowledge(b.querySelector('img'))
    }
    if(b.dataset.person===undefined||!picker.contains(b))return
@@ -376,7 +387,7 @@ window.StudySession=(()=>{
    acknowledge($('.hero-face img')||$('.talk img'))
   })
   bindBuddy(()=>{index=read();dress()},picker)
-  return {dress,say,face,acknowledge,isFrog:frog,activeCast:cast,activeIdx:indexNow}
+  return {dress,say,face,reactionText,acknowledge,isFrog:frog,activeCast:cast,activeIdx:indexNow}
  }
  return {open,companions,search,jump,report,next,sheet,copyIcon,quick,maskDraft,markDraft}
 })()

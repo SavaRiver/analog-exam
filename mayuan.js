@@ -13,7 +13,7 @@ const quick=StudySession.quick('mayuan',eligible)
 const letters='ABCDEFG', pad=n=>String(n).padStart(2,'0')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const book=StudySession.open('sr_mayuan_tju_v1',true),{state}=book
-const {dress,say,face,isFrog,activeCast,activeIdx}=StudySession.companions(()=>cast,picker,'mayuan')
+const {dress,say,face,reactionText,isFrog,activeCast,activeIdx}=StudySession.companions(()=>cast,picker,'mayuan')
 const entry=q=>state[q.id]||{}
 const count=(list,mark)=>list.filter(q=>entry(q).mark===mark).length
 const done=list=>list.length-count(list,undefined)
@@ -35,6 +35,7 @@ function home(){
  <a class="focus" href="#focus"><span class="stamp">重点<br>背诵</span><span><strong>劳动力商品与剩余价值</strong><small>4.2.2　/　4.2.3　 ·　已掌握 ${count(cards,'good')} / ${cards.length} 张</small></span><span class="go">→</span></a>
  <div class="rail"><a href="#wrong">错题本 <b>${count(library,'bad')}</b></a><a href="#stars">收藏 <b>${library.filter(q=>entry(q).star).length}</b></a><a href="#todo">未做真题 <b>${all.length-done(all)}</b></a><button data-backup>三科进度 ↗</button></div>
  <div class="tabs"><button data-tab="papers">历年卷</button><button data-tab="chapters">按章节</button><button data-tab="kinds">按题型</button><button data-tab="search">搜题</button></div><div id="shelf"></div>`
+ say(2)
  shelves()
 }
 function shelves(){
@@ -111,8 +112,7 @@ function article(q,i){
 function selected(q){return retry.has(q.id)?'':entry(q).pick||''}
 function answer(q){return q.type==='判断'?q.options[letters.indexOf(q.ans)]:q.ans}
 function react(n){
- const c=activeCast(),idx=activeIdx()
- return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(c[idx][n])}</span></div>`
+ return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(reactionText(n))}</span></div>`
 }
 function paint(q){
  const el=$('#'+q.id),s=entry(q),n=reveals.get(q.id)||0,open=n>0
