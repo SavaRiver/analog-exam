@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>仪器电子学 1 · 2026–27 期末真题 A 卷</title>
+<link rel="icon" href="study-mark.svg" type="image/svg+xml"><title>仪器电子学 1 · 2026–27 期末真题 A 卷</title>
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="practice26.css">
-<link rel="stylesheet" href="views.css?v=family2">
-<script defer src="views.js?v=family2"></script>
+<link rel="stylesheet" href="practice26.css?v=4bb03c1bb1">
+<link rel="stylesheet" href="views.css?v=95bd676325">
+<script defer src="views.js?v=0a690e3194"></script>
 <style>
 .wrap{max-width:976px}
 header{margin:22px 0 14px}
@@ -50,22 +50,22 @@ dialog button{position:sticky;top:0;right:0;z-index:1}
 .answer{padding:8px 10px}.eq{font-size:14px}.eq:has(.katex-display){padding-bottom:8px}
 }
 </style>
-<link rel="stylesheet" href="desk.css?v=1">
-<script defer src="bank.js?v=1"></script>
-<script defer src="desk.js?v=4"></script>
-<link rel="stylesheet" href="companion.css?v=6">
-<link rel="stylesheet" href="warp.css?v=1">
-<script defer src="companion.js?v=8"></script>
-<script defer src="warp.js?v=2"></script>
-<link rel="stylesheet" href="motion.css?v=1">
-<script defer src="motion.js?v=1"></script>
-<script defer src="presence.js?v=2"></script>
-<link rel="stylesheet" href="journey.css?v=1">
-<script defer src="journey.js?v=1"></script>
+<link rel="stylesheet" href="desk.css?v=5e4d5305cc">
+<script defer src="bank.js?v=23fe0d983e"></script>
+<script defer src="desk.js?v=c6808739ba"></script>
+<link rel="stylesheet" href="companion.css?v=0622d720c3">
+<link rel="stylesheet" href="warp.css?v=1c93e3fd95">
+<script defer src="companion.js?v=0184343107"></script>
+<script defer src="warp.js?v=b4447bd704"></script>
+<link rel="stylesheet" href="motion.css?v=5e3d3abbc7">
+<script defer src="motion.js?v=b664b40f48"></script>
+<script defer src="presence.js?v=430a542137"></script>
+<link rel="stylesheet" href="journey.css?v=87206adcfd">
+<script defer src="journey.js?v=b4e9990024"></script>
 </head>
 <body data-page="paper">
 <div class="wrap">
-<nav><a href="index.html">← 刷题首页</a><a href="mock.html">模拟卷专区 →</a></nav>
+<nav><a href="index.html?v=8480c7bd9c">← 刷题首页</a><a href="mock.html">模拟卷专区 →</a></nav>
 <header>
 <div><small>天津大学　/　2026–2027 学年第一学期</small>
 <h1>仪器电子学 1 · 期末 A 卷</h1>
@@ -78,10 +78,10 @@ dialog button{position:sticky;top:0;right:0;z-index:1}
 <span>扫描件共 5 页，含全部题目和答题纸。解析为非官方参考。</span></div>
 <aside aria-label="答题卡">
 <div id="numbers"></div>
-<div class="row"><span class="sub" id="storage">绿色为已掌握，红色为待订正。进度保存在本机。</span><button id="review">复习错题</button></div>
+<div class="row"><span class="sub" id="storage">绿色为已掌握，红色为待订正。进度保存在本机。</span><button id="incomplete">定位未做</button><button id="review">复习错题</button></div>
 </aside>
 <main id="sheet"></main>
-<footer><a href="index.html">返回首页</a><button id="reset">清空本卷进度</button></footer>
+<footer><a href="index.html?v=8480c7bd9c">返回首页</a><button id="reset">清空本卷进度</button></footer>
 </div>
 <dialog id="zoom"><button>关闭</button><img alt=""></dialog>
 <template data-key="C">
@@ -260,7 +260,7 @@ dialog button{position:sticky;top:0;right:0;z-index:1}
 <p>四次翻转对应的 $\omega t$ 依次约为 0.927、4.069、7.210、10.352 rad。</p></div>
 </template>
 <script src="katex/katex.min.js"></script><script src="katex/auto-render.min.js"></script>
-<script>function formulas(el){ renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:true,strict:false});}</script>
+<script>function formulas(el){ if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false,strict:false});}</script>
 <script>
 'use strict';
 const storageKey='sr_final_2026_a_v1';
@@ -268,6 +268,8 @@ const $=s=>document.querySelector(s);
 const items=Array.from(document.querySelectorAll('template'));
 const groups=[['选择',0,10],['填空',10,15],['综合',15,20]];
 const points=[14,9,13,11,13];
+const maxScore=i=>i<10?2:i<15?4:points[i-15];
+const awarded=i=>state[i]?.ok?maxScore(i):state[i]?.ok===false&&Number.isInteger(state[i].score)?Math.max(0,Math.min(maxScore(i),state[i].score)):0;
 let state={}, current=0, revealed=false;
 function noStore(){ $('#storage').textContent='本地存储不可用，请在关闭页面前保存作答。' }
 try{state=JSON.parse(localStorage.getItem(storageKey))||{}}catch{noStore()}
@@ -287,19 +289,22 @@ function findNext(mark){
  return -1;
 }
 function update(){
- let done=0,wrong=0;
+ let done=0,wrong=0,score=0;
  $('#numbers').innerHTML=groups.map(([name,start,end])=>{
   let buttons='';
   for(let i=start;i<end;i++){
    const mark=state[i]?.ok;
    if(mark!==undefined)done++;
+   score+=awarded(i);
    if(mark===false)wrong++;
    buttons+='<button data-go="'+i+'" aria-label="'+name+'题 '+(i-start+1)+(mark===true?' 已掌握':mark===false?' 待订正':'')+'" class="'+(current===i?'current ':'')+(mark===true?'right':mark===false?'wrong':'')+'">'+(i-start+1)+'</button>';
   }
   return '<div class="group"><small>'+name+'</small><div class="numbers">'+buttons+'</div></div>';
  }).join('');
- $('#progress').innerHTML='已核对 '+done+' / 20　待订正 '+wrong+'<progress aria-label="核对进度" value="'+done+'" max="20"></progress>';
+ $('#progress').innerHTML='<b>得分 '+score+' / 100</b>　已评 '+done+' / 20　待订正 '+wrong+'<progress aria-label="核对进度" value="'+done+'" max="20"></progress>';
  $('#review').disabled=!wrong;
+ $('#incomplete').disabled=done===20;
+ $('#incomplete').textContent=done===20?'全部已评 ✓':'定位未做 · '+(20-done);
 }
 function show(i,scroll=true,redo=false){
  current=i;
@@ -307,7 +312,7 @@ function show(i,scroll=true,redo=false){
  const entry=state[i]||{};
  const [name,start]=groups.find(g=>i<g[2]);
  const key=items[i].dataset.key;
- const score=i<10?2:i<15?4:points[i-15];
+ const score=maxScore(i);
  const sheet=$('#sheet');
  sheet.innerHTML='<section><div class="row"><small>'+name+'题 '+(i-start+1)+'　/　'+score+' 分</small><span class="sub">'+(key?'选择后自动判题':'对照解析自评')+'</span></div><div id="question"></div><div id="result" class="row"></div><div class="row" id="pager"></div></section>';
  $('#question').append(items[i].content.cloneNode(true));
@@ -335,7 +340,10 @@ function show(i,scroll=true,redo=false){
   if(!revealed)result.innerHTML='<button class="go" id="reveal">查看参考解析</button>';
   else $('.status').textContent=entry.ok?'已掌握':'待订正';
  }
- if(revealed)result.innerHTML='<button id="retry">重新作答</button>';
+ if(revealed){
+  result.innerHTML='<b>本题 '+awarded(i)+' / '+score+' 分</b><button id="retry">重新作答</button>';
+  if(!key)result.insertAdjacentHTML('afterbegin',grading(i))
+ }
  if(redo&&entry.ok!==undefined)result.insertAdjacentHTML('beforeend','<button id="previous-answer">查看上次解析</button>');
  $('#pager').innerHTML='<button data-go="'+(i-1)+'" '+(i===0?'disabled':'')+'>上一题</button>';
  const next=i<19?i+1:findNext(undefined);
@@ -345,8 +353,17 @@ function show(i,scroll=true,redo=false){
  window.dispatchEvent(new CustomEvent('desk-question',{detail:'exam-'+(i+1)}));
  if(scroll) sheet.scrollIntoView();
 }
-function assess(ok,pick){
- state[current]={...state[current],ok,pick};
+function grading(i){
+ return '<label>自评 <select id="manual-score" aria-label="本题自评得分"><option value="">选分</option>'+
+  Array.from({length:maxScore(i)+1},(_,s)=>'<option value="'+s+'" '+(state[i]?.ok!==undefined&&awarded(i)===s?'selected':'')+'>'+s+' 分</option>').join('')+'</select></label>'
+}
+$('#sheet').addEventListener('change',e=>{
+ if(e.target.id!=='manual-score'||e.target.value==='')return
+ const score=Number(e.target.value)
+ assess(score===maxScore(current),undefined,score)
+})
+function assess(ok,pick,score=ok?maxScore(current):0){
+ state[current]={...state[current],ok,pick,score};
  save();show(current,false);
  $('.answer').scrollIntoView({block:'nearest'});
 }
@@ -362,7 +379,7 @@ $('#sheet').addEventListener('click',e=>{
  if(b.dataset.opt)assess(b.dataset.opt===items[current].dataset.key,b.dataset.opt);
  else if(b.id==='reveal'){
   $('.answer').hidden=false;
-  $('#result').innerHTML='<button data-ok="0">还需订正</button><button data-ok="1" class="go">已掌握</button>';
+  $('#result').innerHTML=grading(current)+'<button data-ok="0">没答出</button><button data-ok="1" class="go">全对</button>';
   $('.answer').scrollIntoView({block:'start'});
  }else if(b.dataset.ok)assess(b.dataset.ok==='1');
  else if(b.id==='retry')show(current,true,true);
@@ -371,7 +388,8 @@ $('#sheet').addEventListener('click',e=>{
  else if(b.dataset.go)show(+b.dataset.go);
 });
 $('#zoom').onclick=e=>{if(e.target.tagName==='IMG')$('#zoom').classList.toggle('big');else $('#zoom').close()};
-$('#numbers').onclick=e=>{if(e.target.dataset.go)show(+e.target.dataset.go,false)};
+$('#numbers').onclick=e=>{if(e.target.dataset.go)show(+e.target.dataset.go,true,state[e.target.dataset.go]?.ok===false)};
+$('#incomplete').onclick=()=>{const i=findNext(undefined);if(i>=0)show(i)};
 $('#review').onclick=()=>{let i=findNext(false);if(i>=0)show(i,true,true)};
 $('#reset').onclick=()=>{if(confirm('清空此卷全部作答和订正记录？保留独立笔记、收藏和核对清单。')){state={};save(true);show(0,false);window.scrollTo(0,0)}};
 addEventListener('storage',e=>{

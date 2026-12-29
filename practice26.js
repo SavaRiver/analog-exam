@@ -11,7 +11,12 @@ function questionFromLink(){
  if(!(i>=0&&i<questions.length))return false;
  mode='quiz';n=i;selected=-1;back='';return true
 }
-function math(s){return s.replace(/@([^@]+)@/g,(_,f)=>katex.renderToString(f.replaceAll('~','\\'),{throwOnError:true}))}
+function math(s){
+ return s.replace(/@([^@]+)@/g,(_,f)=>{
+  const code=f.replaceAll('~','\\')
+  return window.katex?katex.renderToString(code,{throwOnError:false}):code.replaceAll('&','&amp;').replaceAll('<','&lt;')
+ })
+}
 function fig(id,label){return `<figure><figcaption>${label}<span>点图放大</span></figcaption><button class="pic" data-img="${id}" aria-label="放大${label}"><img src="${drawings[id]}" alt="${label}"></button></figure>`}
 function score(){
  let count=questions.filter((q,i)=>state[i]===true).length;
@@ -68,4 +73,8 @@ document.addEventListener('click',e=>{
 });
 $('#zoom').onclick=e=>{if(e.target===$('#zoom'))$('#zoom').close()};
 addEventListener('hashchange',()=>{if(questionFromLink())render(true)});
+addEventListener('storage',e=>{
+ if(e.key!==key)return
+ try{state=JSON.parse(e.newValue||'{}');score()}catch{local=false}
+})
 render(questionFromLink());

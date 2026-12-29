@@ -127,3 +127,18 @@ dialog.warp-modal::backdrop{background:rgba(4,7,15,.76);backdrop-filter:blur(6px
 }
 @media(prefers-reduced-motion:reduce){.warp-comet .beam,.warp-comet .flare,.w-card{animation:none!important}}
 @media print{.warp-fab,.warp-toast,dialog.warp-modal{display:none!important}}
+
+.room .warp-fab{position:static;flex:none;box-shadow:none;height:33px;gap:5px;padding:0 11px;white-space:nowrap;z-index:auto}
+@media(max-width:740px){
+ body[data-course]:not(.studying) .room:before{content:"列车自习室";font-size:12px}
+ body[data-course].plain.frog:not(.studying) .room:before{content:"奶蛙自习室"!important}
+ .room .warp-fab{font-size:11.5px;grid-column:3;grid-row:3;justify-self:end;height:28px;padding:0 7px;gap:4px}
+ .room .warp-fab .wf-star{font-size:13px}
+ .room .warp-fab .wf-dot{width:6px;height:6px}
+ .room:has(.buddy-pick) .room-talk,.room:has(.buddy-pick) .buddy,body[data-course].studying .room :is(.speech,.talk){grid-row:1/4}
+ body.plain:not(.frog) .room .room-talk{grid-row:1/2}
+ body.plain:not(.frog) .room .buddy{display:none}
+ body.plain:not(.frog) .room:has(.buddy-pick){display:flex}
+ body[data-course]:not(.studying) .room{gap:5px;padding:4px 0}
+}
+@media(min-width:1391px){body>.warp-fab{left:12px;padding-inline:10px;gap:4px}}

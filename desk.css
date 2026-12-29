@@ -282,3 +282,9 @@ body[data-page] .desk-zoom{width:min(1140px,96vw);height:90vh;height:90dvh;backg
 @media print{
  body[data-page] :is(.desk-nav,.desk-tools,.fb-open,.mascot,.desk-rack,.desk-modal,.hero-cta){display:none!important}
 }
+
+@media(max-width:370px){
+ body.frog[data-page=home] .hero h1{font-size:clamp(17px,5.6vw,20px)}
+ body.frog[data-page=home] .frog-player{width:73px;height:98px;right:1px;top:8px}
+ body[data-page=home] .gate .final-link strong{font-size:14px}
+}

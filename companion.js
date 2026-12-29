@@ -32,7 +32,7 @@
  frog.push('先别呱唧呱唧地翻页。用爪爪数一数，题目问了几件事？')
  plain.push('把每个待求量圈起来，核对题号、单位和正负号。')
 
- // 31 位刷题搭子 · 模电专属台词
+ // 41 位刷题搭子 · 模电专属台词
  // [姓名, 定位, 独自在线, 多人在线, 提示1, 提示2, 提示3]
  const buddies=[
   ['昔涟','记忆的执笔人','自习室里只有你吗？那就把今天每一道电路的故事慢慢写完吧。','还有 # 位同行者一起在算模电。今天的电路，从这里翻开。','先定静态工作点，再画微变等效电路，两张图别混在一起哦。','差分对单端输入也有共模分量，别让那一半悄悄溜走了。','写完大题再回看一眼：单位、正负号和最后一小问都留下来了吗？'],
@@ -114,10 +114,10 @@
  function readInitialBuddy(){
   try{
    const own=localStorage.getItem(ANALOG_KEY)
-   if(own==='default')return -1
-   if(own!==null&&/^\d+$/.test(own)&&buddies[+own])return +own
    const shared=localStorage.getItem(SHARED_KEY)
    if(shared!==null&&/^\d+$/.test(shared)&&buddies[+shared])return +shared
+   if(own==='default')return -1
+   if(own!==null&&/^\d+$/.test(own)&&buddies[+own])return +own
    const my=JSON.parse(localStorage.getItem('sr_mayuan_tju_v1')||'null')
    if(my&&typeof my.person==='number'&&buddies[my.person])return my.person
   }catch{}
@@ -128,7 +128,7 @@
  const room=document.createElement('div')
  room.className='room'
  room.innerHTML='<button class="buddy" aria-label="换一句台词" title="点我换一句"><img alt=""><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#f3c17a" d="M10 22Q1 16 7 2Q18 6 20 19M38 22Q47 16 41 2Q30 6 28 19"/><ellipse cx="24" cy="30" rx="18" ry="15" fill="#705047"/><ellipse cx="24" cy="33" rx="15" ry="11" fill="#fff4db"/><path fill="#db6144" d="M8 22 6 15Q22 7 42 15L39 23Z"/><path fill="#362643" d="M7 21H40Q24 30 7 21"/><circle cx="24" cy="17" r="3" fill="#ffda78"/><path d="M17 31v2m14-2v2m-10 3q3 4 6 0" stroke="#463343" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></button><div class="room-talk"><b></b><span class="room-line"></span></div>'+(customPage?'':'<button type="button" class="buddy-pick" aria-label="挑选刷题搭子">换搭子</button>')+'<details><summary title="在线统计设置"></summary><div class="room-help"><label><input type="checkbox" checked> 参与在线统计</label><p>按最近约 45 秒的活跃浏览器估算，不含自己。同一浏览器多页合并。离开或断网后数字可能稍有延迟。</p><p>通过 EMQX 公共频道发送临时随机编号和在线信号。频道公开，服务商可见连接 IP。不发送答案、笔记或题号。关闭后仅显示学习提示。</p></div></details>'
- const anchor=document.querySelector('.hero,.mhead,.topbar,nav')
+ const anchor=document.querySelector('.hero,.mhead,.topbar,nav')||document.querySelector('header,h1')
  const hero=document.querySelector('.hero')
  ;(hero||document.querySelector('.mhead')||anchor).after(room)
 
@@ -216,6 +216,7 @@
     const b=e.target.closest('button[data-pick]')
     if(!b)return
     const v=Number(b.dataset.pick)
+    const changed=v!==(document.body.classList.contains('frog')?frogPicked:picked)
     if(document.body.classList.contains('frog')){
      frogPicked=v
      index=0
@@ -226,11 +227,13 @@
      try{
       localStorage.setItem(ANALOG_KEY,v<0?'default':String(v))
       if(v>=0)localStorage.setItem(SHARED_KEY,String(v))
+      else localStorage.removeItem(SHARED_KEY)
      }catch{}
     }
     dialog.close()
+    delete chibi?.dataset.speaker
+    if(changed)window.dispatchEvent(new Event('study:buddy'))
     render()
-    qs('.buddy')?.click()
    })
    return dialog
   }
@@ -259,7 +262,28 @@
  }
 
  room.addEventListener('room-state',e=>{state=e.detail.status;count=e.detail.count;index=0;render()})
- new MutationObserver(render).observe(document.body,{attributeFilter:['class']})
+ let modeName=''
+ function syncAppearance(){
+  const mode=document.body.classList.contains('frog')?'frog':document.body.classList.contains('plain')?'plain':'star'
+  if(mode===modeName)return
+  modeName=mode
+  index=0
+  document.querySelector('.buddy-picker[open]')?.close()
+  document.querySelector('#bubble')?.classList.remove('show')
+  if(mode!=='star')clearOverlay()
+  render()
+ }
+ new MutationObserver(syncAppearance).observe(document.body,{attributeFilter:['class']})
+ function syncChoice(){
+  if(customPage)return
+  picked=readInitialBuddy()
+  frogPicked=readFrogBuddy()
+  if(chibi)delete chibi.dataset.speaker
+  index=0
+  render()
+ }
+ addEventListener('pageshow',e=>{if(e.persisted)syncChoice()})
+ addEventListener('storage',e=>{if(!e.key||[SHARED_KEY,FROG_KEY,ANALOG_KEY].includes(e.key))syncChoice()})
  document.addEventListener('pointerdown',e=>{if(!room.contains(e.target))qs('details').open=false})
  room.onkeydown=e=>{if(e.key==='Escape')qs('details').open=false}
 
@@ -267,6 +291,7 @@
   let tip=0,hide
   chibi.addEventListener('click',()=>{
     const msg=document.getElementById('bubtxt')
+    if(document.body.classList.contains('plain'))return
     if(!customPage&&picked>=0&&buddies[picked]&&!document.body.classList.contains('frog')&&!document.body.classList.contains('plain')){
      msg.textContent=buddies[picked][4+(tip++%3)]
      if(bubbleWho)bubbleWho.textContent=buddies[picked][0]
@@ -281,7 +306,7 @@
   })
   document.querySelectorAll('.zone').forEach(z=>{
    function select(){
-    if(picked>=0)return
+    if(picked>=0||document.body.classList.contains('plain'))return
     chibi.dataset.speaker=z.dataset.mid.slice(1)
     chibi.querySelector('img').src=z.querySelector('.avatar img').src
     document.querySelector('#bubble .who').textContent=z.dataset.who
@@ -307,6 +332,10 @@
   'analog:M8':['走过安眠地的花丛','学者啊，于真理门前再会','模拟电子技术 · 08 信号运算与处理'],
   'analog:M9':['在黎明升起时坠落','黎明啊，执耀于全世之终','模拟电子技术 · 09 波形产生与变换'],
   'analog:M10':['成为昨日的明天','故事啊，完篇于初遇之时','模拟电子技术 · 10 直流电源与综合'],
+  'analog:topology':['在黎明升起时坠落','识院啊，悠扬间评定今昔','模拟电子技术 · 组态自测'],
+  'analog:oscillation':['于长夜重返大地','大墓啊，深藏轮回的秘密','模拟电子技术 · 振荡自测'],
+  'prob:quick':['走过安眠地的花丛','行者啊，向冥河解缆起航','概率论 · 五题快练'],
+  'mayuan:quick':['走过安眠地的花丛','学者啊，于真理门前再会','马原 · 五题快练'],
   'analog:sprint':['英雄未死之前','归风啊，席卷旧尘登云天','模拟电子技术 · 五题快练'],
   'analog:final':['因为太阳将要毁伤','英雄啊，将创世的凯歌奏响','模拟电子技术 · 期末真题卷'],
   'analog:amplifiers':['成为昨日的明天','星路长驰，穹宇远征','模拟电子技术 · 放大电路组态'],
@@ -369,9 +398,10 @@
   <circle cx="60" cy="60" r="4" fill="#fff7d6"/>
   <path d="M40 94L60 105L80 94L60 98Z" fill="url(#hsrG)" opacity=".9"/>
  </svg>`
- let activeOverlay=null,holdTimer=0,removeTimer=0
+ let activeOverlay=null,holdTimer=0,removeTimer=0,escapeKey=null
  function clearOverlay(){
   clearTimeout(holdTimer);clearTimeout(removeTimer)
+  if(escapeKey)document.removeEventListener('keydown',escapeKey)
   if(activeOverlay){activeOverlay.remove();activeOverlay=null}
  }
  function hasCleared(k){
@@ -389,11 +419,13 @@
   const act=spec.act||(preset?preset[0]:'成为昨日的明天')
   const title=spec.title||(preset?preset[1]:'故事啊，完篇于初遇之时')
   const sub=spec.sub!==undefined?spec.sub:(preset?preset[2]:'')
+  // Only an actual completion earns credit. Preview and replay never change progress.
   if(!spec.force){
-   if(document.body.classList.contains('plain'))return false
-   if(spec.id&&hasCleared(spec.id))return false
+   if(spec.id&&hasCleared(spec.id)&&!spec.repeat)return false
+   if(spec.id)markCleared(spec.id)
+   window.dispatchEvent(new Event('study:progress'))
   }
-  if(spec.id)markCleared(spec.id)
+  if(document.body.classList.contains('plain'))return false
   clearOverlay()
   const el=document.createElement('div')
   el.className='hsr-clear'
@@ -423,11 +455,12 @@
   function dismiss(){
    if(activeOverlay!==el)return
    clearTimeout(holdTimer);clearTimeout(removeTimer)
+   document.removeEventListener('keydown',onKey)
    el.classList.add('out')
    removeTimer=setTimeout(()=>{if(activeOverlay===el){el.remove();activeOverlay=null}},760)
   }
   el.addEventListener('click',dismiss)
-  const onKey=e=>{if(e.key==='Escape'){dismiss();document.removeEventListener('keydown',onKey)}}
+  const onKey=escapeKey=e=>{if(e.key==='Escape'){dismiss();document.removeEventListener('keydown',onKey)}}
   document.addEventListener('keydown',onKey)
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')))
   // 约 1.1s 渐显完成 + 保持 3 秒 = 4.1s 后自动淡出关闭
@@ -435,5 +468,7 @@
   return true
  }
  window.missionCatalog=MISSION_CATALOG
+ syncAppearance()
  window.showMissionClear=showMissionClear
+ window.dispatchEvent(new Event('study:room'))
 })()

@@ -39,10 +39,26 @@ const byRarity={5:POOL.filter(x=>x.r===5),4:POOL.filter(x=>x.r===4),3:POOL.filte
 function loadJSON(k,fb){try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:fb}catch{return fb}}
 function readStore(){
  const def={claimed:{},earnedQ:0,earnedR:0,jades:0,pity5:0,pity4:0,pulls:0,starlight:0,bag:{},equipped:'',pokes:0,night:false,switched:false}
- return {...def,...loadJSON(KEY,{})}
+ const raw=temporary||loadJSON(KEY,{})
+ for(const key in def){
+  const v=raw[key]
+  if(typeof def[key]==='number'&&Number.isSafeInteger(v)&&v>=0)def[key]=v
+  if(typeof def[key]==='boolean'&&v===true)def[key]=true
+ }
+ for(const item of POOL){
+  const n=raw.bag?.[item.id]
+  if(Number.isSafeInteger(n)&&n>0)def.bag[item.id]=n
+ }
+ if(byId.has(raw.equipped)&&def.bag[raw.equipped])def.equipped=raw.equipped
+ if(raw.claimed&&typeof raw.claimed==='object')def.claimed=raw.claimed
+ return def
 }
+let temporary=null
 let store=readStore()
-function saveStore(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
+function saveStore(){
+ try{localStorage.setItem(KEY,JSON.stringify(store));temporary=null}
+ catch{temporary=store}
+}
 
 // 统计模电、概率论、马原三门课真实刷题进度
 function collectStats(){
@@ -55,11 +71,19 @@ function collectStats(){
  const mBT=loadJSON('sr_board_topo_v1',{})
  const mBO=loadJSON('sr_board_osc_v1',{})
  let aDone=0,aRight=0
- for(const arr of Object.values(mProg))if(Array.isArray(arr))aDone+=arr.length
- for(const v of Object.values(mDesk))if(v?.mark==='done')aRight++
+ const touched=new Set()
+ for(const arr of Object.values(mProg))if(Array.isArray(arr))for(const id of arr)touched.add(String(id))
+ for(const [id,v] of Object.entries(mDesk)){
+  if(v?.mark==='done')aRight++
+  if(['done','review'].includes(v?.mark))touched.add(id)
+ }
+ for(const [prefix,rows] of [['topology',mBT],['oscillation',mBO]]){
+  for(const [i,v] of Object.entries(rows))if(v===true&&/^q\d+$/.test(i))touched.add(prefix+'-'+(Number(i.slice(1))+1))
+ }
+ aDone=touched.size
  for(const v of Object.values(mFinal))if(v&&typeof v.ok==='boolean'){aDone++;if(v.ok)aRight++}
  for(const v of [...Object.values(mAmp),...Object.values(mOsc)])if(typeof v==='boolean'){aDone++;if(v)aRight++}
- for(const v of [...Object.values(mBT),...Object.values(mBO)])if(v===true)aDone++
+
 
  // 概率论
  const prob=loadJSON('sr_prob_tju_v1',{})
@@ -105,18 +129,14 @@ const ACHS=[
  {id:'gold1',ico:'🌟',name:'欧气降临',desc:'在跃迁中首次抽出 5★ 金光光锥',reward:160,cur:s=>s.has5?1:0,max:1}
 ]
 
-// 自动检查夜间学习
-const hr=new Date().getHours()
-if(hr>=23||hr<5){store.night=true}
-
 // 高水位结算：每新增 1 题 +10 星琼，每新增答对/掌握 1 题 +5 星琼
 let notifiedReady=new Set()
 function syncProgress(silent=false){
  store=readStore()
  const hrNow=new Date().getHours()
- if(hrNow>=23||hrNow<5)store.night=true
- const st=collectStats()
  let changed=false
+ if(!store.night&&(hrNow>=23||hrNow<5)){store.night=true;changed=true}
+ const st=collectStats()
  if(st.totalDone>store.earnedQ){
   store.jades+=(st.totalDone-store.earnedQ)*10
   store.earnedQ=st.totalDone;changed=true
@@ -151,7 +171,7 @@ function showToast(a){
   toastEl.setAttribute('role','status')
   document.body.append(toastEl)
  }
- toastEl.innerHTML=`<div class="wt-ico">${a.ico}</div><div><b>成就达成 · ${a.name}</b><small>点击左下角「✦ 星琼」可领取 +${a.reward} 星琼</small></div>`
+ toastEl.innerHTML=`<div class="wt-ico">${a.ico}</div><div><b>成就达成 · ${a.name}</b><small>打开「跃迁」领取 +${a.reward} 星琼</small></div>`
  requestAnimationFrame(()=>toastEl.classList.add('show'))
  clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>toastEl?.classList.remove('show'),3600)
@@ -160,10 +180,18 @@ function showToast(a){
 // 左下角悬浮入口
 const fab=document.createElement('button')
 fab.type='button'
-fab.className='warp-fab'+(document.getElementById('fbOpen')?' above-fb':'')
+fab.className='warp-fab'
 fab.setAttribute('aria-label','打开星琼成就与跃迁面板')
 fab.innerHTML='<span class="wf-star">✦</span><span class="wf-num">0</span><span>跃迁</span><i class="wf-dot" aria-hidden="true"></i>'
-document.body.append(fab)
+const compact=matchMedia('(max-width: 1390px)')
+function mountFab(){
+ const room=document.querySelector('.room')
+ const slot=compact.matches&&room?room:document.body
+ if(fab.parentElement!==slot)slot.append(fab)
+}
+mountFab()
+compact.addEventListener('change',mountFab)
+window.addEventListener('study:room',mountFab)
 
 function updateFab(readyCount){
  fab.querySelector('.wf-num').textContent=String(store.jades)
@@ -183,7 +211,8 @@ function rollOne(){
  const bucket=byRarity[r]
  // 优先略微偏向未拥有的 5★，提升复习站抽卡体验
  const unowned=r===5?bucket.filter(x=>!store.bag[x.id]):[]
- const pick=(unowned.length&&Math.random()<0.65?unowned:bucket)[Math.floor(Math.random()*(unowned.length&&Math.random()<0.65?unowned.length:bucket.length))]||bucket[Math.floor(Math.random()*bucket.length)]
+ const candidates=unowned.length&&Math.random()<0.65?unowned:bucket
+ const pick=candidates[Math.floor(Math.random()*candidates.length)]
  const isNew=!store.bag[pick.id]
  store.bag[pick.id]=(store.bag[pick.id]||0)+1
  const dupStar=isNew?0:(r===5?40:r===4?12:2)
@@ -222,13 +251,16 @@ function ensureModal(){
   if(b.dataset.claim){claimAch(b.dataset.claim);return}
   if(b.hasAttribute('data-claim-all')){claimAll();return}
   if(b.dataset.equip){
+   store=readStore()
+   if(!byId.has(b.dataset.equip)||!store.bag[b.dataset.equip])return
    store.equipped=store.equipped===b.dataset.equip?'':b.dataset.equip
    saveStore();renderModal();return
   }
   if(b.dataset.redeem){
+   store=readStore()
    const it=byId.get(b.dataset.redeem)
    const cost=it?.r===5?60:20
-   if(!it||store.starlight<cost)return
+   if(!it||store.bag[it.id]||it.r<4||store.starlight<cost)return
    store.starlight-=cost
    store.bag[it.id]=(store.bag[it.id]||0)+1
    if(!store.equipped)store.equipped=it.id
@@ -259,6 +291,7 @@ function claimAll(){
 
 function doPull(n){
  if(animating)return
+ store=readStore()
  const cost=n*160
  if(store.jades<cost)return
  store.jades-=cost
@@ -287,6 +320,7 @@ function renderModal(cometR=0){
  badge.textContent=String(ready.length)
  m.querySelectorAll('[data-wtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.wtab===curTab)))
  const body=m.querySelector('.wm-body')
+ if(temporary&&!m.querySelector('[data-temp]'))m.querySelector('.wm-head').insertAdjacentHTML('afterend','<small data-temp role="status" style="display:block;padding:8px 16px;color:#fff;background:#8a3a24">本机存储不可用。此页的星琼和收藏变更将在离开后丢失。</small>')
 
  if(curTab==='warp'){
   const owned5=byRarity[5].filter(x=>store.bag[x.id]>0).length
@@ -304,8 +338,8 @@ function renderModal(cometR=0){
   body.innerHTML=`<div class="warp-banner">
    <div class="wb-kicker">✦ 模拟考场 · 复习限定跃迁</div>
    <h3>星穹复习卡池 · 考场护身光锥</h3>
-   <p>25 抽必出 5★ 金光光锥，10 抽必出 4★ 复习奇物；41 位刷题搭子保持全免费自由切换，不进卡池。</p>
-   <div class="warp-pity"><span>距 5★ 保底：<b>${25-store.pity5}</b> 抽</span><span>距 4★ 保底：<b>${10-store.pity4}</b> 抽</span><span>已收集图鉴：<b>${ownedAll}/${POOL.length}</b>（5★ ${owned5}/${byRarity[5].length}）</span><span>累计跃迁：<b>${store.pulls}</b> 次</span></div>
+   <p>每 25 抽至少一件 5★，每 10 抽至少一件 4★ 或以上。所有刷题搭子均可免费选择。</p>
+   <div class="warp-pity"><span>距 5★ 保底：<b>${25-store.pity5}</b> 抽</span><span>距 4★ 及以上保底：<b>${10-store.pity4}</b> 抽</span><span>已收集图鉴：<b>${ownedAll}/${POOL.length}</b>（5★ ${owned5}/${byRarity[5].length}）</span><span>累计跃迁：<b>${store.pulls}</b> 次</span></div>
    <div class="warp-actions">
     <button type="button" class="warp-btn soft" data-pull="1" ${store.jades<160||animating?'disabled':''}>跃迁 1 次 <small>✦ 160</small></button>
     <button type="button" class="warp-btn" data-pull="10" ${store.jades<1600||animating?'disabled':''}>跃迁 10 次 <small>✦ 1600</small></button>
@@ -347,17 +381,25 @@ fab.onclick=()=>{
 let scanTimer=0
 function scheduleScan(){clearTimeout(scanTimer);scanTimer=setTimeout(()=>syncProgress(false),160)}
 document.addEventListener('click',e=>{
- const b=e.target.closest('button')
- if(b){
-  if(b.matches('.buddy,.talk,.hero-face,.mine,#chibi')){
-   store.pokes=(store.pokes||0)+1;saveStore()
-  }
-  if(b.matches('[data-person],[data-pick]')){
-   store.switched=true;saveStore()
-  }
+ if(e.target.closest('.room .buddy,.room .talk,.hero-face,.reaction .mine,#chibi')){
+  store=readStore()
+  store.pokes++
+  saveStore()
  }
  scheduleScan()
 },true)
-window.addEventListener('storage',scheduleScan)
+addEventListener('study:buddy',()=>{
+ store=readStore()
+ if(!store.switched){store.switched=true;saveStore()}
+ scheduleScan()
+})
+addEventListener('study:progress',scheduleScan)
+addEventListener('change',scheduleScan)
+addEventListener('toggle',scheduleScan,true)
+addEventListener('pageshow',scheduleScan)
+window.addEventListener('storage',e=>{
+ if(e.key===KEY&&modal?.open&&!animating)renderModal()
+ else if(!e.key||e.key.startsWith('sr_')&&e.key!=='sr_room_id_v1')scheduleScan()
+})
 syncProgress(true)
 })()

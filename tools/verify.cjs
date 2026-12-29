@@ -58,3 +58,5 @@ for(const a of [10,12,14,16,18,20])for(const b of [2,4,5,6,8]){
  })
 }
 console.log(docs.size+' pages, local links and '+count+' sprint variants verified.')
+
+require('./verify-courses.cjs')

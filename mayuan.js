@@ -1,5 +1,6 @@
 (()=>{
 'use strict'
+if(!window.StudySession||typeof mayuanBank==='undefined')return
 const {papers,cards,cast}=mayuanBank
 const $=s=>document.querySelector(s)
 const app=$('#app'),scope=$('#scope'),picker=$('#picker')
@@ -8,95 +9,31 @@ const art=['express','penacony','belobog','luofu','okhema','herta','sanctum','pl
 const all=papers.flatMap(p=>p.qs.map(q=>({...q,p})))
 const library=[...all,...cards], byId=new Map(library.map(q=>[q.id,q]))
 const eligible=all.filter(q=>!q.skip&&(q.unit<6||q.options.length))
+const quick=StudySession.quick('mayuan',eligible)
 const letters='ABCDEFG', pad=n=>String(n).padStart(2,'0')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const key='sr_mayuan_tju_v1'
-let data={}
-try{data=JSON.parse(localStorage.getItem(key))||{}}catch{$('#warn').hidden=false}
-const state=data.state??={}
+const book=StudySession.open('sr_mayuan_tju_v1',true),{state}=book
+const {dress,say,face,bounce,isFrog,activeCast,activeIdx}=StudySession.companions(()=>cast,picker,'mayuan')
 const entry=q=>state[q.id]||{}
 const count=(list,mark)=>list.filter(q=>entry(q).mark===mark).length
 const done=list=>list.length-count(list,undefined)
-const total=(list,field)=>list.reduce((n,q)=>n+(field?entry(q).score||0:q.pt),0)
 const progress=list=>`<span class="bar"><i style="width:${100*done(list)/(list.length||1)}%"></i></span>`
-function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{$('#warn').hidden=false}}
-let active=[],route='',view='papers',tip=0,person=cast[data.person]?data.person:0,prevMiss=-1,previewIdx=0
-const FROG_KEY='sr_frog_buddy_v1'
-function readFrog(){try{const v=localStorage.getItem(FROG_KEY);if(v!==null&&/^\d+$/.test(v)&&window.frogCast?.[+v])return +v}catch{}return 0}
-let frogPerson=readFrog()
-const isFrog=()=>document.body.classList.contains('frog')&&Array.isArray(window.frogCast)
-const activeCast=()=>isFrog()?window.frogCast:cast
-const activeIdx=()=>isFrog()?frogPerson:person
-const portrait=i=>isFrog()?'milk/'+String(i).padStart(2,'0')+'.webp':'study-stickers/'+(i+1)+'.svg?v=3'
-const face=(i=activeIdx())=>`<img src="${portrait(i)}" alt="${activeCast()[i][0]}">`
-const room=$('.room')
-room.querySelector('details').insertAdjacentHTML('beforebegin',`<button class="talk" data-speak aria-label="点击换一句台词"></button><div class="speech" aria-live="polite"><strong></strong><span></span></div><button class="switch" data-cast>换搭子</button>`)
-function bounce(el){
- if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- el.getAnimations().forEach(a=>a.cancel())
- el.animate([{transform:'scale(1)'},{transform:'translateY(4px) scale(1.12,.84)'},{transform:'translateY(-9px) scale(.94,1.1) rotate(-5deg)'},{transform:'translateY(1px) scale(1.04,.97)'},{transform:'scale(1)'}],{duration:530,easing:'ease-out'})
-}
-function say(i){
- const c=activeCast(),idx=activeIdx()
- const name=c[idx][0],line=c[idx][i]
- $('.speech strong').textContent=name
- $('.speech span').textContent=line
- const bubble=$('#line')
- if(bubble)bubble.textContent=line
-}
-function dress(){
- const c=activeCast(),idx=activeIdx()
- $('.talk').innerHTML=face()
- document.querySelectorAll('.mine').forEach(el=>el.innerHTML=face())
- document.querySelectorAll('[data-role]').forEach(el=>el.textContent=c[idx][0]+'　/　'+c[idx][1])
- document.querySelectorAll('[data-react]').forEach(el=>el.textContent=c[idx][+el.dataset.react])
- const pk=$('.pick'),sw=$('.room .switch')
- if(pk)pk.textContent=(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗'
- if(sw)sw.textContent=isFrog()?'换奶蛙':'换搭子'
- say(2)
-}
-function choose(){
- const c=activeCast(),idx=activeIdx()
- $('#pickhead').textContent=isFrog()?'选择奶蛙搭子':'选择刷题搭子'
- picker.querySelector('p').textContent=isFrog()?'奶蛙家族共 17 位成员，呱！切换后三门课奶蛙版同步。':'台词是本站为复习写的原创对白，形象名称依图辨认，部分采用昵称。'
- $('#lineup').innerHTML=c.map(([name,job],i)=>`<button data-person="${i}" aria-pressed="${i===idx}">${face(i)}<b>${name}</b><small>${job}</small></button>`).join('')
- picker.showModal()
- $('#lineup [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
-}
+let active=[],route='',view='papers',prevMiss=-1,previewIdx=0,searchTerm=''
 $('#range').onclick=()=>scope.showModal()
 $('#start-focus').onclick=()=>{scope.close();location.hash='focus'}
-document.addEventListener('click',e=>{
- const b=e.target.closest('button')
- if(!b)return
- if(b.hasAttribute('data-cast'))choose()
- if(b.hasAttribute('data-speak')){
-  say([6,5,2][tip++%3]);bounce(b.querySelector('img'))
- }
- if(b.dataset.person!==undefined){
-  const v=Number(b.dataset.person);tip=0
-  if(isFrog()){
-   frogPerson=v;try{localStorage.setItem(FROG_KEY,String(v))}catch{}
-  }else{
-   person=data.person=v;save();try{localStorage.setItem('sr_study_buddy_v1',String(person))}catch{}
-  }
-  picker.close();dress()
-  bounce($('.hero-face img')||$('.talk img'))
- }
-})
-new MutationObserver(()=>{frogPerson=readFrog();dress()}).observe(document.body,{attributeFilter:['class']})
 const unitName=i=>i?'第'+'〇一二三四五六七'[i]+'章':'导论'
 const card=(url,badge,title,sub,list,i)=>`<a class="card" href="#${url}" style="--art:url(scenery/${art[i%8]}-card.svg)"><div class="badge">${badge}</div><h2>${title}</h2><div class="tiny">${sub}</div><div class="row"><span>已评 ${done(list)} / ${list.length}　·　待复习 ${count(list,'bad')}</span><span class="go">→</span></div>${progress(list)}</a>`
 function home(){
- const previous=byId.get(data.last)
+ const previous=byId.get(book.last)
  const next=previous&&(!entry(previous).mark)?previous:null
  const first=next||all.slice(all.indexOf(previous)+1).find(q=>!entry(q).mark)||all.find(q=>!entry(q).mark)||all[0]
  const resume=first.p?first.p.id:'focus'
  app.innerHTML=`<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　期末复习</div><h1>马克思主义基本原理</h1>
  <p>${papers.length} 份试卷　·　${all.length} 道真题　·　已评 ${done(all)} 题</p>
- <div class="tools"><a class="primary" href="#${resume}/${first.id}">${previous?'继续刷题':'从最新卷开始'} →</a><a class="soft" href="#balance">均衡练习 20 题</a><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>
+ <div class="tools"><a class="primary" href="#${resume}/${first.id}">${previous?'继续刷题':'从最新卷开始'} →</a><a class="soft" href="#balance">均衡练习 20 题</a><button type="button" class="soft" data-quick>五题快练</button><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>
  <div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">${face()}</button><div><strong data-role>${activeCast()[activeIdx()][0]}　/　${activeCast()[activeIdx()][1]}</strong><div id="line">${esc(activeCast()[activeIdx()][2])}</div><button data-cast class="pick">${isFrog()?'挑选奶蛙　':'挑选搭子　'}${activeCast().length} 款 ↗</button></div></div></section>
  <a class="focus" href="#focus"><span class="stamp">重点<br>背诵</span><span><strong>劳动力商品与剩余价值</strong><small>4.2.2　/　4.2.3　 ·　已掌握 ${count(cards,'good')} / ${cards.length} 张</small></span><span class="go">→</span></a>
- <div class="rail"><a href="#wrong">错题本 <b>${count(library,'bad')}</b></a><a href="#stars">收藏 <b>${library.filter(q=>entry(q).star).length}</b></a><a href="#todo">未做真题 <b>${all.length-done(all)}</b></a><button data-range>范围说明 ↗</button></div>
+ <div class="rail"><a href="#wrong">错题本 <b>${count(library,'bad')}</b></a><a href="#stars">收藏 <b>${library.filter(q=>entry(q).star).length}</b></a><a href="#todo">未做真题 <b>${all.length-done(all)}</b></a><button data-backup>三科进度 ↗</button></div>
  <div class="tabs"><button data-tab="papers">历年卷</button><button data-tab="chapters">按章节</button><button data-tab="kinds">按题型</button><button data-tab="search">搜题</button></div><div id="shelf"></div>`
  shelves()
 }
@@ -106,6 +43,7 @@ function shelves(){
  if(view==='search'){
   main.innerHTML='<form class="lookup"><input type="search" required maxlength="45" aria-label="关键词" placeholder="搜题干、选项、解析，如“剩余价值”"><button class="primary">搜索</button></form><p class="tiny">搜索全部真题与背诵卡，保留原卷题号。</p>'
   main.querySelector('form').onsubmit=e=>{e.preventDefault();const s=$('.lookup input').value.trim();if(s)location.hash='find/'+encodeURIComponent(s)}
+  $('.lookup input').value=searchTerm
   $('.lookup input').focus({preventScroll:true})
   return
  }
@@ -132,6 +70,11 @@ function collection(r,param){
  if(/^u[0-7]$/.test(r)){view='chapters';return [eligible.filter(q=>q.unit===+r[1]),units[+r[1]],'依据 12 月 23 日纪要筛选，点击顶部查看范围。']}
  if(/^t[0-5]$/.test(r)){view='kinds';const kind=kinds[+r[1]];return [eligible.filter(q=>q.type===kind),kind+'题专项','按本次范围筛选。多选题须选中全部正确选项才得分。']}
  switch(r){
+ case 'quick':{
+  const qs=quick.load(param)
+  if(qs)return [qs,'五题快练','按课堂范围抽题，优先复习错题。核对后更新原题记录。']
+  return
+ }
  case 'focus':return [cards,'重点背诵 · 4.2.2 与 4.2.3','据课堂纪要编排，参照 2023 年版教材第 204–222 页整理。先试着复述，再逐条看要点。']
  case 'balance':{
   const qs=[1,11,2,14,3,15,6,17,7,19,8,20,22,27,23,28,34,42,36,46].map(n=>byId.get('y25-'+n))
@@ -144,7 +87,8 @@ function collection(r,param){
    view='search'
    let keyword=''
    try{keyword=decodeURIComponent(param||'').slice(0,45).toLowerCase()}catch{}
-   return [keyword?library.filter(q=>[q.body,...q.options,q.ans,...q.steps].join(' ').toLowerCase().includes(keyword)):[],'搜索「'+keyword+'」','按原题顺序排列，包含范围外的历史题。']
+   searchTerm=keyword
+   return [StudySession.search(library,keyword,q=>[units[q.unit],q.type,q.p?.name,q.num]),'搜索「'+keyword+'」','按原题顺序排列，包含范围外的历史题。']
  }
  }
 }
@@ -156,7 +100,7 @@ function article(q,i){
  const s=entry(q),isCard=!q.p
  return `<article class="q${isCard?' memo':''}" id="${q.id}">
  <div class="row"><b>${pad(i+1)}　${q.type}${q.pt?' · '+q.pt+' 分':''}</b><span>${source(q)}</span>
- <button class="star" aria-pressed="${!!s.star}" data-act="star" aria-label="收藏第${i+1}题">${s.star?'★':'☆'}</button></div>
+ ${StudySession.copyIcon}<button class="star" aria-pressed="${!!s.star}" data-act="star" aria-label="收藏第${i+1}题">${s.star?'★':'☆'}</button></div>
  ${q.skip?'<div class="alert">纪要列为不考　'+q.skip+'</div>':''}
  ${q.check?'<div class="alert">此题有校订说明，见解析。</div>':''}
  <p>${esc(q.body)}</p>
@@ -181,7 +125,7 @@ function paint(q){
  const star=el.querySelector('.star')
  star.textContent=s.star?'★':'☆'
  star.setAttribute('aria-pressed',String(!!s.star))
- const reviewed=s.mark&&!retry.has(q.id)
+ const reviewed=s.mark&&!retry.has(q.id)&&(route!=='quick'||quick.graded(q))
  const summary=card?(s.mark==='good'?'已掌握':'待复习'):(s.score+' / '+q.pt+' 分')
  const label=open?'收起解析':obj?'核对答案':card?'揭晓思路':'查看要点'
  el.querySelector('.marks').innerHTML=`<button class="solve" data-act="show" aria-expanded="${open}" ${obj&&!pick&&!open?'disabled':''}>${label}</button>
@@ -195,7 +139,7 @@ function paint(q){
  const correct=pick===q.ans,checked=!!pick&&obj
  const result=checked?(correct?'答对了':'再看一次'):(card?'背诵提纲':'参考答案')
  const actions=card?'<button class="yes" data-grade="1">已掌握</button><button class="no" data-grade="0">再背一次</button>':
- `<label>自评 <select aria-label="自评得分"><option value="">选分</option>${Array.from({length:q.pt+1},(_,i)=>`<option ${s.score===i?'selected':''} value="${i}">${i} 分</option>`).join('')}</select></label><button class="yes" data-grade="${q.pt}">全部答对</button><button class="no" data-grade="0">没答出</button>`
+ `<label>自评 <select aria-label="自评得分"><option value="">选分</option>${Array.from({length:q.pt+1},(_,i)=>`<option ${reviewed&&s.score===i?'selected':''} value="${i}">${i} 分</option>`).join('')}</select></label><button class="yes" data-grade="${q.pt}">全部答对</button><button class="no" data-grade="0">没答出</button>`
  sol.innerHTML=`<div class="row"><b>${card?'第四章':unitName(q.unit)}　/　${result}</b>${obj&&checked&&!correct?'<span>你的答案　'+(q.type==='判断'?q.options[letters.indexOf(pick)]:pick)+'</span>':''}</div>
  <strong>${obj?'参考答案　':''}${esc(answer(q))}</strong>
  ${!checked&&obj?'<div class="unscored">本次仅看解析，没有新增得分。</div>':''}
@@ -205,38 +149,17 @@ function paint(q){
  ${react(checked?(correct?3:4):reviewed?(s.mark==='good'?3:4):5)}`
 }
 function panel(){
- const n=done(active),miss=active.length-n,bad=count(active,'bad')
- const clearId=window.missionCatalog?.['mayuan:'+route]?'mayuan:'+route:''
+ const miss=active.length-done(active)
+ const clearId=/^(?:y25|y23|y21|y20b?|u[0-7]|balance|focus)$/.test(route)?'mayuan:'+route:''
  if(clearId&&active.length){
   if(miss===0&&prevMiss>0)window.showMissionClear?.(clearId)
   prevMiss=miss
   const rp=$('[data-clear-replay]')
   if(rp)rp.hidden=miss>0
  }
- const aside=$('.console')
- if(!aside)return
- const before=aside.querySelector('.numbers')
- const pos=before?[before.scrollLeft,before.scrollTop]:[0,0]
- const points=total(active)
- const canScore=active.every(q=>q.p)&&!['wrong','todo','stars','find'].includes(route)
- aside.innerHTML=`<h3 aria-live="polite">已评 ${n}/${active.length}　漏 ${miss}</h3>
- <div class="tiny">${canScore?'得分 '+total(active,true)+' / '+points+'　':''}待复习 ${bad}</div>${progress(active)}
- <div class="numbers">${active.map((q,i)=>`<button class="${entry(q).mark||''}" data-jump="${q.id}" aria-label="第 ${i+1} 题，${({good:'已掌握',bad:'待复习'}[entry(q).mark]||'未评')}">${i+1}</button>`).join('')}</div>
- <div class="legend tiny">绿色已掌握，橙色待复习。只勾选或写草稿仍算漏题。</div><button class="goto" data-next ${!miss?'disabled':''}>${miss?'定位未做 ↓':'全部已评 ✓'}</button>`
- const ns=aside.querySelector('.numbers')
- ns.scrollLeft=pos[0];ns.scrollTop=pos[1]
+ StudySession.sheet(active,route==='quick'?quick.visible(state):state,units,{score:active.every(q=>q.p)&&!['wrong','todo','stars','find'].includes(route)})
 }
-function jump(id){
- const idx=active.findIndex(q=>q.id===id)
- if(idx===-1)return
- const el=$('#'+id),b=$('[data-jump="'+id+'"]')
- el.scrollIntoView({block:'start'})
- if(b){
-  const a=b.parentElement
-  a.scrollLeft=b.offsetLeft-a.offsetLeft-a.clientWidth/2+b.offsetWidth/2
-  a.scrollTop=b.offsetTop-a.offsetTop-a.clientHeight/2+b.offsetHeight/2
- }
-}
+const jump=StudySession.jump
 function render(){
  const [r,param]=location.hash.slice(1).split('/')
  route=r
@@ -248,21 +171,22 @@ function render(){
  const [list,title,note]=set
  active=list
  prevMiss=active.length-done(active)
- const hasClear=!!window.missionCatalog?.['mayuan:'+route]
- if(r==='wrong')retry=new Set(list.map(q=>q.id))
- app.innerHTML=`<section class="strip"><div><div class="kicker">马原　/　${active.length} ${r==='focus'?'张':'题'}</div><h2>${esc(title)}</h2></div><div class="row">${hasClear?`<button type="button" class="hsr-preview-btn" data-clear-replay ${prevMiss?'hidden':''}>✦ 重温通关幕</button>`:''}<a class="back" href="#">← 马原首页</a></div><div class="tiny">${esc(note)}</div></section>
- ${active.length?`<div class="layout"><aside class="console"></aside><div id="list">${list.map(article).join('')}<div class="row"><a class="back" href="#">返回马原首页</a><button class="primary" data-next>检查漏题 ↑</button></div></div></div>`:'<div class="empty">'+(r==='find'?'没找到匹配项，换个短词试试。':r==='todo'?'真题都已自评。':'这里暂时没有题目。')+'<br><a href="#">返回马原首页 →</a></div>'}`
- if(active.length){active.forEach(paint);panel();say(r==='focus'?5:r==='wrong'?6:2)}
+ const hasClear=/^(?:y25|y23|y21|y20b?|u[0-7]|balance|focus)$/.test(route)
+ if(r==='wrong'||r==='quick')retry=new Set(list.filter(q=>r==='wrong'||quick.hidden(q)).map(q=>q.id))
+ app.innerHTML=`<section class="strip"><div><div class="kicker">马原　/　${active.length} ${r==='focus'?'张':'题'}</div><h2>${esc(title)}</h2></div><div class="row">${r==='quick'?'<button class="soft" data-quick>换一组</button>':''}${hasClear?`<button type="button" class="hsr-preview-btn" data-clear-replay ${prevMiss?'hidden':''}>✦ 重温通关幕</button>`:''}<a class="back" href="#">← 马原首页</a></div><div class="tiny">${esc(note)}</div></section>
+ ${active.length?`<div class="layout"><aside class="console"></aside><div id="list">${list.map(article).join('')}<div class="row"><a class="back" href="#">返回马原首页</a><button class="primary" data-report>查漏报告 ↑</button></div></div></div>`:'<div class="empty">'+(r==='find'?'没找到匹配项，换个短词试试。':r==='todo'?'真题都已自评。':'这里暂时没有题目。')+'<br><a href="#">返回马原首页 →</a></div>'}`
+ if(active.length){active.forEach(q=>{StudySession.maskDraft(document.getElementById(q.id),q,entry(q),retry.has(q.id));paint(q)});panel();say(r==='focus'?5:r==='wrong'?6:2)}
  scrollTo(0,0)
- if(param&&active.some(q=>q.id===param))requestAnimationFrame(()=>jump(param))
+ if(param&&r!=='find'&&active.some(q=>q.id===param))requestAnimationFrame(()=>jump(param))
 }
 function changed(q){
- data.last=q.id;save();paint(q);panel()
+ book.save(q.id);paint(q);panel()
 }
 function grade(q,score){
  const s=state[q.id]??={}
  s.mark=score===(q.pt||1)?'good':'bad'
  s.score=q.pt?score:0
+ if(route==='quick')quick.update(q.id,true)
  retry.delete(q.id)
  say(s.mark==='good'?3:4)
 }
@@ -270,8 +194,11 @@ app.addEventListener('input',e=>{
  if(!e.target.matches('textarea'))return
  const q=byId.get(e.target.closest('article').id),s=state[q.id]??={}
  s.draft=e.target.value
- data.last=q.id
- save()
+ if(route==='quick'&&(retry.has(q.id)||quick.graded(q))){retry.delete(q.id);quick.update(q.id,false);panel()}
+ StudySession.markDraft(q,s.draft)
+ book.save(q.id)
+ const marks=e.target.closest('article').querySelector('.marks')
+ if(!marks.querySelector('.reset')&&s.draft&&!reveals.has(q.id))paint(q)
 })
 app.addEventListener('change',e=>{
  if(!e.target.matches('.grading select')||!e.target.value)return
@@ -282,7 +209,7 @@ app.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
  const d=b.dataset
- if('range'in d){scope.showModal();return}
+ if('quick'in d){quick.start(state);return}
  if('clearPreview'in d){
   const keys=['mayuan:u2','mayuan:focus','mayuan:y25','mayuan:u7','mayuan:y21','mayuan:u3']
   window.showMissionClear?.({id:keys[previewIdx++%keys.length],force:true})
@@ -294,32 +221,26 @@ app.addEventListener('click',e=>{
  }
  if(d.tab){view=d.tab;shelves();return}
  if(d.jump){jump(d.jump);return}
- if('next'in d){
-  const q=active.find(x=>!entry(x).mark)
-  if(q)jump(q.id);else scrollTo(0,0)
-  return
- }
+ if('next'in d){StudySession.next();return}
  const el=b.closest('article')
- if(!el)return
- if('speak'in d){
-  const c=activeCast(),idx=activeIdx()
-  const line=b.nextElementSibling
-  line.textContent=c[idx][line.textContent===c[idx][6]?5:6]
-  return
- }
+ if(!el||!(d.pick||d.act||'grade'in d))return
  const q=byId.get(el.id),s=state[q.id]??={}
  if(d.act==='star'){
-  s.star=!s.star;b.setAttribute('aria-pressed',String(s.star));b.textContent=s.star?'★':'☆';save();return
+  s.star=!s.star;b.setAttribute('aria-pressed',String(s.star));b.textContent=s.star?'★':'☆';book.save(q.id,false);return
  }
  if(d.pick){
   const p=selected(q),k=d.pick
+  if(p===k&&q.type!=='多选')return
   s.pick=q.type==='多选'?(p.includes(k)?p.replace(k,''):[...p,k].sort().join('')):k
   retry.delete(q.id)
+  if(route==='quick')quick.update(q.id,false)
   if(s.mark==='good'){delete s.mark;delete s.score}
   reveals.delete(q.id)
  }else if(d.act==='reset'){
   if(s.draft&&!confirm('清空这一题的草稿和得分？收藏会保留。'))return
   state[q.id]={star:s.star}
+  el.querySelector('.old-draft')?.remove()
+  if(route==='quick')quick.update(q.id,false)
   if(el.querySelector('textarea'))el.querySelector('textarea').value=''
   reveals.delete(q.id);retry.delete(q.id)
  }else if(d.act==='show'||d.act==='peek'){
@@ -335,6 +256,16 @@ app.addEventListener('click',e=>{
  else return
  changed(q)
  if(reveals.has(q.id))bounce(el.querySelector('.reaction img'))
+})
+book.onSync(ids=>{
+ if(!active.length){if($('#shelf')&&view!=='search')home();return}
+ for(const q of active)if(ids.includes(q.id)){
+  const t=document.getElementById(q.id).querySelector('textarea')
+  if(t&&t!==document.activeElement)t.value=entry(q).draft||''
+  reveals.delete(q.id)
+  paint(q)
+ }
+ panel()
 })
 window.addEventListener('hashchange',render)
 dress()

@@ -1,0 +1,55 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
+const assert=require('node:assert/strict')
+const katex=require('../katex/katex.min.js')
+const {execFileSync}=require('node:child_process')
+process.chdir(path.join(__dirname,'..'))
+for(const check of ['build-map','version-assets']){
+ execFileSync(process.execPath,['tools/'+check+'.cjs','--check'],{stdio:'inherit'})
+}
+const read=f=>fs.readFileSync(f,'utf8')
+const scope={window:{dispatchEvent(){}},Event}
+for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.js')))new vm.Script(read(f),{filename:f})
+for(const f of ['prob-bank.js','prob-cast.js','mayuan-bank.js'])vm.runInNewContext(read(f),scope)
+const {p,m,c}=vm.runInNewContext('({p:probPapers,m:mayuanBank,c:probCast})',scope)
+let formulas=0
+function checkQuestion(q,isProb){
+ assert(/^[a-z]\w*(?:-\d+)?$/.test(q.id),q.id)
+ assert(Number.isInteger(q.pt)&&q.pt>=0&&Number.isInteger(q.unit)&&q.unit>=0&&q.unit<8,q.id)
+ assert(q.body&&q.ans&&q.steps.length>0,q.id)
+ if(q.options.length){
+  assert.deepEqual([...q.ans],[...new Set(q.ans)].sort(),q.id)
+  for(const ch of q.ans)assert(q.options['ABCDEFG'.indexOf(ch)],q.id+' invalid choice')
+  if(q.type!=='多选')assert.equal(q.ans.length,1,q.id)
+ }
+ if(isProb)for(const field of [q.body,q.title,q.ans,...q.steps,...q.options]){
+  const pieces=field.split('$')
+  assert.equal(pieces.length%2,1,q.id+' mismatched math')
+  for(let i=1;i<pieces.length;i+=2){
+   katex.renderToString(pieces[i],{throwOnError:true,strict:'ignore',trust:false})
+   formulas++
+  }
+ }
+}
+for(const [items,n,isProb] of [[p,156,true],[m.papers,242,false]]){
+ assert.equal(items.flatMap(p=>p.qs).length,n)
+ for(const paper of items){
+  assert.equal(paper.qs.reduce((a,q)=>a+q.pt,0),isProb?100:paper.max,paper.name)
+  for(const q of paper.qs)checkQuestion(q,isProb)
+ }
+}
+for(const q of m.cards)checkQuestion(q,false)
+assert.equal(m.cards.length,15)
+assert.equal(c.length,41)
+assert.equal(m.cast.length,41)
+for(let i=0;i<c.length;i++){
+ assert.equal(m.cast[i][0],c[i][0])
+ assert(c[i].length===7&&m.cast[i].length===7)
+ assert(fs.existsSync('study-stickers/'+(i+1)+'.svg'))
+}
+for(let i=0;i<17;i++)assert(fs.existsSync('milk/'+String(i).padStart(2,'0')+'.webp'))
+for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
+ const s=read(f)
+ for(const dep of ['views.js','companion.js','warp.js'])assert(s.includes(dep+'?v='),f+' '+dep)
+ for(const [,code] of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code,{filename:f})
+}
+console.log('Probability 156 · '+formulas+' KaTeX expressions · Mayuan 242 + 15 · 41 + 17 companions verified')

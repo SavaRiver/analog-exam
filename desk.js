@@ -21,7 +21,7 @@ const xIcon=icon('M6 6l12 12M6 18 18 6')
 const viewKey='sr_me_progress_v2',studyKey='sr_desk_v1',lastKey='sr_desk_last_v1',paperKey='sr_final_2026_a_v1'
 const native={'amplifiers.html':'sr_topic_amplifiers_v1','oscillators.html':'sr_topic_oscillators_v1','final-2026.html':paperKey,'topology.html':'sr_board_topo_v1','oscillation.html':'sr_board_osc_v1'}
 const supported=[viewKey,studyKey,lastKey,...Object.values(native)]
-const memory={}
+const memory={},unsaved=new Set()
 const message=make('div','desk-toast')
 message.setAttribute('role','status')
 document.body.append(message)
@@ -32,6 +32,7 @@ function toast(t){
 }
 const isObject=a=>a!==null&&typeof a==='object'&&!Array.isArray(a)
 function read(key){
+ if(unsaved.has(key))return memory[key]||{}
  try{
   const value=JSON.parse(localStorage.getItem(key))
   if(isObject(value))return value
@@ -40,8 +41,8 @@ function read(key){
 }
 function write(key,data){
  memory[key]=data
- try{localStorage.setItem(key,JSON.stringify(data));return true}
- catch{toast('本机存储不可用，当前更改仅保留在本页');return false}
+ try{localStorage.setItem(key,JSON.stringify(data));unsaved.delete(key);return true}
+ catch{unsaved.add(key);toast('本机存储不可用，当前更改仅保留在本页');return false}
 }
 let snapshot
 function sync(){
@@ -81,7 +82,7 @@ function remember(q){
  write(lastKey,snapshot[lastKey])
 }
 const main=bank.filter(q=>q.m)
-let prevStationDone=page==='station'?local.filter(seen).length:0
+let prevStationDone=local.filter(seen).length
 function refresh(){
  if(page==='home'){
   const done=main.filter(seen).length
@@ -110,23 +111,26 @@ function refresh(){
   const count=local.filter(seen).length
   $('#zdone').textContent=count
   $('#zbar').style.width=100*count/local.length+'%'
-  if(local.length&&count===local.length&&prevStationDone<local.length){
-   window.showMissionClear?.('analog:M'+local[0].m)
-  }
-  prevStationDone=count
-  const replay=$('[data-clear-station]')
-  if(replay)replay.hidden=count<local.length
+  const shortcuts=$$('[data-jump]')
   for(const q of local){
    const card=document.getElementById(q.anchor)
    card.classList.toggle('done',seen(q))
    const i=local.indexOf(q)
-   const shortcut=$$('[data-jump]')[i]
+   const shortcut=shortcuts[i]
    if(shortcut){
     shortcut.dataset.mark=result(q)||(seen(q)?'seen':'')
     shortcut.title=q.title
     shortcut.setAttribute('aria-label',label(q)+' '+q.title+' '+statusText(q))
    }
   }
+ }
+ if(local.length){
+  const count=local.filter(seen).length
+  const mission=page==='station'?'M'+local[0].m:page==='paper'?'final':here.replace('.html','')
+  if(count===local.length&&prevStationDone<count)window.showMissionClear?.('analog:'+mission)
+  prevStationDone=count
+  const replay=$('[data-clear-station]')
+  if(replay)replay.hidden=count<local.length
  }
  for(const bar of $$('.desk-tools'))paint(bar,bank.find(q=>q.id===bar.dataset.id))
 }
@@ -273,85 +277,6 @@ document.addEventListener('keydown',e=>{
  }
 })
 
-function backup(){
- const box=modal('进度备份','desk-backup',`<div class="backup-body">
- <p>把十章题库、专项、期末 A 卷的进度、笔记与草稿保存为 JSON。换设备或换浏览器时，在首页导入这个文件。</p>
- <p>备份含个人笔记，请自己保管。五题快练按轮练习，不计入题库。</p>
- <button class="export-study">导出备份</button>
- <label class="file-study">选择备份文件<input type="file" accept=".json,application/json" hidden></label>
- <div role="status"></div>
- <button class="import-study" hidden>确认合并并刷新</button></div>`)
- const field=$('input',box),status=$('[role=status]',box),commit=$('.import-study',box)
- let imported
- function download(){
-  sync()
-  const data={app:'analog-exam',version:1,date:new Date().toISOString(),records:snapshot}
-  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
-  const a=document.createElement('a')
-  a.href=url;a.download='analog-study-'+data.date.slice(0,10)+'.json'
-  a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
- }
- function merge(data){
-  // Copy only known question ids and typed fields. A file cannot supply arbitrary storage keys or HTML.
-  if(data?.app!=='analog-exam'||data.version!==1||!isObject(data.records)||!supported.every(k=>isObject(data.records[k])))throw Error('格式无效')
-  const raw=data.records,out=structuredClone(snapshot)
-  for(const q of bank){
-   const v=raw[studyKey][q.id]
-   if(isObject(v)){
-    const prev=info(q)
-    const r={star:!!prev.star||v.star===true,mark:prev.mark||(['done','review'].includes(v.mark)?v.mark:''),note:prev.note||(typeof v.note==='string'?v.note.slice(0,1600):''),bits:(prev.bits||0)|(Number(v.bits)&((1<<checks(q).length)-1))}
-    out[studyKey][q.id]=r
-   }
-   if(q.m){
-    const m='M'+q.m
-    if(Array.isArray(raw[viewKey][m])&&raw[viewKey][m].map(String).includes(q.id)&&!seen(q)){
-     if(!Array.isArray(out[viewKey][m]))out[viewKey][m]=[]
-     out[viewKey][m].push(q.id)
-    }
-   }else{
-    const k=native[q.file],i=auto(q)?q.i:'q'+q.i,x=raw[k][i]
-    if(k===paperKey&&isObject(x)){
-     const item={}
-     if(typeof x.ok==='boolean')item.ok=x.ok
-     if(typeof x.pick==='string'&&/^[ABCD]$/.test(x.pick))item.pick=x.pick
-     if(typeof x.text==='string')item.text=x.text
-     if(Object.keys(item).length)out[k][i]={...item,...out[k][i]}
-    }else if(typeof x==='boolean'&&(out[k][i]===undefined||!auto(q)&&x))out[k][i]=x
-   }
-  }
-  if(!out[lastKey].id&&bank.some(q=>q.id===raw[lastKey].id))out[lastKey]={id:raw[lastKey].id}
-  return out
- }
- $('.export-study',box).onclick=download
- field.onchange=async()=>{
-  commit.hidden=true
-  const file=field.files[0]
-  if(!file)return
-  try{
-   if(file.size>10e6)throw Error()
-   imported=JSON.parse(await file.text());sync();merge(imported)
-   status.textContent='文件已识别。合并看过的题、勾选项和收藏。作答、笔记和掌握状态冲突时保留本机记录。'
-   commit.hidden=false
-  }catch{status.textContent='无法识别该文件，请使用本站导出的 JSON 备份。'}
-  field.value=''
- }
- commit.onclick=()=>{
-  sync()
-  const merged=merge(imported)
-  const before=supported.map(k=>[k,localStorage.getItem(k)])
-  try{
-   for(const k of supported)localStorage.setItem(k,JSON.stringify(merged[k]))
-  }catch{
-   for(const [k,v] of before){
-    try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}
-   }
-   status.textContent='空间不足或浏览器限制了存储，请检查后重试。';return
-  }
-  location.reload()
- }
- box.addEventListener('close',()=>box.remove())
- box.showModal()
-}
 function goHash(){
  const q=local.find(row=>'#'+row.anchor===location.hash)
  if(!q)return
@@ -394,6 +319,7 @@ function observeReading(){
   $('details',card).addEventListener('toggle',e=>{
    if(!e.target.open)return
    if(q.m){
+    if(seen(q))return
     const p=read(viewKey),key='M'+q.m
     const seenIds=new Set((Array.isArray(p[key])?p[key]:[]).map(String))
     if(seenIds.has(q.id))return
@@ -446,7 +372,8 @@ if(page==='home'||page==='station'){
  $('.topbar').append($('.view-picker'))
 }
 if(page==='home'){
- $('[data-backup]').onclick=backup
+ if(location.hash==='#review')openFind('review')
+ addEventListener('hashchange',()=>{if(location.hash==='#review')openFind('review')})
  const cta=$('.hero-cta')
  if(cta){
   let pIdx=0
@@ -476,22 +403,25 @@ if(page==='home'){
   }
   $('.track').after(nav)
   const rows=$$('details.ans')
-  $('#openAll').onclick=()=>rows.forEach(d=>d.open=true)
+  $('#openAll').onclick=()=>{
+   const p=read(viewKey),id='M'+local[0].m
+   p[id]=local.map(q=>q.id)
+   write(viewKey,p)
+   rows.forEach(d=>d.open=true)
+   sync();refresh()
+  }
   $('#closeAll').onclick=()=>rows.forEach(d=>d.open=false)
   setupZoom()
  }else{
   const target=$('nav')||$('header')||$('h1')
   target?.after(nav)
-  const missionMap={'final-2026.html':'analog:final','amplifiers.html':'analog:amplifiers','oscillators.html':'analog:oscillators'}
-  const mid=missionMap[here]
-  if(mid&&local.length){
-   let prevLocal=local.filter(seen).length
-   document.addEventListener('click',()=>setTimeout(()=>{
-    sync()
-    const now=local.filter(seen).length
-    if(now===local.length&&prevLocal<local.length)window.showMissionClear?.(mid)
-    prevLocal=now
-   },60),true)
+  if(local.length){
+   const key='analog:'+(page==='paper'?'final':here.replace('.html',''))
+   const replay=make('button','hsr-preview-btn','✦ 重温通关幕')
+   replay.type='button';replay.dataset.clearStation='1'
+   replay.hidden=local.some(q=>!seen(q))
+   replay.onclick=()=>window.showMissionClear?.({id:key,force:true})
+   nav.append(replay)
   }
  }
  if(page==='station'||page==='board')observeReading()
@@ -500,7 +430,7 @@ if(page==='home'){
    const q=local.find(q=>q.anchor===key)
    const host=page==='paper'?$('#question'):$('#main section')
    if(!host||!q)return
-   sync()
+   sync();refresh()
    install(host,q,'append')
    remember(q)
   }

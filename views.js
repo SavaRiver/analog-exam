@@ -33,8 +33,8 @@ function applyView(mode){
     if(plain){ var num=(n.getAttribute('data-star-txt').match(/\d+/)||[''])[0]; n.textContent='模块 '+num; }
     else n.textContent=n.getAttribute('data-star-txt');
   });
-  document.querySelectorAll('.mhead .sub, .hero .brand').forEach(function(){});
   document.querySelectorAll('html[data-title-star] footer').forEach(function(f){
+    if(f.childElementCount)return
     if(!f.hasAttribute('data-star-txt')) f.setAttribute('data-star-txt', f.textContent);
     if(plain) f.textContent=f.getAttribute('data-star-txt').replace(/\s*·\s*星穹刷题列车.*$/,'');
     else f.textContent=f.getAttribute('data-star-txt');
@@ -58,7 +58,7 @@ function applyView(mode){
     else if(plain) logo.textContent='天津大学 · 复习题库'
     else logo.innerHTML=logo.dataset.starHtml
   }
-  document.title=(plain ? root.dataset.titlePlain : root.dataset.titleStar) || initialTitle
+  document.title=(plain ? root.dataset.titlePlain : root.dataset.titleStar) || (plain?initialTitle.split(' · ')[0]+' · 复习题库':initialTitle)
   if(mode==='frog') document.title+=' · 奶蛙版'
   picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.mode===mode)))
   current=mode
@@ -85,22 +85,22 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 function readMode(){
   try{
     const saved=localStorage.getItem(key)
-    if(Object.hasOwn(modes,saved)) return saved
+    if(Object.prototype.hasOwnProperty.call(modes,saved)) return saved
   }catch{}
   return 'star'
 }
 function choose(mode,button){
   const id=++revision
   transition?.skipTransition()
+  if(button) try{localStorage.setItem(key,mode)}catch{}
   if(mode===current) return
   function update(){
     if(id!==revision) return
     // Keep the visible question anchored when a header or card changes height.
-    const anchor=scrollY>100 && document.elementFromPoint(innerWidth/2,innerHeight/3)?.closest('.card,.xcard,.zone,.sheet,details')
+    const anchor=scrollY>100 && document.elementFromPoint(innerWidth/2,innerHeight/3)?.closest('article.q,.card,.xcard,.zone,.sheet,details')
     const top=anchor && anchor.getBoundingClientRect().top
     applyView(mode)
     if(anchor) scrollBy({top:anchor.getBoundingClientRect().top-top,behavior:'instant'})
-    if(button) try{localStorage.setItem(key,mode)}catch{}
   }
   if(!button || reduced.matches || !document.startViewTransition) return update()
   const r=button.getBoundingClientRect()
@@ -149,7 +149,7 @@ if(hero){
   button.onclick=()=>{paused=!paused;syncVideo()}
   reduced.addEventListener('change',()=>{paused=reduced.matches;syncVideo()})
   document.addEventListener('visibilitychange',syncVideo)
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncVideo()}).observe(button)
+  if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncVideo()}).observe(button)
 }
 
 applyView(readMode())

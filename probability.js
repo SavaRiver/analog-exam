@@ -1,34 +1,16 @@
 (()=>{
 'use strict'
+if(!window.StudySession||typeof probPapers==='undefined')return
 const units=['事件与概率','一维随机变量','二维随机变量','数字特征','大数定律与中心极限定理','抽样分布','参数估计','假设检验']
 const maps=['penacony','luofu','okhema','belobog','snow','sanctum','amphoreus','planarcadia','express']
-const cast=probCast
 const all=probPapers.flatMap((paper,p)=>paper.qs.map(q=>({...q,p})))
+const kinds=['选择','填空','解答']
+const kindOf=q=>q.kind||(q.options.length?'选择':q.pt===3?'填空':'解答')
+const quick=StudySession.quick('prob',all)
 const $=s=>document.querySelector(s),app=$('#app'),picker=$('#picker')
-const key='sr_prob_tju_v1',BUDDY_KEY='sr_prob_buddy_v1',SHARED_KEY='sr_study_buddy_v1',FROG_KEY='sr_frog_buddy_v1'
-let state={},active=[],route='',tab='papers',last='',tip=0,prevMissing=-1,previewIdx=0
-try{state=JSON.parse(localStorage.getItem(key))||{};last=localStorage.getItem(key+'_last')||''}catch{$('#warn').hidden=false}
-function readBuddy(){
- try{
-  for(const k of [BUDDY_KEY,SHARED_KEY]){
-   const v=localStorage.getItem(k)
-   if(v!==null&&/^\d+$/.test(v)&&cast[+v])return +v
-  }
-  const my=JSON.parse(localStorage.getItem('sr_mayuan_tju_v1')||'null')
-  if(my&&typeof my.person==='number'&&cast[my.person])return my.person
- }catch{}
- return 0
-}
-function readFrog(){
- try{const v=localStorage.getItem(FROG_KEY);if(v!==null&&/^\d+$/.test(v)&&window.frogCast?.[+v])return +v}catch{}
- return 0
-}
-let person=readBuddy(),frogPerson=readFrog()
-const isFrog=()=>document.body.classList.contains('frog')&&Array.isArray(window.frogCast)
-const activeCast=()=>isFrog()?window.frogCast:cast
-const activeIdx=()=>isFrog()?frogPerson:person
-const portrait=i=>isFrog()?'milk/'+String(i).padStart(2,'0')+'.webp':'study-stickers/'+(i+1)+'.svg?v=3'
-const face=(i=activeIdx())=>`<img src="${portrait(i)}" alt="${activeCast()[i][0]}">`
+const book=StudySession.open('sr_prob_tju_v1'),{state}=book
+const {dress,say,face,bounce,isFrog,activeCast,activeIdx}=StudySession.companions(()=>typeof probCast==='undefined'?null:probCast,picker,'prob')
+let active=[],route='',tab='papers',prevMissing=-1,previewIdx=0,retry=new Set(),searchTerm=''
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let sparks=[]
 function scatter(el){
@@ -52,75 +34,7 @@ function scatter(el){
   sparks.push(a)
  }
 }
-function bounce(el){
- if(!el||reduced.matches)return
- el.getAnimations().forEach(a=>a.cancel())
- el.animate([{transform:'scale(1)'},{transform:'translateY(4px) scale(1.13,.84)'},{transform:'translateY(-9px) scale(.93,1.11) rotate(-5deg)'},{transform:'translateY(1px) scale(1.04,.97)'},{transform:'scale(1)'}],{duration:530,easing:'ease-out'})
- scatter(el)
-}
-const room=$('.room')
-if(room){
- room.querySelector('details').insertAdjacentHTML('beforebegin',`<button class="talk" data-speak aria-label="点击换一句台词"></button><div class="speech" aria-live="polite"><strong></strong><span></span></div><button class="switch" data-cast>换搭子</button>`)
-}
-function say(i){
- const c=activeCast(),idx=activeIdx()
- const name=c[idx][0],line=c[idx][i]
- const st=$('.speech strong'),sp=$('.speech span')
- if(st)st.textContent=name
- if(sp)sp.textContent=line
- const bubble=$('#line')
- if(bubble)bubble.textContent=line
-}
-function dress(){
- const c=activeCast(),idx=activeIdx()
- const talk=$('.talk')
- if(talk)talk.innerHTML=face()
- document.querySelectorAll('.mine').forEach(el=>el.innerHTML=face())
- document.querySelectorAll('[data-role]').forEach(el=>el.textContent=c[idx][0]+'　/　'+c[idx][1])
- document.querySelectorAll('[data-react]').forEach(el=>el.textContent=c[idx][+el.dataset.react])
- const pk=$('.pick'),sw=$('.room .switch')
- if(pk)pk.textContent=(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗'
- if(sw)sw.textContent=isFrog()?'换奶蛙':'换搭子'
- say(2)
-}
-function choose(){
- const c=activeCast(),idx=activeIdx()
- $('#pickhead').textContent=isFrog()?'选择奶蛙搭子':'选择刷题搭子'
- picker.querySelector('p').textContent=isFrog()?'奶蛙家族共 17 位成员，呱！切换后三门课奶蛙版同步。':'共 41 位刷题搭子，台词为概率论与数理统计复习原创编写。'
- $('#lineup').innerHTML=c.map(([name,job],i)=>`<button data-person="${i}" aria-pressed="${i===idx}">${face(i)}<b>${name}</b><small>${job}</small></button>`).join('')
- picker.showModal()
- $('#lineup [aria-pressed=true]')?.scrollIntoView({block:'nearest'})
-}
-document.addEventListener('click',e=>{
- if(e.target===picker){picker.close();return}
- const b=e.target.closest('button')
- if(!b)return
- if(b.hasAttribute('data-cast'))choose()
- if(b.hasAttribute('data-speak')){
-  const c=activeCast(),idx=activeIdx()
-  if(b.closest('article')){
-   const line=b.nextElementSibling
-   line.textContent=c[idx][line.textContent===c[idx][6]?5:6]
-  }else{
-   say([6,5,2][tip++%3])
-  }
-  bounce(b.querySelector('img'))
- }
- if(b.dataset.person!==undefined){
-  const v=Number(b.dataset.person);tip=0
-  if(isFrog()){
-   frogPerson=v
-   try{localStorage.setItem(FROG_KEY,String(v))}catch{}
-  }else{
-   person=v
-   try{localStorage.setItem(BUDDY_KEY,String(v));localStorage.setItem(SHARED_KEY,String(v))}catch{}
-  }
-  picker.close();dress()
-  bounce($('.hero-face img')||$('.talk img'))
- }
-})
-new MutationObserver(()=>{frogPerson=readFrog();dress()}).observe(document.body,{attributeFilter:['class']})
-
+window.studySparkle=scatter
 const status=q=>state[q.id]?.mark
 const count=(qs,mark)=>qs.filter(q=>status(q)===mark).length
 const done=qs=>qs.length-count(qs,undefined)
@@ -128,26 +42,47 @@ const bar=qs=>'<span class="bar"><i style="width:'+100*done(qs)/(qs.length||1)+'
 const pad=n=>String(n).padStart(2,'0')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const letters='ABCD'
-function save(q){
- last=q.id
- try{localStorage.setItem(key,JSON.stringify(state));localStorage.setItem(key+'_last',last)}catch{$('#warn').hidden=false}
+function save(q,remember=true){book.save(q.id,remember)}
+function formula(v){
+ if(!window.katex)return '<span class="math-pending" data-tex="'+esc(v)+'">'+esc(v)+'</span>'
+ try{return katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false})}
+ catch{return '<code class="math-raw">'+esc(v)+'</code>'}
 }
-function math(s){
- return s.split('$').map((v,i)=>i%2?(window.katex?katex.renderToString(v,{throwOnError:true,strict:'ignore',trust:false}):esc(v)):v.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('')
+function math(s){return s.split('$').map((v,i)=>i%2?formula(v):esc(v)).join('')}
+window.probRelayoutMath=()=>{
+ if(!window.katex)return
+ const anchor=document.activeElement?.closest('article')||document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('article')
+ const y=anchor?.getBoundingClientRect().top
+ for(const el of document.querySelectorAll('[data-tex]'))el.outerHTML=formula(el.dataset.tex)
+ if(anchor)scrollBy({top:anchor.getBoundingClientRect().top-y,behavior:'instant'})
 }
-window.probRelayoutMath=()=>{if(active.length)render()}
+const mathAlert=$('#formula-warning')
+function mathFailed(){if(mathAlert)mathAlert.hidden=false}
+if(window.mathUnavailable)mathFailed()
+document.querySelector('script[src^="katex/katex.min.js"]')?.addEventListener('error',mathFailed)
+if(mathAlert)mathAlert.querySelector('button').onclick=()=>{
+ const retry=document.createElement('script')
+ retry.src='katex/katex.min.js?retry='+Date.now()
+ const button=mathAlert.querySelector('button')
+ button.disabled=true
+ retry.onload=()=>{mathAlert.hidden=true;button.disabled=false;window.probRelayoutMath()}
+ retry.onerror=()=>{button.disabled=false;retry.remove()}
+ document.head.append(retry)
+}
 function react(n){
  const c=activeCast(),idx=activeIdx()
  return `<div class="reaction"><button class="mine" data-speak aria-label="点搭子听一句提示">${face()}</button><span data-react="${n}">${esc(c[idx][n])}</span></div>`
 }
 function home(){
  const c=activeCast(),idx=activeIdx()
- let resume=all.find(q=>q.id===last),next=resume&&!status(resume)?resume:all.slice(all.indexOf(resume)+1).find(q=>!status(q))||all.find(q=>!status(q))
- const wrong=count(all,'bad'),left=all.length-done(all),pct=Math.round(100*done(all)/(all.length||1))
- app.innerHTML='<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　2021–2026 历年期末真题</div><h1>概率论与数理统计</h1><p>'+probPapers.length+' 套真题　·　'+units.length+' 个专题　·　已自评 '+done(all)+' / '+all.length+' 题（'+pct+'%）</p><div class="tools">'+
- '<a class="primary" href="#paper'+(next?.p||0)+'/'+(next?.id||all[0].id)+'">'+(last&&left?'继续刷题':left?'开始刷题':'重温真题')+'　→</a><a class="soft" href="#wrong">错题本　'+wrong+'</a><a class="soft" href="#todo">未做　'+left+'</a><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>'+
+ const last=book.last
+ const resume=all.find(q=>q.id===last),next=resume&&!status(resume)?resume:all.slice(all.indexOf(resume)+1).find(q=>!status(q))||all.find(q=>!status(q))
+ const wrong=count(all,'bad'),left=all.length-done(all)
+ app.innerHTML='<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　2021–2026 历年期末真题</div><h1>概率论与数理统计</h1><p>'+probPapers.length+' 套真题 · '+units.length+' 个专题 · 已评 '+done(all)+' / '+all.length+' 题</p><div class="tools">'+
+ '<a class="primary" href="#paper'+(next?.p||0)+'/'+(next?.id||all[0].id)+'">'+(last&&left?'继续刷题':left?'开始刷题':'重温真题')+'　→</a><button type="button" class="soft" data-quick>五题快练</button><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>'+
  '<div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">'+face()+'</button><div><strong data-role>'+c[idx][0]+'　/　'+c[idx][1]+'</strong><div id="line">'+esc(c[idx][2])+'</div><button data-cast class="pick">'+(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗</button></div></div></section>'+
- '<div class="tabs"><button data-tab="papers">按试卷</button><button data-tab="units">按考点</button><button data-tab="search">搜题</button></div><div id="shelf"></div>'
+ '<div class="rail"><a href="#wrong">错题本 <b>'+wrong+'</b></a><a href="#stars">收藏 <b>'+all.filter(q=>state[q.id]?.star).length+'</b></a><a href="#todo">未做 <b>'+left+'</b></a><button data-backup>三科进度 ↗</button></div>'+
+ '<div class="tabs"><button data-tab="papers">按试卷</button><button data-tab="units">按考点</button><button data-tab="kinds">按题型</button><button data-tab="search">搜题</button></div><div id="shelf"></div>'
  cards()
 }
 function cards(){
@@ -156,87 +91,105 @@ function cards(){
  if(tab==='search'){
   shelf.innerHTML='<form class="lookup"><input type="search" required maxlength="45" aria-label="关键词" placeholder="搜题干、考点、解析，如“泊松”“极大似然”“切比雪夫”"><button class="primary">搜索</button></form><p class="tiny">搜索全部 '+all.length+' 道历年真题与解析。</p>'
   shelf.querySelector('form').onsubmit=e=>{e.preventDefault();const s=$('.lookup input').value.trim();if(s)location.hash='find/'+encodeURIComponent(s)}
+  $('.lookup input').value=searchTerm
   $('.lookup input').focus({preventScroll:true})
   return
  }
- const papers=tab==='papers'
- shelf.innerHTML='<div class="grid">'+(papers?probPapers:units).map((v,i)=>{
-  const qs=all.filter(q=>(papers?q.p:q.unit)===i)
+ const papers=tab==='papers',byKind=tab==='kinds'
+ shelf.innerHTML='<div class="grid">'+(papers?probPapers:byKind?kinds:units).map((v,i)=>{
+  const qs=all.filter(q=>byKind?kindOf(q)===v:(papers?q.p:q.unit)===i)
   const pts=qs.reduce((a,q)=>a+q.pt,0)
-  return '<a class="card" href="#'+(papers?'paper':'unit')+i+'" style="--art:url(scenery/'+maps[i%maps.length]+'-card.svg)"><div class="badge">'+(papers?'试卷':'专题')+'　'+pad(i+1)+'</div><h2>'+(papers?v.name:v)+'</h2><div class="tiny">'+qs.length+' 题　·　'+(papers?pts+' 分　·　选择 / 填空 / 解答':'覆盖 '+new Set(qs.map(q=>q.p)).size+' 套卷')+'</div><div class="row"><span>已自评 '+done(qs)+' / '+qs.length+'　 ·　错题 '+count(qs,'bad')+'</span><span class="go">→</span></div>'+bar(qs)+'</a>'
+  return '<a class="card" href="#'+(papers?'paper':byKind?'kind':'unit')+i+'" style="--art:url(scenery/'+maps[i%maps.length]+'-card.svg)"><div class="badge">'+(papers?'试卷':byKind?'题型':'专题')+'　'+pad(i+1)+'</div><h2>'+(papers?v.name:byKind?v+'题':v)+'</h2><div class="tiny">'+qs.length+' 题　·　'+(papers?pts+' 分　·　选择 / 填空 / 解答':'覆盖 '+new Set(qs.map(q=>q.p)).size+' 套卷')+'</div><div class="row"><span>已自评 '+done(qs)+' / '+qs.length+'　 ·　错题 '+count(qs,'bad')+'</span><span class="go">→</span></div>'+bar(qs)+'</a>'
  }).join('')+'</div>'
 }
 function article(q,i){
- let kind=q.kind||(q.options.length?'选择':q.pt===3?'填空':'解答')
- return '<article class="q" id="'+q.id+'"><div class="row"><b>'+pad(i+1)+'　'+kind+' · '+q.pt+' 分</b><span>'+(route.startsWith('paper')?'':probPapers[q.p].name+'　')+'原题 '+q.num+'</span></div><p>'+math(q.body)+'</p>'+
- (q.options.length?'<div class="opts">'+q.options.map((o,j)=>'<button class="opt" data-pick="'+letters[j]+'"><b>'+letters[j]+'</b><span>'+math(o)+'</span></button>').join('')+'</div>':'<textarea aria-label="第 '+(i+1)+' 题草稿" rows="'+(kind==='填空'?2:4)+'" placeholder="写下答案或思路，也可以在纸上作答。"></textarea>')+
+ const kind=kindOf(q)
+ return '<article class="q" id="'+q.id+'"><div class="row"><b>'+pad(i+1)+'　'+kind+' · '+q.pt+' 分</b><span>'+(route.startsWith('paper')?'':probPapers[q.p].name+'　')+'原题 '+q.num+'</span>'+StudySession.copyIcon+'<button class="star" data-act="star" aria-label="收藏第 '+(i+1)+' 题"></button></div><p>'+math(q.body)+'</p>'+
+ (q.options.length?'<div class="opts">'+q.options.map((o,j)=>'<button class="opt" data-pick="'+letters[j]+'"><b>'+letters[j]+'</b><span>'+math(o)+'</span></button>').join('')+'</div>':'<textarea maxlength="6000" aria-label="第 '+(i+1)+' 题草稿" rows="'+(kind==='填空'?2:4)+'" placeholder="写下答案或思路，也可以在纸上作答。"></textarea>')+
  '<div class="marks"><button class="solve" data-act="show" aria-expanded="false">'+(q.options.length?'核对答案':'查看解析')+'</button><button data-act="good">做对了</button><button data-act="bad">加入错题</button><button class="reset" data-act="reset">重做</button></div><div class="solution" hidden></div></article>'
 }
 function paint(q){
- const el=$('#'+q.id),s=state[q.id]||{},open=!el.querySelector('.solution').hidden
+ const el=$('#'+q.id),s=route==='quick'&&retry.has(q.id)?{star:state[q.id]?.star}:state[q.id]||{},open=!el.querySelector('.solution').hidden
  el.querySelectorAll('.opt').forEach(b=>{
- let v=b.dataset.pick
- b.className='opt'+(open&&v===q.ans?' right':s.pick===v?open?' wrong':' sel':'')
- b.setAttribute('aria-pressed',String(s.pick===v))
+  const v=b.dataset.pick,chosen=!retry.has(q.id)&&s.pick===v
+  b.className='opt'+(open&&v===q.ans?' right':chosen?open?' wrong':' sel':'')
+  b.setAttribute('aria-pressed',String(chosen))
  })
+ const star=el.querySelector('.star')
+ star.textContent=s.star?'★':'☆'
+ star.setAttribute('aria-pressed',String(!!s.star))
  const mark=el.querySelector('.marks')
- mark.children[0].textContent=open?'收起解析':q.options.length?'核对答案':'查看解析'
+ const obj=!!q.options.length,pick=retry.has(q.id)?'':s.pick
+ mark.children[0].textContent=open?'收起解析':obj?(pick?'核对答案':'直接看解析'):'查看解析'
  mark.children[0].setAttribute('aria-expanded',String(open))
+ mark.children[1].hidden=obj
+ mark.children[2].hidden=obj
  mark.children[1].className=s.mark==='good'?'yes':''
  mark.children[2].className=s.mark==='bad'?'no':''
- mark.children[1].textContent=s.mark==='good'?'✓ 已做对':'做对了'
- mark.children[2].textContent=s.mark==='bad'?'已记错题':'加入错题'
- mark.children[3].hidden=!(s.mark||s.pick||open||s.draft)
+ mark.children[1].textContent=s.mark==='good'?'✓ 满分':'全对'
+ mark.children[2].textContent=s.mark==='bad'&&!s.score?'已记错题':'没答出'
+ let info=mark.querySelector('.points')
+ if(!info){
+  info=document.createElement('span')
+  info.className='points'
+  mark.insertBefore(info,mark.children[3])
+  if(!obj){
+   info.innerHTML='<label>自评 <select aria-label="第 '+q.num+' 题得分"><option value="">选分</option>'+Array.from({length:q.pt+1},(_,i)=>'<option value="'+i+'">'+i+' 分</option>').join('')+'</select></label>'
+  }
+ }
+ if(obj)info.textContent=pick?(open?(s.mark==='good'?'✓ 答对了':'✗ 你选了 '+pick):'已选 '+pick):open?'仅查看，未判分':''
+ else info.querySelector('select').value=retry.has(q.id)||route==='quick'&&!quick.graded(q)?'':s.mark==='good'?q.pt:s.mark==='bad'?s.score||0:''
+ mark.querySelector('.reset').hidden=!(s.mark||s.pick||open||s.draft)
  const reactSpan=el.querySelector('.solution [data-react]')
  if(open&&reactSpan){
-  const code=s.mark==='good'?3:s.mark==='bad'?4:5
+  const code=retry.has(q.id)?5:s.mark==='good'?3:s.mark==='bad'?4:5
   reactSpan.dataset.react=String(code)
   reactSpan.textContent=activeCast()[activeIdx()][code]
  }
 }
 function panel(){
- const points=active.reduce((v,q)=>v+(status(q)==='good'?q.pt:0),0),maxPts=active.reduce((v,q)=>v+q.pt,0),n=done(active),missing=active.length-n,wrong=count(active,'bad')
+ const missing=active.length-done(active)
  if(active.length&&/^(paper|unit)\d+$/.test(route)){
   if(missing===0&&prevMissing>0)window.showMissionClear?.('prob:'+route)
   prevMissing=missing
   const rp=$('[data-clear-replay]')
   if(rp)rp.hidden=missing>0
  }
- $('.console').innerHTML='<h3 aria-live="polite">已评 '+n+'/'+active.length+'　错 '+wrong+'　漏 '+missing+'</h3>'+bar(active)+(route.startsWith('paper')?'<div class="tiny">自评得分　'+points+' / '+maxPts+'</div>':'')+'<div class="numbers">'+active.map((q,i)=>'<button class="'+(status(q)||'')+'" data-jump="'+q.id+'" aria-label="第 '+(i+1)+' 题，'+({good:'正确',bad:'错题'}[status(q)]||'未自评')+'">'+(i+1)+'</button>').join('')+'</div><div class="legend tiny">绿色已做对，橙色为错题。<br>仅写草稿仍算未做。</div><button class="goto" data-next '+(missing?'':'disabled')+'>'+(missing?'定位未做 ↓':'全部已评 ✓')+'</button>'
+ StudySession.sheet(active,route==='quick'?quick.visible(state):state,units,{score:route.startsWith('paper')||route==='quick'})
 }
-function jump(id){
- let el=$('#'+id)
- if(!el)return
- el.scrollIntoView({block:'start'})
- let num=document.querySelector('[data-jump="'+id+'"]')
- if(num)num.parentElement.scrollLeft=num.offsetLeft-40
-}
+const jump=StudySession.jump
 function render(){
  const [r,param]=location.hash.slice(1).split('/')
  route=r
  let title='',pm=r.match(/^paper(\d+)$/),um=r.match(/^unit(\d+)$/)
  if(pm&&probPapers[+pm[1]]){let i=+pm[1];title=probPapers[i].name;active=all.filter(q=>q.p===i);tab='papers'}
  else if(um&&units[+um[1]]){let i=+um[1];title=units[i];active=all.filter(q=>q.unit===i);tab='units'}
- else if(r==='wrong'||r==='todo'){
-  title=r==='wrong'?'错题本':'未做清单'
-  active=all.filter(q=>status(q)===(r==='wrong'?'bad':undefined))
+ else if(/^kind[0-2]$/.test(r)){const k=kinds[+r[4]];tab='kinds';title=k+'题';active=all.filter(q=>kindOf(q)===k)}
+ else if(r==='wrong'||r==='todo'||r==='stars'){
+  title=r==='wrong'?'错题本':r==='stars'?'收藏夹':'未做清单'
+  active=all.filter(q=>r==='stars'?state[q.id]?.star:status(q)===(r==='wrong'?'bad':undefined))
+ }else if(r==='quick'){
+  active=quick.load(param)
+  if(!active){active=[];location.replace('#');return}
+  title='五题快练'
  }else if(r==='find'){
   tab='search'
   let kw=''
   try{kw=decodeURIComponent(param||'').slice(0,45).trim()}catch{}
-  const low=kw.toLowerCase()
+  searchTerm=kw
   title='搜索「'+kw+'」'
-  active=low?all.filter(q=>[q.title,q.body,...q.options,q.ans,...q.steps].join(' ').toLowerCase().includes(low)):[]
+  active=StudySession.search(all,kw,q=>[q.title,units[q.unit],probPapers[q.p].name,kindOf(q)+'题'])
  }else{
   active=[];document.body.classList.remove('studying');home();scrollTo(0,0);return
  }
  document.body.classList.add('studying')
+ retry=new Set(active.filter(q=>r==='wrong'||r==='quick'&&quick.hidden(q)).map(q=>q.id))
  prevMissing=active.length-done(active)
  const canClear=/^(paper|unit)\d+$/.test(route)
- app.innerHTML='<section class="strip"><div><div class="kicker">概率论与数理统计　 /　'+active.length+' 题</div><h2>'+esc(title)+'</h2></div><div class="row">'+(canClear?'<button type="button" class="hsr-preview-btn" data-clear-replay '+(prevMissing?'hidden':'')+'>✦ 重温通关幕</button>':'')+'<a href="#" class="back">← 题库首页</a></div></section>'+
- (active.length?'<div class="layout"><aside class="console"></aside><div id="list">'+active.map(article).join('')+'<div class="row"><a class="back" href="#">返回题库</a><button class="primary" data-next>检查漏题 ↑</button></div></div></div>':'<div class="empty">'+(r==='wrong'?'还没有错题。':r==='find'?'没找到匹配题目，换个关键词试试。':'所有题都已自评。')+'<br><a href="#">返回试卷列表 →</a></div>')
+ app.innerHTML='<section class="strip"><div><div class="kicker">概率论与数理统计　 /　'+active.length+' 题</div><h2>'+esc(title)+'</h2></div><div class="row">'+(r==='quick'?'<button class="soft" data-quick>换一组</button>':'')+(canClear?'<button type="button" class="hsr-preview-btn" data-clear-replay '+(prevMissing?'hidden':'')+'>✦ 重温通关幕</button>':'')+'<a href="#" class="back">← 题库首页</a></div></section>'+
+ (active.length?'<div class="layout"><aside class="console"></aside><div id="list">'+active.map(article).join('')+'<div class="row"><a class="back" href="#">返回题库</a><button class="primary" data-report>查漏报告 ↑</button></div></div></div>':'<div class="empty">'+(r==='wrong'?'还没有错题。':r==='stars'?'点题目右上角的星标，就能把它加入收藏。':r==='find'?'没找到匹配题目，换个关键词试试。':'所有题都已自评。')+'<br><a href="#">返回试卷列表 →</a></div>')
  if(active.length){
-  active.forEach(q=>{const t=$('#'+q.id+' textarea');if(t)t.value=state[q.id]?.draft||'';paint(q)})
+  active.forEach(q=>{StudySession.maskDraft(document.getElementById(q.id),q,state[q.id]||{},retry.has(q.id));paint(q)})
   panel()
   say(r==='wrong'?6:2)
  }
@@ -247,12 +200,14 @@ app.addEventListener('input',e=>{
  if(!e.target.matches('textarea'))return
  const q=active.find(q=>q.id===e.target.closest('article').id)
  ;(state[q.id]??={}).draft=e.target.value
- save(q);paint(q)
+ if(route==='quick'&&(retry.has(q.id)||quick.graded(q))){retry.delete(q.id);quick.update(q.id,false);panel()}
+ save(q);paint(q);StudySession.markDraft(q,e.target.value)
 })
 app.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
  const d=b.dataset
+ if('quick' in d){quick.start(state);return}
  if(d.tab){tab=d.tab;cards();return}
  if('clearPreview' in d){
   const keys=['prob:paper0','prob:unit3','prob:paper2','prob:unit7','prob:paper8','prob:unit2']
@@ -264,22 +219,31 @@ app.addEventListener('click',e=>{
   return
  }
  if(d.jump){jump(d.jump);return}
- if('next' in d){let q=active.find(q=>!status(q));if(q)jump(q.id);else scrollTo(0,0);return}
+ if('next' in d){StudySession.next();return}
+ if(!d.pick&&!d.act)return
  const el=b.closest('article')
  if(!el)return
  const q=active.find(q=>q.id===el.id),s=state[q.id]??={},sol=el.querySelector('.solution')
- if(d.pick){s.pick=d.pick;sol.hidden=true;if(s.mark!=='bad')delete s.mark}
+ if(d.act==='star'){s.star=!s.star;save(q,false);paint(q);return}
+ if(d.pick){
+  if(!retry.has(q.id)&&s.pick===d.pick)return
+  retry.delete(q.id);s.pick=d.pick;sol.hidden=true
+  if(route==='quick')quick.update(q.id,false)
+  if(s.mark!=='bad'){delete s.mark;delete s.score}
+ }
  if(d.act==='reset'){
   if(s.draft&&!confirm('清空这道题的草稿和自评记录？'))return
-  delete state[q.id];sol.hidden=true
+  el.querySelector('.old-draft')?.remove()
+  if(route==='quick')quick.update(q.id,false)
+  state[q.id]={star:!!s.star};retry.delete(q.id);sol.hidden=true
   if(el.querySelector('textarea'))el.querySelector('textarea').value=''
  }
- if(d.act==='good'||d.act==='bad'){s.mark=d.act;say(d.act==='good'?3:4)}
+ if(d.act==='good'||d.act==='bad'){grade(q,d.act==='good'?q.pt:0)}
  if(d.act==='show'){
   sol.hidden=!sol.hidden
   if(!sol.hidden){
-   if(s.pick){s.mark=s.pick===q.ans?'good':'bad';say(s.mark==='good'?3:4)}
-   const rcode=s.mark==='good'?3:s.mark==='bad'?4:5
+   if(s.pick&&!retry.has(q.id))grade(q,s.pick===q.ans?q.pt:0)
+   const rcode=retry.has(q.id)?5:s.mark==='good'?3:s.mark==='bad'?4:5
    sol.innerHTML='<div class="row"><b>'+units[q.unit]+'　/　'+math(q.title)+'</b></div><strong>参考答案　'+math(q.ans)+'</strong><ol>'+q.steps.map((v,i)=>'<li '+(i?'hidden':'')+'>'+math(v)+'</li>').join('')+'</ol>'+(q.steps.length>1?'<button class="step" data-act="more">下一步 ↓</button> <button class="step" data-act="all">展开全部</button>':'')+react(rcode)
    bounce(sol.querySelector('.reaction img'))
   }
@@ -291,6 +255,28 @@ app.addEventListener('click',e=>{
   return
  }
  save(q);paint(q);panel()
+})
+function grade(q,score){
+ const s=state[q.id]??={}
+ if(route==='quick')quick.update(q.id,true)
+ s.score=score;s.mark=score===q.pt?'good':'bad'
+ retry.delete(q.id)
+ say(s.mark==='good'?3:4)
+}
+app.addEventListener('change',e=>{
+ if(!e.target.matches('.points select')||e.target.value==='')return
+ const q=active.find(q=>q.id===e.target.closest('article').id)
+ grade(q,Number(e.target.value));save(q);paint(q);panel()
+})
+book.onSync(ids=>{
+ if(!active.length){if($('#shelf')&&tab!=='search')home();return}
+ for(const q of active)if(ids.includes(q.id)){
+  const el=document.getElementById(q.id),t=el.querySelector('textarea')
+  if(t&&t!==document.activeElement)t.value=state[q.id]?.draft||''
+  el.querySelector('.solution').hidden=true
+  paint(q)
+ }
+ panel()
 })
 window.addEventListener('hashchange',render)
 dress()

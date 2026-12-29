@@ -110,3 +110,31 @@ body[data-page=home]:not(.plain) .hero-cta .hsr-hero-btn:hover{background:#1d2e4
 body.plain .hsr-preview-btn{display:none}
 @media(prefers-reduced-motion:reduce){.hsr-mote{display:none!important}.hsr-clear,.hsr-clear *{transition-duration:.2s!important;transition-delay:0s!important}}
 @media print{.room,.hsr-clear,.hsr-preview-btn{display:none!important}}
+
+body [hidden]{display:none!important}
+body.plain :is(.hsr-clear,.hsr-preview-btn,[data-clear-preview],.warp-toast){display:none!important}
+body:has(.view-picker) nav.subjects{padding-right:4px}
+.room .buddy{background:transparent;border-radius:0;overflow:visible;box-shadow:none}
+.room .buddy:hover{box-shadow:none}
+.room .buddy svg{filter:drop-shadow(0 2px 4px #0002)}
+.room .room-help{z-index:30}
+html{scroll-padding-bottom:24px}
+body :is(button,a,summary,[role=button]):focus-visible{outline:3px solid #3986bf;outline-offset:2px}
+body .room details summary{min-height:28px;box-sizing:border-box}
+@media(max-width:740px){
+ body[data-page] .room:has(.buddy-pick) .buddy,body[data-page] .room:has(.buddy-pick) .room-talk{grid-row:1/4}
+}
+@media(prefers-reduced-motion:reduce){html:focus-within,html{scroll-behavior:auto!important}}
+
+body[data-page=home].plain nav.subjects{border:1px solid #d3dfe9;background:#fff}
+body[data-page=home].plain .subjects a{color:#42596b}
+body[data-page=home].plain .subjects a[aria-current]{background:#1e5e89;color:#fff}
+body[data-page=home].frog nav.subjects{background:#fffdf3;border:2px solid #383225;box-shadow:0 3px #383225}
+body[data-page=home].frog .subjects a[aria-current]{background:#315b37;color:white}
+body[data-page=home].frog .subjects a:not([aria-current]){color:#34522c}
+body[data-page=home].plain .subjects a:hover:not([aria-current]){background:#edf2f6}
+@media(max-width:740px){
+ body[data-page].plain:not(.frog) .room:has(.buddy-pick) .room-talk{grid-column:1/3}
+ body[data-page].plain:not(.frog) .room details summary{position:static}
+ body[data-page].plain:not(.frog) .room:has(.buddy-pick){display:flex}
+}

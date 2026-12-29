@@ -52,7 +52,7 @@ function render(){
  const {rows,pos}=run,x=rows[pos]
  const [title,text,unit,v,math,why,link]=examples[x.id](x.a,x.b)
  const done=rows.filter(q=>q.ok!==undefined).length, right=rows.filter(q=>q.ok).length
- if(done===5&&prevDone<5)window.showMissionClear?.({id:'analog:sprint',force:true})
+ if(done===5&&prevDone<5)window.showMissionClear?.({id:'analog:sprint',repeat:true})
  prevDone=done
  const ready=x.ok!==undefined
  $('#score').textContent=`答对 ${right} · 待订正 ${done-right} · 未答 ${5-done}`
