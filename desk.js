@@ -82,7 +82,6 @@ function remember(q){
 }
 const main=bank.filter(q=>q.m)
 let prevStationDone=page==='station'?local.filter(seen).length:0
-let bulkOpening=false
 function refresh(){
  if(page==='home'){
   const done=main.filter(seen).length
@@ -111,7 +110,7 @@ function refresh(){
   const count=local.filter(seen).length
   $('#zdone').textContent=count
   $('#zbar').style.width=100*count/local.length+'%'
-  if(!bulkOpening&&local.length&&count===local.length&&prevStationDone<local.length){
+  if(local.length&&count===local.length&&prevStationDone<local.length){
    window.showMissionClear?.('analog:M'+local[0].m)
   }
   prevStationDone=count
@@ -477,7 +476,7 @@ if(page==='home'){
   }
   $('.track').after(nav)
   const rows=$$('details.ans')
-  $('#openAll').onclick=()=>{bulkOpening=true;rows.forEach(d=>d.open=true);bulkOpening=false;sync();prevStationDone=local.filter(seen).length;refresh()}
+  $('#openAll').onclick=()=>rows.forEach(d=>d.open=true)
   $('#closeAll').onclick=()=>rows.forEach(d=>d.open=false)
   setupZoom()
  }else{
