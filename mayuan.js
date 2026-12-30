@@ -164,8 +164,8 @@ function render(){
  const [r,param]=location.hash.slice(1).split('/')
  route=r
  if(r==='archive'&&window.PaperArchive){
-  view='papers';active=[];document.body.classList.remove('studying')
-  PaperArchive.render(app,param);return
+  view='papers';active=[];document.body.classList.add('studying')
+  PaperArchive.render(app,param,null,{face,say,reactionText,bounce});return
  }
  reveals=new Map()
  retry=new Set()

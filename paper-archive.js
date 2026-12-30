@@ -57,20 +57,26 @@ window.PaperArchive=(()=>{
  }
  const course=document.body.dataset.course,prob=course==='prob',items=catalog[course]
  const label=prob?'概率论':'马原',prefix='sr_archive1_'+course+'_'
+ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const get=(key)=>{try{return localStorage.getItem(prefix+key)||''}catch{return ''}}
  const link=p=>'#archive/'+p.id
  const extra=p=>p.id==='p172a'?'手写版':'参考答案'
  const title=p=>p.name+' · '+p.tag
+ function react(buddy,code,cls=''){
+  if(!buddy)return ''
+  return `<div class="reaction oa-react${cls?' '+cls:''}"><button type="button" class="mine" data-speak aria-label="点搭子听一句提示">${buddy.face()}</button><span data-react="${code}">${esc(buddy.reactionText(code))}</span></div>`
+ }
  function entry(){
   return `<a class="oa-entry" href="#archive"><strong>${prob?'往年卷 · 2005–2021':'原卷对照 · 2020–2026'}</strong><span>${items.length} 份资料 · ${prob?'逐题解析 · 6 套选择题自测':'含 2021–22 随卷答案'}　→</span></a>`
  }
- function render(app,id,math){
+ function render(app,id,math,buddy){
   const p=items.find(x=>x.id===id)
   app.innerHTML='<section class="oa"></section>'
   const root=app.firstElementChild
   root.innerHTML=`<div class="oa-head"><a href="${p?'#archive':'#'}">← 返回${p?'卷库':label+'首页'}</a><span>${label}　/　历年卷库</span></div>`
-  if(p)reader(root,p,math)
+  if(p)reader(root,p,math,buddy)
   else index(root)
+  buddy?.say(2)
   scrollTo(0,0)
  }
  function index(root){
@@ -94,7 +100,7 @@ window.PaperArchive=(()=>{
   supp.onclick=()=>{supp.setAttribute('aria-pressed',String(supp.getAttribute('aria-pressed')!=='true'));update()}
   update()
  }
- function reader(root,p,math){
+ function reader(root,p,math,buddy){
   const $=s=>root.querySelector(s)
   root.insertAdjacentHTML('beforeend',`
    <div class="oa-title"><h1>${p.name}</h1><strong>${p.tag}</strong></div>
@@ -107,7 +113,7 @@ window.PaperArchive=(()=>{
    <div class="oa-view" tabindex="0" aria-label="试卷图片，放大后可左右滑动"></div>
    <p class="oa-help">放大后可横向滑动。<a target="_blank" rel="noopener" data-oa-full>打开高清原图 ↗</a>　${sources[p.source]}</p>
    ${p.key?'<div class="oa-quiz"></div>':''}
-   ${prob?'<details class="oa-explain"><summary>逐题解析 · 按原卷题号查看</summary><div></div></details>':''}
+   ${prob?'<details class="oa-explain"><summary>逐题解析 · 按原卷题号查看</summary><div></div></details>':react(buddy,6,'oa-card-react')}
    <label class="oa-help">本卷草稿 · 仅存当前浏览器，不计入互动题库进度及备份<textarea maxlength="6000" rows="3" placeholder="按题号记下答案或待复习的内容"></textarea></label>
    <p data-oa-warning role="alert" hidden>本地保存失败，请先复制草稿。</p>
    <div class="oa-tools"><a href="#archive">← 返回卷库</a><a href="#">返回${label}首页</a></div>`)
@@ -145,6 +151,7 @@ window.PaperArchive=(()=>{
    side=1-side
    swap.setAttribute('aria-pressed',String(!!side))
    swap.textContent=side?'返回试题':'查看'+extra(p)
+   if(side){buddy?.say(5);buddy?.bounce(document.querySelector('.room .talk img'))}
    show()
   }
   zoom.onclick=()=>{
@@ -156,10 +163,15 @@ window.PaperArchive=(()=>{
   const area=$('textarea')
   area.value=get(p.id+'-draft')
   area.oninput=()=>set(p.id+'-draft',area.value)
-  if(p.key)quiz($('.oa-quiz'),p,set)
+  if(p.key)quiz($('.oa-quiz'),p,set,buddy)
   if(prob){
    const panel=$('.oa-explain')
-   panel.ontoggle=()=>{if(panel.open)solutions(panel,p,math)}
+   panel.ontoggle=()=>{
+    if(panel.open){
+     buddy?.say(5)
+     solutions(panel,p,math,buddy)
+    }
+   }
    $('[data-oa-sol]').onclick=()=>{
     panel.open=true
     panel.scrollIntoView({block:'start'})
@@ -168,7 +180,7 @@ window.PaperArchive=(()=>{
   }
   show()
  }
- function solutions(panel,p,math){
+ function solutions(panel,p,math,buddy){
   const box=panel.querySelector('div')
   if(box.childElementCount)return
   const status=document.createElement('p')
@@ -203,6 +215,11 @@ window.PaperArchive=(()=>{
      list.append(d)
     }
     status.textContent='本站整理 · '+rows.length+' 条参考解析。点题号查看解法。原卷批注仅供参考，遇到分歧请按题干验算。'
+    if(buddy){
+     status.insertAdjacentHTML('afterend',react(buddy,5))
+     const img=box.querySelector('.oa-react img')
+     requestAnimationFrame(()=>{if(img?.isConnected)buddy.bounce(img)})
+    }
     const back=document.createElement('button')
     back.textContent='回到卷面 ↑'
     back.onclick=()=>panel.closest('.oa').querySelector('.oa-tools').scrollIntoView()
@@ -217,11 +234,12 @@ window.PaperArchive=(()=>{
   }
   load()
  }
- function quiz(box,p,set){
+ function quiz(box,p,set,buddy){
   const key=p.id+'-choices',picks=[...p.key].map((_,i)=>get(key)[i]||'-')
   box.innerHTML='<h2>选择题自测</h2><p>按原卷选择题序号作答。填空和大题请展开下方解析自评。</p>'+
    [...p.key].map((_,i)=>'<div class="oa-pick" role="group" aria-label="选择第 '+(i+1)+' 题"><b>'+(i+1)+'</b>'+[...'ABCD'].map(c=>'<button aria-pressed="false">'+c+'</button>').join('')+'<span></span></div>').join('')+
-   '<div class="oa-tools"><button data-oa-grade>核对选择题</button><output></output></div>'
+   '<div class="oa-tools"><button data-oa-grade>核对选择题</button><output></output></div><div class="oa-quiz-react" hidden></div>'
+  const slot=box.querySelector('.oa-quiz-react')
   function paint(check){
    let correct=0,blank=0
    box.querySelectorAll('.oa-pick').forEach((row,i)=>{
@@ -238,6 +256,16 @@ window.PaperArchive=(()=>{
     })
    })
    box.querySelector('output').textContent=check?'答对 '+correct+' / '+p.key.length+'　未答 '+blank:'已选 '+(p.key.length-blank)+' / '+p.key.length
+   if(check&&buddy){
+    const code=blank===p.key.length?5:correct===p.key.length||(blank===0&&correct*2>=p.key.length)?3:4
+    buddy.say(code)
+    slot.innerHTML=react(buddy,code)
+    slot.hidden=false
+    const img=slot.querySelector('img')
+    requestAnimationFrame(()=>{if(img?.isConnected)buddy.bounce(img)})
+   }else{
+    slot.hidden=true
+   }
   }
   box.querySelector('[data-oa-grade]').onclick=()=>paint(true)
   paint(false)

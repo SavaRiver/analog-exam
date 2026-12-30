@@ -373,9 +373,11 @@ window.StudySession=(()=>{
    if(!b)return
    if(b.hasAttribute('data-cast'))choose()
    if(b.hasAttribute('data-speak')){
-    const c=cast()[indexNow()]
-    const message=talk?.chat(c[0],course,[c[2],c[5],c[6]])||c[[6,5,2][tip++%3]]
-    if(b.closest('article'))b.nextElementSibling.textContent=message
+    const c=cast()[indexNow()],inReact=b.closest('article,.reaction')
+    const prev=inReact?b.nextElementSibling.textContent:$('.speech span')?.textContent||$('#line')?.textContent
+    let message=talk?.chat(c[0],course,[c[2],c[5],c[6]])||c[[6,5,2][tip++%3]]
+    if(message===prev&&talk)message=talk.chat(c[0],course,[c[2],c[5],c[6]])
+    if(inReact)b.nextElementSibling.textContent=message
     else say(5,message)
     bounce(b.querySelector('img'))
    }

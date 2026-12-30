@@ -196,8 +196,8 @@ function render(){
  const [r,param]=location.hash.slice(1).split('/')
  route=r
  if(r==='archive'&&window.PaperArchive){
-  tab='papers';active=[];document.body.classList.remove('studying')
-  PaperArchive.render(app,param,math);return
+  tab='papers';active=[];document.body.classList.add('studying')
+  PaperArchive.render(app,param,math,{face,say,reactionText,bounce:acknowledge});return
  }
  let title='',pm=r.match(/^paper(\d+)$/),um=r.match(/^unit(\d+)$/)
  if(pm&&probPapers[+pm[1]]){let i=+pm[1];title=probPapers[i].name;active=all.filter(q=>q.p===i);tab='papers'}

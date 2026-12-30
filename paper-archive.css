@@ -40,6 +40,13 @@
 .oa-pick button{min-width:42px}
 .oa textarea{color:#172c44;background:white;margin-top:7px;font-size:16px}
 .oa [data-oa-warning]{color:var(--gold)}
+.oa .oa-react{color:#e5eef9;border-top-color:var(--edge);margin:14px 0 4px;padding-top:12px}
+.frog .oa .oa-react{color:#495a40;border-top-color:#dedab8}
+.oa .oa-react .mine{padding:0;min-height:0;border:0;border-radius:0;background:transparent}
+.oa .oa-react .mine:hover{border-color:transparent}
+.oa-explain .oa-react{margin:4px 0 14px;border-top:0;padding-top:2px}
+.oa-card-react.oa-react{background:var(--oa-bg);border:1px solid var(--edge);border-radius:14px;padding:12px 16px;margin:14px 0}
+.frog .oa-card-react.oa-react{border:2px solid #383225;box-shadow:0 3px #383225}
 @media(max-width:600px){
  .oa-entry,.oa-tile,.oa-quiz{padding:12px}
  .oa-nav,.oa-pick{gap:5px;font-size:14px}
@@ -49,4 +56,4 @@
  .oa-tools{font-size:14px}
  .oa-view.oa-big img{width:240%}
 }
-@media print{.oa-nav,.oa-tools,.oa-entry,.oa-head,.oa-quiz,.oa-help{display:none}.oa-view.oa-big img{width:100%}}
+@media print{.oa-nav,.oa-tools,.oa-entry,.oa-head,.oa-quiz,.oa-help,.oa-react{display:none}.oa-view.oa-big img{width:100%}}
