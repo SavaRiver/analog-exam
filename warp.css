@@ -5,8 +5,7 @@
 .warp-fab .wf-star{color:#ffe18c;font-size:15px}
 .warp-fab .wf-dot{width:8px;height:8px;border-radius:50%;background:#ff6b57;box-shadow:0 0 8px #ff6b57;display:none}
 .warp-fab.has-claim .wf-dot{display:inline-block}
-body.plain:not(.frog) .warp-fab{display:none}
-body.plain.frog .warp-fab{background:linear-gradient(110deg,#356a3d,#27502e);border-color:#ffe188;color:#fffbe6}
+body.plain .warp-fab{display:none!important}
 
 .warp-toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-16px);z-index:9998;display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:14px;border:1px solid #f4d382aa;background:linear-gradient(105deg,#1d223bf2,#121629f5);color:#fff8e6;box-shadow:0 12px 34px rgba(0,0,0,.48),0 0 18px rgba(245,212,126,.22);font:13.5px/1.45 "Microsoft YaHei","PingFang SC",sans-serif;opacity:0;pointer-events:none;transition:opacity .32s,transform .35s cubic-bezier(.16,.84,.28,1);max-width:min(420px,92vw)}
 .warp-toast.show{opacity:1;transform:translate(-50%,0)}
