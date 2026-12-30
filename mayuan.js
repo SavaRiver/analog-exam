@@ -62,7 +62,7 @@ function shelves(){
    return card('t'+i,'题型 '+pad(i+1),kind+'题',list.length+' 题　·　按课堂纪要筛选',list,i)
   }).join('')
  }
- main.innerHTML='<div class="grid">'+html+'</div>'
+ main.innerHTML=(view==='papers'&&window.PaperArchive?PaperArchive.entry():'')+'<div class="grid">'+html+'</div>'
 }
 const kinds=['单选','多选','判断','辨析','简答','论述']
 function collection(r,param){
@@ -163,6 +163,10 @@ const jump=StudySession.jump
 function render(){
  const [r,param]=location.hash.slice(1).split('/')
  route=r
+ if(r==='archive'&&window.PaperArchive){
+  view='papers';active=[];document.body.classList.remove('studying')
+  PaperArchive.render(app,param);return
+ }
  reveals=new Map()
  retry=new Set()
  const set=collection(r,param)
@@ -173,7 +177,7 @@ function render(){
  prevMiss=active.length-done(active)
  const hasClear=/^(?:y25|y23|y21|y20b?|u[0-7]|balance|focus)$/.test(route)
  if(r==='wrong'||r==='quick')retry=new Set(list.filter(q=>r==='wrong'||quick.hidden(q)).map(q=>q.id))
- app.innerHTML=`<section class="strip"><div><div class="kicker">马原　/　${active.length} ${r==='focus'?'张':'题'}</div><h2>${esc(title)}</h2></div><div class="row">${r==='quick'?'<button class="soft" data-quick>换一组</button>':''}${hasClear?`<button type="button" class="hsr-preview-btn" data-clear-replay ${prevMiss?'hidden':''}>✦ 重温通关幕</button>`:''}<a class="back" href="#">← 马原首页</a></div><div class="tiny">${esc(note)}</div></section>
+ app.innerHTML=`<section class="strip"><div><div class="kicker">马原　/　${active.length} ${r==='focus'?'张':'题'}</div><h2>${esc(title)}</h2></div><div class="row">${r==='quick'?'<button class="soft" data-quick>换一组</button>':''}${hasClear?`<button type="button" class="hsr-preview-btn" data-clear-replay ${prevMiss?'hidden':''}>✦ 重温通关幕</button>`:''}${window.PaperArchive&&papers.some(p=>p.id===r)?'<a class="soft" href="#archive/'+r+'">查看原卷</a>':''}<a class="back" href="#">← 马原首页</a></div><div class="tiny">${esc(note)}</div></section>
  ${active.length?`<div class="layout"><aside class="console"></aside><div id="list">${list.map(article).join('')}<div class="row"><a class="back" href="#">返回马原首页</a><button class="primary" data-report>查漏报告 ↑</button></div></div></div>`:'<div class="empty">'+(r==='find'?'没找到匹配项，换个短词试试。':r==='todo'?'真题都已自评。':'这里暂时没有题目。')+'<br><a href="#">返回马原首页 →</a></div>'}`
  if(active.length){active.forEach(q=>{StudySession.maskDraft(document.getElementById(q.id),q,entry(q),retry.has(q.id));paint(q)});panel();say(r==='focus'?5:r==='wrong'?6:2)}
  scrollTo(0,0)
@@ -191,7 +195,7 @@ function grade(q,score){
  say(s.mark==='good'?3:4)
 }
 app.addEventListener('input',e=>{
- if(!e.target.matches('textarea'))return
+ if(!e.target.matches('article.q textarea'))return
  const q=byId.get(e.target.closest('article').id),s=state[q.id]??={}
  s.draft=e.target.value
  if(route==='quick'&&(retry.has(q.id)||quick.graded(q))){retry.delete(q.id);quick.update(q.id,false);panel()}

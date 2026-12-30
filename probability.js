@@ -129,7 +129,7 @@ function cards(){
   return
  }
  const papers=tab==='papers',byKind=tab==='kinds'
- shelf.innerHTML='<div class="grid">'+(papers?probPapers:byKind?kinds:units).map((v,i)=>{
+ shelf.innerHTML=(papers&&window.PaperArchive?PaperArchive.entry():'')+'<div class="grid">'+(papers?probPapers:byKind?kinds:units).map((v,i)=>{
   const qs=all.filter(q=>byKind?kindOf(q)===v:(papers?q.p:q.unit)===i)
   const pts=qs.reduce((a,q)=>a+q.pt,0)
   return '<a class="card" href="#'+(papers?'paper':byKind?'kind':'unit')+i+'" style="--art:url(scenery/'+maps[i%maps.length]+'-card.svg)"><div class="badge">'+(papers?'试卷':byKind?'题型':'专题')+'　'+pad(i+1)+'</div><h2>'+(papers?v.name:byKind?v+'题':v)+'</h2><div class="tiny">'+qs.length+' 题　·　'+(papers?pts+' 分　·　选择 / 填空 / 解答':'覆盖 '+new Set(qs.map(q=>q.p)).size+' 套卷')+'</div><div class="row"><span>已自评 '+done(qs)+' / '+qs.length+'　 ·　错题 '+count(qs,'bad')+'</span><span class="go">→</span></div>'+bar(qs)+'</a>'
@@ -195,6 +195,10 @@ function render(){
  near?.disconnect()
  const [r,param]=location.hash.slice(1).split('/')
  route=r
+ if(r==='archive'&&window.PaperArchive){
+  tab='papers';active=[];document.body.classList.remove('studying')
+  PaperArchive.render(app,param,math);return
+ }
  let title='',pm=r.match(/^paper(\d+)$/),um=r.match(/^unit(\d+)$/)
  if(pm&&probPapers[+pm[1]]){let i=+pm[1];title=probPapers[i].name;active=all.filter(q=>q.p===i);tab='papers'}
  else if(um&&units[+um[1]]){let i=+um[1];title=units[i];active=all.filter(q=>q.unit===i);tab='units'}
@@ -232,7 +236,7 @@ function render(){
  if(param&&r!=='find'&&active.some(q=>q.id===param))document.fonts.ready.then(()=>jump(param))
 }
 app.addEventListener('input',e=>{
- if(!e.target.matches('textarea'))return
+ if(!e.target.matches('article.q textarea'))return
  const q=active.find(q=>q.id===e.target.closest('article').id)
  ;(state[q.id]??={}).draft=e.target.value
  if(route==='quick'&&(retry.has(q.id)||quick.graded(q))){retry.delete(q.id);quick.update(q.id,false);panel()}

@@ -39,6 +39,39 @@ for(const [items,n,isProb] of [[p,156,true],[m.papers,242,false]]){
 }
 for(const q of m.cards)checkQuestion(q,false)
 assert.equal(m.cards.length,15)
+// Archive pages, including supplements, stay separate from the scored question bank.
+const archive=read('paper-archive.js'),files=new Set(),ids=new Set()
+let notes=0,mathCount=0
+for(const [,json] of archive.matchAll(/^\s*(\{"id":.*\}),?\s*$/gm)){
+ const {id,count,answers,key}=JSON.parse(json)
+ assert(!ids.has(id)&&count>0&&answers>=0,id)
+ ids.add(id)
+ for(let i=1;i<=count+answers;i++){
+  const name=id+'-'+i+'.webp'
+  files.add(name)
+  assert(fs.statSync('old-papers/'+name).size>1000,name)
+ }
+ if(id.startsWith('y')){
+  assert(m.papers.some(p=>p.id===id),id)
+  continue
+ }
+ files.add(id+'.json')
+ const rows=JSON.parse(read('old-papers/'+id+'.json'))
+ assert(rows.length>0,id)
+ if(key)assert.equal(rows.filter(([s])=>s.startsWith('选择 ')).length,key.length,id)
+ for(const [title,body] of rows){
+  assert(title&&body&&!/\?\?|�|[\x00-\x09\x0b-\x1f]/.test(title+body),id+' '+title)
+  const parts=body.split('$')
+  assert.equal(parts.length%2,1,id+' '+title)
+  for(let i=1;i<parts.length;i+=2){
+   katex.renderToString(parts[i],{throwOnError:true,strict:'ignore',trust:false})
+   mathCount++
+  }
+  notes++
+ }
+}
+assert.deepEqual(new Set(fs.readdirSync('old-papers')),files)
+console.log('Archive: '+ids.size+' sets, '+notes+' solution entries, '+mathCount+' math expressions')
 assert.equal(c.length,41)
 assert.equal(m.cast.length,41)
 for(let i=0;i<c.length;i++){
