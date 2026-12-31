@@ -428,12 +428,31 @@
    m[k]=1;localStorage.setItem(CLEAR_KEY,JSON.stringify(m))
   }catch{}
  }
+ const EXTRA_CLEAR=[
+  ['门扉之启，王座之终','银辇啊，迅赴那黑色大地'],
+  ['门扉之启，王座之终','晚星啊，莫让我长夜独卧'],
+  ['门扉之启，王座之终','荒墟啊，可曾记旧日荣光'],
+  ['门扉之启，王座之终','夜帷啊，轻遮那静默过往'],
+  ['走过安眠地的花丛','花海啊，只为死之神垂怜'],
+  ['走过安眠地的花丛','摇船啊，请载我横渡冥流'],
+  ['在黎明升起时坠落','宝箱啊，兀自承装下前尘'],
+  ['在黎明升起时坠落','诗者啊，从我处诉说天空'],
+  ['因为太阳将要毁伤','英雄啊，回返那安宁的家乡'],
+  ['英雄未死之前','流年啊，渡我漂游千百载'],
+  ['英雄未死之前','初日啊，逐退群星与残月'],
+  ['英雄未死之前','花醴啊，盈满空心的树干'],
+  ['于长夜重返大地','长夜啊，先于黎明前到来'],
+  ['于长夜重返大地','归途啊，近在咫尺难抵达'],
+  ['成为昨日的明天','银辇啊，挽别那人间史诗'],
+  ['成为昨日的明天','英雄啊，归以凡身向侵晨']
+ ]
  function showMissionClear(opts){
   const spec=typeof opts==='string'?{id:opts}:(opts||{})
-  const preset=spec.id&&MISSION_CATALOG[spec.id]
+  const pm=spec.id&&spec.id.match(/^prob:paper(\d+)$/)
+  const preset=(spec.id&&MISSION_CATALOG[spec.id])||(pm?EXTRA_CLEAR[+pm[1]%EXTRA_CLEAR.length]:null)
   const act=spec.act||(preset?preset[0]:'成为昨日的明天')
   const title=spec.title||(preset?preset[1]:'故事啊，完篇于初遇之时')
-  const sub=spec.sub!==undefined?spec.sub:(preset?preset[2]:'')
+  const sub=spec.sub!==undefined?spec.sub:(preset&&preset[2]?preset[2]:'')
   // Only an actual completion earns credit. Preview and replay never change progress.
   if(!spec.force){
    if(spec.id&&hasCleared(spec.id)&&!spec.repeat)return false

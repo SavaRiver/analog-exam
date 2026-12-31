@@ -32,32 +32,19 @@ async function check(){
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page+' overflow in '+mode)
    }
   }
-  for(const [name,n] of [['probability',38],['mayuan',5]]){
-   await p.goto('/'+name+'.html')
-   await click('.oa-entry')
-   await p.waitForSelector('.oa-tile')
-   assert.equal(await p.locator('.oa-tile').count(),n)
-   await click('[data-oa-supp]')
-   await click('.oa-tile')
-   await click('[data-oa-next]')
-   await click('[data-oa-extra]')
-   await click('[data-oa-extra]')
-   assert.match(await p.locator('.oa-nav span').textContent(),/试题 2/)
-   await p.fill('.oa textarea','原卷笔记')
-   await p.reload()
-   assert.equal(await p.locator('.oa textarea').inputValue(),'原卷笔记')
-   if(name==='probability'){
-    await click('[data-oa-sol]')
-    await click('.oa-explain details summary')
-    await p.waitForSelector('.oa-explain details p')
-   }else{
-    await click('.oa-tools a[href="#y21"]')
-    await p.waitForSelector('#y21-1')
-   }
-  }
+  await p.goto('/probability.html')
+  assert.equal(await p.locator('a.card').count(),47)
+  assert.equal(await p.locator('.oa-entry').count(),0)
+  // Legacy #archive/p202 links redirect cleanly to interactive #paper9
+  await p.goto('/probability.html#archive/p202')
+  await p.waitForSelector('#p202_1')
+  assert.equal(await p.locator('article.q').count(),18)
+  await p.goto('/mayuan.html')
+  assert.equal(await p.locator('a.card').count(),5)
+  assert.equal(await p.locator('.oa-entry').count(),0)
   assert.deepEqual(errors,[])
   await p.goto('/probability.html')
-  assert.equal(await p.locator('a.card').count(),9)
+  assert.equal(await p.locator('a.card').count(),47)
   await click('[data-clear-preview]')
   assert(!await get('sr_mission_cleared_v1'))
   await p.keyboard.press('Escape')

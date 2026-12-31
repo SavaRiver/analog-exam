@@ -10,7 +10,8 @@ const quick=StudySession.quick('prob',all)
 const $=s=>document.querySelector(s),app=$('#app'),picker=$('#picker')
 const book=StudySession.open('sr_prob_tju_v1'),{state}=book
 const {dress,say,face,reactionText,acknowledge,isFrog,activeCast,activeIdx}=StudySession.companions(()=>typeof probCast==='undefined'?null:probCast,picker,'prob')
-let active=[],route='',tab='papers',prevMissing=-1,previewIdx=0,retry=new Set(),searchTerm=''
+let active=[],route='',activeTitle='',tab='papers',prevMissing=-1,previewIdx=0,retry=new Set(),searchTerm=''
+const isRight=(q,v)=>v===q.ans||(!!q.altAns&&v===q.altAns)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let sparks=[]
 function scatter(el){
@@ -110,7 +111,7 @@ function home(){
  const last=book.last
  const resume=all.find(q=>q.id===last),next=resume&&!status(resume)?resume:all.slice(all.indexOf(resume)+1).find(q=>!status(q))||all.find(q=>!status(q))
  const wrong=count(all,'bad'),left=all.length-done(all)
- app.innerHTML='<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　2021–2026 历年期末真题</div><h1>概率论与数理统计</h1><p>'+probPapers.length+' 套真题 · '+units.length+' 个专题 · 已评 '+done(all)+' / '+all.length+' 题</p><div class="tools">'+
+ app.innerHTML='<section class="banner"><div class="intro"><div class="kicker">✦　天津大学　 /　2005–2026 历年期末真题</div><h1>概率论与数理统计</h1><p>'+probPapers.length+' 套真题 · '+units.length+' 个专题 · 已评 '+done(all)+' / '+all.length+' 题</p><div class="tools">'+
  '<a class="primary" href="#paper'+(next?.p||0)+'/'+(next?.id||all[0].id)+'">'+(last&&left?'继续刷题':left?'开始刷题':'重温真题')+'　→</a><button type="button" class="soft" data-quick>五题快练</button><button type="button" class="soft" data-clear-preview>✦ 通关幕</button></div></div>'+
  '<div class="ticket"><button class="hero-face mine" data-speak aria-label="点击搭子说话">'+face()+'</button><div><strong data-role>'+c[idx][0]+'　/　'+c[idx][1]+'</strong><div id="line">'+esc(c[idx][2])+'</div><button data-cast class="pick">'+(isFrog()?'挑选奶蛙　':'挑选搭子　')+c.length+' 款 ↗</button></div></div></section>'+
  '<div class="rail"><a href="#wrong">错题本 <b>'+wrong+'</b></a><a href="#stars">收藏 <b>'+all.filter(q=>state[q.id]?.star).length+'</b></a><a href="#todo">未做 <b>'+left+'</b></a><button data-backup>三科进度 ↗</button></div>'+
@@ -129,10 +130,11 @@ function cards(){
   return
  }
  const papers=tab==='papers',byKind=tab==='kinds'
- shelf.innerHTML=(papers&&window.PaperArchive?PaperArchive.entry():'')+'<div class="grid">'+(papers?probPapers:byKind?kinds:units).map((v,i)=>{
+ shelf.innerHTML='<div class="grid">'+(papers?probPapers:byKind?kinds:units).map((v,i)=>{
   const qs=all.filter(q=>byKind?kindOf(q)===v:(papers?q.p:q.unit)===i)
   const pts=qs.reduce((a,q)=>a+q.pt,0)
-  return '<a class="card" href="#'+(papers?'paper':byKind?'kind':'unit')+i+'" style="--art:url(scenery/'+maps[i%maps.length]+'-card.svg)"><div class="badge">'+(papers?'试卷':byKind?'题型':'专题')+'　'+pad(i+1)+'</div><h2>'+(papers?v.name:byKind?v+'题':v)+'</h2><div class="tiny">'+qs.length+' 题　·　'+(papers?pts+' 分　·　选择 / 填空 / 解答':'覆盖 '+new Set(qs.map(q=>q.p)).size+' 套卷')+'</div><div class="row"><span>已自评 '+done(qs)+' / '+qs.length+'　 ·　错题 '+count(qs,'bad')+'</span><span class="go">→</span></div>'+bar(qs)+'</a>'
+  const kindList=papers?[...new Set(qs.map(kindOf))].join(' / '):''
+  return '<a class="card" href="#'+(papers?'paper':byKind?'kind':'unit')+i+'" style="--art:url(scenery/'+maps[i%maps.length]+'-card.svg)"><div class="badge">'+(papers?'试卷':byKind?'题型':'专题')+'　'+pad(i+1)+'</div><h2>'+(papers?v.name:byKind?v+'题':v)+'</h2><div class="tiny">'+qs.length+' 题　·　'+(papers?pts+' 分　·　'+kindList:'覆盖 '+new Set(qs.map(q=>q.p)).size+' 套卷')+'</div><div class="row"><span>已自评 '+done(qs)+' / '+qs.length+'　 ·　错题 '+count(qs,'bad')+'</span><span class="go">→</span></div>'+bar(qs)+'</a>'
  }).join('')+'</div>'
 }
 function article(q,i){
@@ -145,7 +147,7 @@ function paint(q){
  const el=$('#'+q.id),s=route==='quick'&&retry.has(q.id)?{star:state[q.id]?.star}:state[q.id]||{},open=!el.querySelector('.solution').hidden
  el.querySelectorAll('.opt').forEach(b=>{
   const v=b.dataset.pick,chosen=!retry.has(q.id)&&s.pick===v
-  b.className='opt'+(open&&v===q.ans?' right':chosen?open?' wrong':' sel':'')
+  b.className='opt'+(open&&isRight(q,v)?' right':chosen?open?' wrong':' sel':'')
   b.setAttribute('aria-pressed',String(chosen))
  })
  const star=el.querySelector('.star')
@@ -183,7 +185,7 @@ function paint(q){
 function panel(){
  const missing=active.length-done(active)
  if(active.length&&/^(paper|unit)\d+$/.test(route)){
-  if(missing===0&&prevMissing>0)window.showMissionClear?.('prob:'+route)
+  if(missing===0&&prevMissing>0)window.showMissionClear?.({id:'prob:'+route,sub:'概率论 · '+activeTitle})
   prevMissing=missing
   const rp=$('[data-clear-replay]')
   if(rp)rp.hidden=missing>0
@@ -195,12 +197,12 @@ function render(){
  near?.disconnect()
  const [r,param]=location.hash.slice(1).split('/')
  route=r
- if(r==='archive'&&window.PaperArchive){
-  tab='papers';active=[];document.body.classList.add('studying')
-  PaperArchive.render(app,param,math,{face,say,reactionText,bounce:acknowledge});return
+ if(r==='archive'){
+  const idx=param?probPapers.findIndex(p=>p.id===param):-1
+  location.replace(idx>=0?'#paper'+idx:'#');return
  }
- let title='',pm=r.match(/^paper(\d+)$/),um=r.match(/^unit(\d+)$/)
- if(pm&&probPapers[+pm[1]]){let i=+pm[1];title=probPapers[i].name;active=all.filter(q=>q.p===i);tab='papers'}
+ let title='',note='',pm=r.match(/^paper(\d+)$/),um=r.match(/^unit(\d+)$/)
+ if(pm&&probPapers[+pm[1]]){let i=+pm[1];title=probPapers[i].name;note=probPapers[i].note||'';active=all.filter(q=>q.p===i);tab='papers'}
  else if(um&&units[+um[1]]){let i=+um[1];title=units[i];active=all.filter(q=>q.unit===i);tab='units'}
  else if(/^kind[0-2]$/.test(r)){const k=kinds[+r[4]];tab='kinds';title=k+'题';active=all.filter(q=>kindOf(q)===k)}
  else if(r==='wrong'||r==='todo'||r==='stars'){
@@ -218,13 +220,14 @@ function render(){
   title='搜索「'+kw+'」'
   active=StudySession.search(all,kw,q=>[q.title,units[q.unit],probPapers[q.p].name,kindOf(q)+'题'])
  }else{
-  active=[];document.body.classList.remove('studying');home();scrollTo(0,0);return
+  active=[];activeTitle='';document.body.classList.remove('studying');home();scrollTo(0,0);return
  }
+ activeTitle=title
  document.body.classList.add('studying')
  retry=new Set(active.filter(q=>r==='wrong'||r==='quick'&&quick.hidden(q)).map(q=>q.id))
  prevMissing=active.length-done(active)
  const canClear=/^(paper|unit)\d+$/.test(route)
- app.innerHTML='<section class="strip"><div><div class="kicker">概率论与数理统计　 /　'+active.length+' 题</div><h2>'+esc(title)+'</h2></div><div class="row">'+(r==='quick'?'<button class="soft" data-quick>换一组</button>':'')+(canClear?'<button type="button" class="hsr-preview-btn" data-clear-replay '+(prevMissing?'hidden':'')+'>✦ 重温通关幕</button>':'')+'<a href="#" class="back">← 题库首页</a></div></section>'+
+ app.innerHTML='<section class="strip"><div><div class="kicker">概率论与数理统计　 /　'+active.length+' 题</div><h2>'+esc(title)+'</h2></div><div class="row">'+(r==='quick'?'<button class="soft" data-quick>换一组</button>':'')+(canClear?'<button type="button" class="hsr-preview-btn" data-clear-replay '+(prevMissing?'hidden':'')+'>✦ 重温通关幕</button>':'')+'<a href="#" class="back">← 题库首页</a></div>'+(note?'<div class="tiny">'+esc(note)+'</div>':'')+'</section>'+
  (active.length?'<div class="layout"><aside class="console"></aside><div id="list">'+active.map(article).join('')+'<div class="row"><a class="back" href="#">返回题库</a><button class="primary" data-report>查漏报告 ↑</button></div></div></div>':'<div class="empty">'+(r==='wrong'?'还没有错题。':r==='stars'?'点题目右上角的星标，就能把它加入收藏。':r==='find'?'没找到匹配题目，换个关键词试试。':'所有题都已自评。')+'<br><a href="#">返回试卷列表 →</a></div>')
  if(active.length){
   active.forEach(q=>{StudySession.maskDraft(document.getElementById(q.id),q,state[q.id]||{},retry.has(q.id));paint(q)})
@@ -257,7 +260,7 @@ app.addEventListener('click',e=>{
   return
  }
  if('clearReplay' in d){
-  window.showMissionClear?.({id:'prob:'+route,force:true})
+  window.showMissionClear?.({id:'prob:'+route,sub:'概率论 · '+activeTitle,force:true})
   return
  }
  if(d.jump){jump(d.jump);return}
@@ -284,9 +287,9 @@ app.addEventListener('click',e=>{
  if(d.act==='show'){
   sol.hidden=!sol.hidden
   if(!sol.hidden){
-   if(s.pick&&!retry.has(q.id))grade(q,s.pick===q.ans?q.pt:0)
+   if(s.pick&&!retry.has(q.id))grade(q,isRight(q,s.pick)?q.pt:0)
    const rcode=retry.has(q.id)?5:s.mark==='good'?3:s.mark==='bad'?4:5
-   sol.innerHTML='<div class="row"><b>'+units[q.unit]+'　/　'+math(q.title)+'</b></div><strong>参考答案　'+math(q.ans)+'</strong><ol>'+q.steps.map((v,i)=>'<li '+(i?'hidden':'')+'>'+math(v)+'</li>').join('')+'</ol>'+(q.steps.length>1?'<button class="step" data-act="more">下一步 ↓</button> <button class="step" data-act="all">展开全部</button>':'')+react(rcode)
+   sol.innerHTML='<div class="row"><b>'+units[q.unit]+'　/　'+math(q.title)+'</b></div><strong>参考答案　'+math(q.ans)+(q.altAns?'（或 '+esc(q.altAns)+'，见解析）':'')+'</strong><ol>'+q.steps.map((v,i)=>'<li '+(i?'hidden':'')+'>'+math(v)+'</li>').join('')+'</ol>'+(q.steps.length>1?'<button class="step" data-act="more">下一步 ↓</button> <button class="step" data-act="all">展开全部</button>':'')+react(rcode)
    const img=sol.querySelector('.reaction img')
    requestAnimationFrame(()=>{if(img?.isConnected)acknowledge(img)})
   }

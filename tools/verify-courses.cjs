@@ -20,6 +20,7 @@ function checkQuestion(q,isProb){
   assert.deepEqual([...q.ans],[...new Set(q.ans)].sort(),q.id)
   for(const ch of q.ans)assert(q.options['ABCDEFG'.indexOf(ch)],q.id+' invalid choice')
   if(q.type!=='多选')assert.equal(q.ans.length,1,q.id)
+  if(q.altAns!==undefined)assert(q.options['ABCDEFG'.indexOf(q.altAns)],q.id+' invalid altAns')
  }
  if(isProb)for(const field of [q.body,q.title,q.ans,...q.steps,...q.options]){
   const pieces=field.split('$')
@@ -30,10 +31,10 @@ function checkQuestion(q,isProb){
   }
  }
 }
-for(const [items,n,isProb] of [[p,156,true],[m.papers,242,false]]){
+for(const [items,n,isProb] of [[p,843,true],[m.papers,242,false]]){
  assert.equal(items.flatMap(p=>p.qs).length,n)
  for(const paper of items){
-  assert.equal(paper.qs.reduce((a,q)=>a+q.pt,0),isProb?100:paper.max,paper.name)
+  assert.equal(paper.qs.reduce((a,q)=>a+q.pt,0),paper.max??100,paper.name)
   for(const q of paper.qs)checkQuestion(q,isProb)
  }
 }
@@ -85,4 +86,4 @@ for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
  for(const dep of ['views.js','companion.js','warp.js'])assert(s.includes(dep+'?v='),f+' '+dep)
  for(const [,code] of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(code,{filename:f})
 }
-console.log('Probability 156 · '+formulas+' KaTeX expressions · Mayuan 242 + 15 · 41 + 17 companions verified')
+console.log('Probability '+p.length+' papers / 843 qs · '+formulas+' KaTeX expressions · Mayuan 242 + 15 · 41 + 17 companions verified')

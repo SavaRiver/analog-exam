@@ -62,7 +62,7 @@ function shelves(){
    return card('t'+i,'题型 '+pad(i+1),kind+'题',list.length+' 题　·　按课堂纪要筛选',list,i)
   }).join('')
  }
- main.innerHTML=(view==='papers'&&window.PaperArchive?PaperArchive.entry():'')+'<div class="grid">'+html+'</div>'
+ main.innerHTML='<div class="grid">'+html+'</div>'
 }
 const kinds=['单选','多选','判断','辨析','简答','论述']
 function collection(r,param){
